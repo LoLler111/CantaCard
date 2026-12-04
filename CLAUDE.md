@@ -261,3 +261,21 @@ per installare gli aggiornamenti, Play Protect segnalava l'app come dannosa (tol
   Con il Play Store (Play App Signing) questa diventa la chiave di caricamento, salvo caricare la
   propria come chiave di firma: da decidere quando si sceglie la distribuzione.
 - Le build di debug mostrano nella lista vuota il pulsante "Aggiungi tessere di prova".
+
+## Rilasci e aggiornamento automatico (da rispettare a ogni pubblicazione)
+
+Le app non usano mai l'API REST di GitHub (`api.github.com`) per gli aggiornamenti: senza token permette 60 richieste l'ora per indirizzo IP, in comune fra tutti i dispositivi della stessa rete. Leggono solo link di github.com senza quel limite, e quei link si costruiscono dal **tag** e dai **nomi fissi dei file**: se una release non rispetta le regole qui sotto, le copie installate non la vedono o non riescono a scaricarla. Non reintrodurre l'API (né `GithubSource` di Velopack) per comodità.
+
+Come controlla (`update.AppUpdater`, a ogni avvio):
+- Versioni: il feed pubblico `https://github.com/LoLler111/CantaCard/releases.atom` (ultime 10 release, pre-release
+  comprese, bozze escluse); vale la versione più alta (`update.UpdateFeed`).
+- APK: `…/releases/download/v<versionName>/CantaCard-<versionName>.apk`, provato chiedendo solo il primo byte
+  (`Range`), che dà anche la dimensione mostrata nella riga «Nuova versione disponibile».
+
+Regole per ogni release (vedi anche «Distribuzione» sopra):
+1. Tag esattamente `v<versionName>` (es. `v0.3.0`).
+2. APK chiamato esattamente `CantaCard-<versionName>.apk`, caricato insieme alla creazione
+   (`gh release create v<versionName> CantaCard-<versionName>.apk …`). Se manca, l'app prova al massimo le due versioni
+   precedenti (purché più nuove di quella installata) e poi non mostra niente.
+3. Le pre-release vanno bene (il feed le include). Le bozze no: non compaiono nel feed.
+4. Non rinominare né togliere l'APK da una release già pubblicata.
