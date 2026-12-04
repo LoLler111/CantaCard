@@ -65,6 +65,11 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   (`ui.list.GridReorder`, senza librerie; solo senza ricerca né filtri, solo nel suo gruppo).
   Provato sull'emulatore (menu, impostazioni, dialogo, trascinamento, ordine dopo il riavvio, tocco
   che apre ancora la tessera). APK release 2,39 MB (+20 KB).
+- Aggiornamento senza l'API di GitHub (04/12/2026, richiesta dell'utente, per la **0.3.1**, pre-release):
+  `update.AppUpdater` legge il feed pubblico `releases.atom` invece di `api.github.com` (limite di 60
+  richieste l'ora per rete), APK ricavato dal nome fisso `CantaCard-<versionName>.apk`, provato con una
+  richiesta del primo byte che dà anche la dimensione; tolta la cache con `ETag`. Regole delle release in
+  fondo, «Rilasci e aggiornamento automatico».
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
