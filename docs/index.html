@@ -10,6 +10,8 @@
 <meta property="og:description" content="Le tessere fedeltà sul telefono, sempre offline. Circa 2 MB, niente account, niente pubblicità.">
 <meta property="og:type" content="website">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="it" href="https://loller111.github.io/CantaCard/">
+<link rel="alternate" hreflang="en" href="https://loller111.github.io/CantaCard/en/">
 <style>
 :root {
   --teal: #0F766E;
@@ -59,6 +61,9 @@ a { color: var(--teal); }
 .top nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; }
 .top nav ul a { color: #DDF3F0; text-decoration: none; font-weight: 600; font-size: 15px; }
 .top nav ul a:hover { color: #fff; }
+.lang { color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; border: 1.5px solid rgba(255,255,255,.45); border-radius: 999px; padding: 5px 12px; }
+.lang:hover { border-color: #fff; }
+.nav-right { display: flex; align-items: center; gap: 22px; }
 @media (max-width: 720px) { .top nav ul { display: none; } }
 
 .hero {
@@ -203,6 +208,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
   <div class="wrap">
     <nav>
       <a class="brand" href="#"><img src="logo.svg" alt="">CantaCard</a>
+      <div class="nav-right">
       <ul>
         <li><a href="#perche">Perché</a></li>
         <li><a href="#funzioni">Funzioni</a></li>
@@ -210,6 +216,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
         <li><a href="#privacy">Privacy</a></li>
         <li><a href="https://github.com/LoLler111/CantaCard">GitHub</a></li>
       </ul>
+      <a class="lang" href="en/" hreflang="en" lang="en">English</a>
+      </div>
     </nav>
 
     <div class="hero">

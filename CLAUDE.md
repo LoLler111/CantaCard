@@ -71,6 +71,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   automatico. I pulsanti "Scarica l'APK" puntano all'APK dell'ultima release letta da
   `api.github.com` (pre-release comprese, come l'app: `/releases/latest` le esclude); senza rete
   restano sulla pagina Releases. Telefoni disegnati in HTML/CSS con negozi generici (nessun marchio).
+  Versione inglese in `docs/en/index.html` (stessa struttura e stesso CSS, link "English"/"Italiano"
+  in alto e `hreflang`): **ogni modifica alla pagina va fatta in tutte e due le lingue**.
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
