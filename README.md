@@ -3,6 +3,8 @@
 App Android ultra leggera per le tessere fedeltà: mostra a schermo il codice a barre o QR da far
 leggere in cassa, subito, anche senza connessione.
 
+Sito: https://loller111.github.io/CantaCard/
+
 - **Sempre offline**: mostrare una tessera non richiede mai rete, account o aggiornamenti.
 - **Leggera**: APK di circa 2 MB, avvio istantaneo.
 - **Niente account, pubblicità, tracciamento o server**: le tessere restano sul telefono.

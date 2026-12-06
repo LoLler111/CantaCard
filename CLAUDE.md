@@ -65,6 +65,12 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   (`ui.list.GridReorder`, senza librerie; solo senza ricerca né filtri, solo nel suo gruppo).
   Provato sull'emulatore (menu, impostazioni, dialogo, trascinamento, ordine dopo il riavvio, tocco
   che apre ancora la tessera). APK release 2,39 MB (+20 KB).
+- Sito (06/12/2026, richiesta dell'utente): pagina di presentazione in `docs/` (`index.html` con CSS
+  e JS inline, `logo.svg` = `ic_logo` convertito, `.nojekyll`), servita da GitHub Pages (main, `/docs`)
+  su https://loller111.github.io/CantaCard/. Niente librerie, font esterni o analytics; tema scuro
+  automatico. I pulsanti "Scarica l'APK" puntano all'APK dell'ultima release letta da
+  `api.github.com` (pre-release comprese, come l'app: `/releases/latest` le esclude); senza rete
+  restano sulla pagina Releases. Telefoni disegnati in HTML/CSS con negozi generici (nessun marchio).
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
