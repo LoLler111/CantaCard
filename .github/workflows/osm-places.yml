@@ -8,10 +8,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 3 2 * *' # il 2 di ogni mese alle 03:17 UTC
-  # Solo per la prima generazione (il workflow non è ancora sul branch principale): da togliere.
-  push:
-    branches: [ccr-2b83cb16-3wdfob]
-    paths: ['.github/workflows/osm-places.yml']
 
 permissions:
   contents: write
