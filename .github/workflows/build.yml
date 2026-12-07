@@ -1,0 +1,46 @@
+# Build e test (anche dalla sessione cloud, che non ha l'SDK Android).
+# La release è firmata con la chiave di debug: serve solo a misurare l'APK, mai da distribuire.
+name: Build e test
+
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore:
+      - 'tools/**'
+      - 'places/**'
+      - '**.md'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test e build
+        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --stacktrace
+
+      - name: Dimensione APK
+        run: |
+          for f in app/build/outputs/apk/*/*.apk; do
+            echo "$f $(stat -c %s "$f") byte" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Test falliti
+        if: failure()
+        run: |
+          for f in app/build/test-results/testDebugUnitTest/*.xml; do
+            grep -q "<failure" "$f" 2>/dev/null && { echo "== $f"; grep -A15 "<failure" "$f" | head -40; }
+          done || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-debug
+          path: app/build/outputs/apk/debug/*.apk

@@ -1,0 +1,8 @@
+# Catene candidate per il catalogo: "Nome | domini da provare". Un dominio entra nel catalogo solo se
+# la pagina è il sito della catena e cita la tessera fedeltà (regole in CLAUDE.md).
+In's Mercato | insmercato.it
+Todis | todis.it
+Dpiù | dpiu.it supermercatidpiu.it
+Prix Quality | prixquality.com prixquality.it
+Ard Discount | arddiscount.com arddiscount.it
+Sisa | sisa.it supermercatisisa.it
