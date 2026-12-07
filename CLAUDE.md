@@ -101,6 +101,13 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   esattamente `v<versionName>` e l'APK un asset `.apk`: li legge il controllo aggiornamenti
   dell'app, che avvisa subito tutti, pre-release comprese). Prima release: v0.1.0
   (13/11/2026). Play Store, F-Droid e Obtainium-friendly in seguito, da decidere.
+  **Release dalla sessione cloud** (dal 07/12/2026, scelta dell'utente): workflow
+  `.github/workflows/release.yml`, avviato a mano dal branch principale. Prende la chiave dai segreti
+  del repo (`CANTACARD_KEYSTORE_BASE64`, `CANTACARD_STORE_PASSWORD`, `CANTACARD_KEY_PASSWORD`, messi
+  solo dall'utente: mai chiedere o leggere i valori), fa test e build, **rifiuta l'APK se il
+  certificato SHA-256 non è quello qui sotto**, poi crea la release `v<versionName>` con le note di
+  `.github/release-notes/v<versionName>.md` (in italiano; la sezione "Verifica" con le impronte la
+  aggiunge il workflow). Prima: alzare `versionCode`/`versionName` e scrivere le note.
 - Identità git del repo (config locale, scelta dall'utente): `LoLler111`
   `<59455683+LoLler111@users.noreply.github.com>`.
 - `applicationId`: **`io.github.loller111.cantacard`, definitivo** (scelto dall'utente il 13/11/2026:
