@@ -1,0 +1,58 @@
+# Prova: conta i punti vendita OSM delle catene del catalogo (estratto Italia di Geofabrik).
+# Scrive tools/osm/report.md sul branch e allega i file come artifact.
+name: Conteggio punti vendita OSM
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ccr-2b83cb16-3wdfob]
+    paths:
+      - 'tools/osm/*.py'
+      - '.github/workflows/osm-store-count.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installa pyosmium
+        run: pip install osmium
+
+      - name: Scarica l'estratto Italia
+        run: |
+          curl -sSfL --retry 3 -A "CantaCard-catalog-tools" \
+            -o "$RUNNER_TEMP/italy.osm.pbf" https://download.geofabrik.de/europe/italy-latest.osm.pbf
+          ls -la "$RUNNER_TEMP/italy.osm.pbf"
+
+      - name: Estrai negozi, distributori e cinema
+        run: python tools/osm/extract.py "$RUNNER_TEMP/italy.osm.pbf" "$RUNNER_TEMP/pois.tsv"
+
+      - name: Abbina al catalogo
+        run: |
+          python tools/osm/match.py "$RUNNER_TEMP/pois.tsv" catalog/stores.json tools/osm/report.md "$RUNNER_TEMP/places.txt"
+          cat tools/osm/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: osm-store-count
+          path: |
+            tools/osm/report.md
+            ${{ runner.temp }}/places.txt
+            ${{ runner.temp }}/pois.tsv
+
+      - name: Salva il report sul branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add tools/osm/report.md
+          git commit -m "Report punti vendita OSM" || exit 0
+          git push

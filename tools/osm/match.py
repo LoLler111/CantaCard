@@ -1,0 +1,119 @@
+# Abbina i punti vendita estratti da OSM (extract.py) alle catene di catalog/stores.json.
+# Uso: python match.py pois.tsv stores.json report.md places.txt
+# - Si confronta prima il tag brand; se manca, il nome.
+# - Punti della stessa catena a meno di ~50 m (es. nodo + edificio) contano una volta sola.
+# - places.txt: una riga per negozio "<id catalogo> <lat> <lon>", ordinata (formato di prova).
+import csv, collections, gzip, json, math, re, sys, unicodedata
+
+pois_path, stores_path, report_path, places_path = sys.argv[1:5]
+csv.field_size_limit(10**7)
+CAT = json.load(open(stores_path, encoding='utf-8'))
+STORES = CAT['stores']
+
+# Alias che sono nomi di tessere o programmi, o parole troppo generiche: non identificano l'insegna.
+SKIP = {'fidaty', 'carta insieme', 'socio coop', 'lidl plus', 'blucard', 'premiaty', 'carta in',
+        'carta unika', 'tigre amico', 'club pan', 'ethos card', 'con te card', 'pcard', '85fan',
+        'myuci', 'skin ucicard', 'ikea family', 'my action', 'gros', 'iplus', 'kuwait',
+        'il viaggiator goloso', 'u2 supermercato', 'oasi', 'tigre', 'toys', 'eni live'}
+# Termini che valgono solo se uguali, mai come inizio ("Iper Tosano" non è Iper La grande i).
+EXACT_ONLY = {'iper', 'coop', 'action', 'expert', 'ma', 'md', 'ip', 'pan', 'dok', 'eni', 'q8', 'dem', 'pim', 'cts'}
+
+
+def norm(s):
+    s = unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower()
+    s = s.replace('&', ' e ')
+    return re.sub(r'[^a-z0-9]+', ' ', s).strip()
+
+
+terms = []
+for st in STORES:
+    for t in [st['name']] + st.get('aliases', []):
+        n = norm(t)
+        if n and n not in SKIP:
+            terms.append((n, st['id']))
+terms.sort(key=lambda x: -len(x[0]))  # il termine più lungo vince
+
+
+def match(value):
+    v = norm(value)
+    if not v:
+        return None
+    for t, sid in terms:
+        if v == t:
+            return sid
+        if t not in EXACT_ONLY and len(t) >= 4 and v.startswith(t + ' '):
+            return sid  # "Conad City", "Carrefour Market"
+    return None
+
+
+rows = list(csv.DictReader(open(pois_path, encoding='utf-8'), delimiter='\t'))
+hits = collections.defaultdict(list)
+via = collections.defaultdict(collections.Counter)
+unmatched_brand = collections.Counter()
+for r in rows:
+    sid, how = None, None
+    if r['brand']:
+        sid, how = match(r['brand']), 'brand'
+        if not sid:
+            unmatched_brand[(r['brand'], r['shop'] or r['amenity'])] += 1
+    if not sid and r['name']:
+        sid, how = match(r['name']), 'nome'
+    if sid:
+        hits[sid].append(r)
+        via[sid][how] += 1
+
+
+def dedupe(points, meters=50):
+    cell = meters / 111_000
+    grid, kept = {}, []
+    for lat, lon in sorted(points):
+        cx, cy = int(lat / cell), int(lon / cell)
+        near = False
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for plat, plon in grid.get((cx + dx, cy + dy), ()):
+                    d = math.hypot((lat - plat) * 111_000, (lon - plon) * 111_000 * math.cos(math.radians(lat)))
+                    if d < meters:
+                        near = True
+        if not near:
+            grid.setdefault((cx, cy), []).append((lat, lon))
+            kept.append((lat, lon))
+    return kept
+
+
+lines, table, total_raw, total = [], [], 0, 0
+for st in STORES:
+    h = hits.get(st['id'], [])
+    pts = dedupe([(float(r['@lat']), float(r['@lon'])) for r in h])
+    total_raw += len(h)
+    total += len(pts)
+    lines += [f"{st['id']} {lat:.5f} {lon:.5f}" for lat, lon in pts]
+    wd = collections.Counter(r['brand:wikidata'] for r in h if r['brand:wikidata']).most_common(1)
+    names = collections.Counter(r['brand'] or r['name'] for r in h).most_common(3)
+    table.append((st, len(pts), len(h), via[st['id']], wd, names))
+lines.sort()
+data = ('\n'.join(lines) + '\n').encode()
+open(places_path, 'wb').write(data)
+gz = len(gzip.compress(data, 9))
+
+out = []
+out.append('# Punti vendita OSM per le catene del catalogo\n')
+out.append(f"Catalogo versione {CAT['version']} ({len(STORES)} catene). Oggetti OSM letti (negozi, distributori, cinema "
+           f"con nome o marchio): {len(rows)}.\n")
+out.append(f'**Totale punti vendita abbinati: {total}** (prima di togliere i doppioni entro 50 m: {total_raw}).\n')
+out.append(f'File di prova `places.txt` (una riga per negozio): {len(data) / 1024:.0f} KB, compresso gzip {gz / 1024:.0f} KB.\n')
+covered = sum(1 for t in table if t[1] > 0)
+out.append(f'Catene con almeno un punto: {covered} su {len(STORES)}.\n')
+out.append('| Catena | Punti | da brand | da nome | brand:wikidata più frequente | Nomi più frequenti |')
+out.append('|---|---:|---:|---:|---|---|')
+for st, n, nraw, v, wd, names in sorted(table, key=lambda t: -t[1]):
+    wds = f"{wd[0][0]} ({wd[0][1]})" if wd else ''
+    nm = ', '.join(f'{k} ({c})' for k, c in names)
+    out.append(f"| {st['name']} | {n} | {v['brand']} | {v['nome']} | {wds} | {nm} |")
+out.append('\n## Marchi OSM non abbinati più frequenti (per scoprire catene o alias mancanti)\n')
+out.append('| brand | tipo | oggetti |')
+out.append('|---|---|---:|')
+for (b, kind), c in unmatched_brand.most_common(80):
+    out.append(f'| {b} | {kind} | {c} |')
+open(report_path, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+print('\n'.join(out[:6]))
