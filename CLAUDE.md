@@ -265,6 +265,8 @@ CantaCard/
   "Gros"), dominio `topsupermercati.it` (sito ufficiale trovato con la ricerca web; non raggiungibile
   dall'ambiente cloud, quindi colore grigio neutro `#37474F` da verificare: il colore vero arriva
   comunque dall'icona del sito). La "Fidelity Card" risulta da DoveConviene, non dal sito.
+  Verificato nella versione 7 con `tools/sitecheck`: il sito cita il "Programma fedeltà", colore
+  dall'icona `#E40F1B` (il grigio in `formerColors`).
 - Versione 7 (07/12/2026, catene trovate nei dati OSM, stesse regole, verificate con
   `tools/sitecheck` su GitHub Actions): Todis (`todis.it`, "App Todis" è il programma fedeltà), Prix
   (`prixquality.com`, "carta Fedeltà Digitale" nell'app) e Sisa (`supersisa.com`, sito indicato
