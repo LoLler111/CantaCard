@@ -21,7 +21,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; a 98 nella versione 6), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; a 99 nella versione 6), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -247,10 +247,10 @@ CantaCard/
 - Versione 6 (07/12/2026, catene trovate nei dati OSM, stesse regole, verificate con
   `tools/sitecheck` su GitHub Actions): Todis (`todis.it`, "App Todis" è il programma fedeltà), Prix
   (`prixquality.com`, "carta Fedeltà Digitale" nell'app) e Sisa (`supersisa.com`, sito indicato
-  dall'utente, "Sorrisi Card"; il dominio nudo risponde 403, `www.` sì), colore dall'icona del sito con
-  l'algoritmo dell'app. Scartate: In's Mercato e Dpiù (**non hanno una tessera fedeltà**, confermato
-  dall'utente; il sito di Dpiù ha anche un certificato non verificabile), ARD Discount (cita solo
-  l'app, non una tessera).
+  dall'utente, "Sorrisi Card"; il dominio nudo risponde 403, `www.` sì) e ARD Discount
+  (`arddiscount.it`; la tessera è nell'app, come Action: confermato dall'utente), colore dall'icona del
+  sito con l'algoritmo dell'app. Scartate: In's Mercato e Dpiù (**non hanno una tessera fedeltà**,
+  confermato dall'utente; il sito di Dpiù ha anche un certificato non verificabile).
 - Stato attuale: `format` vuoto per tutti (nessuno certo; vale quello scansionato). `domain` vuoto per
   Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la
   fedeltà passa da PAYBACK). Trony = `trony.it` dalla versione 2. I colori sono approssimati dal sito o

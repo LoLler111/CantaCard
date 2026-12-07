@@ -1,4 +1,4 @@
 # Catene candidate per il catalogo: "Nome | domini da provare". Un dominio entra nel catalogo solo se
 # la pagina è il sito della catena e cita la tessera fedeltà (regole in CLAUDE.md).
-# Già verificate il 07/12/2026: Todis, Prix e Sisa (aggiunte), In's Mercato e Dpiù (senza tessera), ARD (solo app).
+# Già verificate il 07/12/2026: Todis, Prix, Sisa e ARD Discount (aggiunte), In's Mercato e Dpiù (senza tessera).
 Sisa | supersisa.com
