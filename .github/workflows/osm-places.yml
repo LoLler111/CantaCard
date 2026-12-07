@@ -8,6 +8,10 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 3 2 * *' # il 2 di ogni mese alle 03:17 UTC
+  # Solo per la prima generazione (il workflow non è ancora sul branch principale): da togliere.
+  push:
+    branches: [ccr-2b83cb16-3wdfob]
+    paths: ['.github/workflows/osm-places.yml']
 
 permissions:
   contents: write
@@ -37,28 +41,47 @@ jobs:
           python tools/osm/extract.py "$RUNNER_TEMP/italy.osm.pbf" "$RUNNER_TEMP/pois.tsv"
           python tools/osm/match.py "$RUNNER_TEMP/pois.tsv" catalog/stores.json tools/osm/report.md "$RUNNER_TEMP/places.txt" "$(date -u +%Y%m%d)"
 
+      # Si confronta con il file pubblicato e la PR parte dal branch principale (che l'app legge), anche
+      # se il workflow gira altrove: così contiene solo places.txt e il report.
       - name: Controlla le differenze
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python tools/osm/check_places.py places/places.txt "$RUNNER_TEMP/places.txt" "$RUNNER_TEMP/summary.md"
+          base="$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)"
+          echo "BASE=$base" >> "$GITHUB_ENV"
+          git fetch --depth=1 origin "$base"
+          git show "origin/$base:places/places.txt" > "$RUNNER_TEMP/old.txt" 2>/dev/null || rm -f "$RUNNER_TEMP/old.txt"
+          python tools/osm/check_places.py "$RUNNER_TEMP/old.txt" "$RUNNER_TEMP/places.txt" "$RUNNER_TEMP/summary.md"
           cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Apri la pull request
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p places
-          cp "$RUNNER_TEMP/places.txt" places/places.txt
-          if git diff --quiet -- places/places.txt; then echo "Nessuna differenza"; exit 0; fi
+          if [ -f "$RUNNER_TEMP/old.txt" ] && cmp -s "$RUNNER_TEMP/old.txt" "$RUNNER_TEMP/places.txt"; then
+            echo "Nessuna differenza"; exit 0
+          fi
+          cp tools/osm/report.md "$RUNNER_TEMP/report.md"
           branch="places/$(date -u +%Y-%m)"
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
+          git checkout -B "$branch" "origin/$BASE"
+          mkdir -p places tools/osm
+          cp "$RUNNER_TEMP/places.txt" places/places.txt
+          cp "$RUNNER_TEMP/report.md" tools/osm/report.md
           git add places/places.txt tools/osm/report.md
           git commit -m "Posizioni dei negozi OSM $(date -u +%Y-%m)"
           git push --force -u origin "$branch"
           body="$(cat "$RUNNER_TEMP/summary.md")
 
           Generato da OpenStreetMap (© contributori di OpenStreetMap, ODbL) con tools/osm. Il file arriva agli utenti dopo il merge."
-          gh api "repos/${{ github.repository }}/pulls" -f title="Posizioni dei negozi OSM $(date -u +%Y-%m)" \
-            -f head="$branch" -f base="${{ github.event.repository.default_branch }}" -f body="$body" \
-            || echo "PR già aperta per $branch: aggiornata col push"
+          if ! out="$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Posizioni dei negozi OSM $(date -u +%Y-%m)" \
+              -f head="$branch" -f base="$BASE" -f body="$body" 2>&1)"; then
+            echo "$out"
+            if echo "$out" | grep -qi "already exists"; then
+              echo "PR già aperta per $branch: aggiornata col push"
+            else
+              echo "::error::PR non aperta (serve \"Allow GitHub Actions to create and approve pull requests\" nelle impostazioni del repo). Il branch $branch è pubblicato: la PR si può aprire a mano."
+              exit 1
+            fi
+          fi
