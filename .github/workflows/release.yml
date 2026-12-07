@@ -72,7 +72,26 @@ jobs:
           fi
           keys="$RUNNER_TEMP/cantacard-keys"
           mkdir -p "$keys" && chmod 700 "$keys"
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$keys/cantacard-release.jks"
+          # Tollera le righe -----BEGIN/END----- di certutil, spazi e a capo, la variante URL-safe e
+          # il padding mancante.
+          clean="$(printf '%s\n' "$KEYSTORE_BASE64" | sed '/^-----/d' | tr -d '[:space:]' | tr -- '-_' '+/')"
+          while [ $(( ${#clean} % 4 )) -ne 0 ]; do clean="$clean="; done
+          if ! printf '%s' "$clean" | base64 -d > "$keys/cantacard-release.jks" 2>/dev/null; then
+            bad="$(printf '%s' "$clean" | tr -d 'A-Za-z0-9+/=' | wc -c)"
+            echo "::error::CANTACARD_KEYSTORE_BASE64 non è base64 valido (${#clean} caratteri, $bad non ammessi): rifare la conversione del file .jks"
+            exit 1
+          fi
+          # Diagnosi senza rivelare nulla: solo il tipo di file riconosciuto dall'intestazione.
+          case "$(head -c 4 "$keys/cantacard-release.jks" | od -An -tx1 | tr -d ' \n')" in
+            feedfeed) kind="JKS" ;;
+            3082*) kind="PKCS12" ;;
+            *) kind="sconosciuto" ;;
+          esac
+          echo "Keystore: $(stat -c %s "$keys/cantacard-release.jks") byte, formato $kind"
+          if [ "$kind" = "sconosciuto" ]; then
+            echo "::error::Il segreto si decodifica ma non è un keystore (JKS o PKCS12): forse è stato convertito il file sbagliato"
+            exit 1
+          fi
           {
             echo "storeFile=cantacard-release.jks"
             printf 'storePassword=%s\n' "$STORE_PASSWORD"
