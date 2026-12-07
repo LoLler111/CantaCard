@@ -66,7 +66,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   Provato sull'emulatore (menu, impostazioni, dialogo, trascinamento, ordine dopo il riavvio, tocco
   che apre ancora la tessera). APK release 2,39 MB (+20 KB).
 - Tessere vicine (07/12/2026, richiesta dell'utente, **compilata e test superati su GitHub Actions, mai
-  provata su emulatore o telefono**; manca ancora il primo `places/places.txt` su `main`):
+  provata su emulatore o telefono**; primo `places/places.txt` generato il 07/12/2026, 33.850 negozi delle 99 catene, nel branch
+  `places/2026-12`, da unire a `main`):
   riga "Qui vicino" sopra la lista con le tessere dei negozi in cui ci si trova, unendo due fonti:
   **A** punti vendita di OpenStreetMap delle catene del catalogo (`places/places.txt`, ~31.600
   negozi, 750 KB, ~240 KB compresso; misurati il 07/12/2026 con `tools/osm`, report in
