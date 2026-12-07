@@ -65,9 +65,10 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   (`ui.list.GridReorder`, senza librerie; solo senza ricerca né filtri, solo nel suo gruppo).
   Provato sull'emulatore (menu, impostazioni, dialogo, trascinamento, ordine dopo il riavvio, tocco
   che apre ancora la tessera). APK release 2,39 MB (+20 KB).
-- Tessere vicine (07/12/2026, richiesta dell'utente, **compilata e test superati su GitHub Actions, mai
-  provata su emulatore o telefono**; primo `places/places.txt` generato il 07/12/2026, 33.850 negozi delle 99 catene allora nel catalogo (Top Supermercati arriva col prossimo file), nel branch
-  `places/2026-12`, da unire a `main`):
+- Tessere vicine (07/12/2026, richiesta dell'utente, uscito nella **0.4.0** (07/12/2026, pre-release,
+  prima release fatta da GitHub Actions), **mai provata su emulatore o telefono**; primo
+  `places/places.txt` del 07/12/2026 su `main`, 33.850 negozi delle 99 catene allora nel catalogo
+  (Top Supermercati arriva col prossimo file)):
   riga "Qui vicino" sopra la lista con le tessere dei negozi in cui ci si trova, unendo due fonti:
   **A** punti vendita di OpenStreetMap delle catene del catalogo (`places/places.txt`, ~31.600
   negozi, 750 KB, ~240 KB compresso; misurati il 07/12/2026 con `tools/osm`, report in
@@ -75,8 +76,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   Codice in `nearby/` (`Nearby`, `NearbyQuery`, `Locator`, `StorePlaces`,
   `StorePlacesRepository`) e `data.LearnedPlaces`; sezione "Tessere vicine" nelle impostazioni, con un interruttore per A e uno per C.
   Build e test girano su GitHub Actions (`.github/workflows/build.yml`) perché la sessione cloud
-  non ha l'SDK Android. APK release 2,41 MB (2.414.456 byte, misurato su Actions con la chiave di
-  debug: non confrontabile al byte con le misure fatte su Windows).
+  non ha l'SDK Android. APK release 2,42 MB (`CantaCard-0.4.0.apk`, 2.415.352 byte, firmato su
+  Actions: non confrontabile al byte con le misure fatte su Windows).
 - Sito (06/12/2026, richiesta dell'utente): pagina di presentazione in `docs/` (`index.html` con CSS
   e JS inline, `logo.svg` = `ic_logo` convertito, `.nojekyll`), servita da GitHub Pages
   su https://loller111.github.io/CantaCard/, pubblicata dal workflow `.github/workflows/pages.yml`
@@ -107,7 +108,10 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   solo dall'utente: mai chiedere o leggere i valori), fa test e build, **rifiuta l'APK se il
   certificato SHA-256 non è quello qui sotto**, poi crea la release `v<versionName>` con le note di
   `.github/release-notes/v<versionName>.md` (in italiano; la sezione "Verifica" con le impronte la
-  aggiunge il workflow). Prima: alzare `versionCode`/`versionName` e scrivere le note.
+  aggiunge il workflow). Prima: alzare `versionCode`/`versionName` e scrivere le note. Il keystore è
+  in formato **PKCS12**: la password della chiave è la stessa del keystore (con una diversa la firma
+  fallisce con "Given final block not properly padded"). Il base64 del file va fatto con un comando
+  (`base64 -w0` o `[Convert]::ToBase64String` in PowerShell), mai aprendo il `.jks` come testo.
 - Identità git del repo (config locale, scelta dall'utente): `LoLler111`
   `<59455683+LoLler111@users.noreply.github.com>`.
 - `applicationId`: **`io.github.loller111.cantacard`, definitivo** (scelto dall'utente il 13/11/2026:
