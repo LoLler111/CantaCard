@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import dev.cantacard.nearby.Nearby
 import dev.cantacard.ui.CantaCardTheme
 import dev.cantacard.ui.list.CardListScreen
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ class MainActivity : ComponentActivity() {
                 val update by app.updater.available.collectAsState()
                 val sortOrder by app.listPrefs.sortOrder.collectAsState()
                 val favoritesOrder by app.listPrefs.favoritesOrder.collectAsState()
+                val nearby by app.nearbyCards.collectAsState()
 
                 CardListScreen(
                     repository = repository,
@@ -53,6 +55,7 @@ class MainActivity : ComponentActivity() {
                     onSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
                     update = update,
                     onUpdate = { release -> openUpdate(release.apkUrl) },
+                    nearbyIds = nearby.ids,
                 )
 
                 if (showSync) SyncSettingsDialog(backup) { showSync = false }
@@ -67,6 +70,9 @@ class MainActivity : ComponentActivity() {
         // rilegge il file poco dopo l'apertura (la lista si mostra comunque subito).
         val app = app
         app.appScope.launch(Dispatchers.IO) { app.sync.onAppOpen() }
+        // Tessere vicine (se attivate): la riga "Qui vicino" compare entro pochi istanti o mai.
+        Nearby.clearIfStale(app.nearbyCards)
+        app.appScope.launch(Dispatchers.IO) { app.nearby.onListStart() }
         // Una volta per avvio, in background: se c'è una versione nuova compare una riga nella lista.
         app.updater.checkOnStart()
     }

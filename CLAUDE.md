@@ -65,6 +65,15 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   (`ui.list.GridReorder`, senza librerie; solo senza ricerca né filtri, solo nel suo gruppo).
   Provato sull'emulatore (menu, impostazioni, dialogo, trascinamento, ordine dopo il riavvio, tocco
   che apre ancora la tessera). APK release 2,39 MB (+20 KB).
+- Tessere vicine (07/12/2026, richiesta dell'utente, **in sviluppo, mai compilata né provata**):
+  riga "Qui vicino" sopra la lista con le tessere dei negozi in cui ci si trova, unendo due fonti:
+  **A** punti vendita di OpenStreetMap delle catene del catalogo (`places/places.txt`, ~31.600
+  negozi, 750 KB, ~240 KB compresso; misurati il 07/12/2026 con `tools/osm`, report in
+  `tools/osm/report.md`) e **C** luoghi in cui l'utente ha aperto ogni tessera (`Card.places`).
+  Codice in `nearby/` (`Nearby`, `NearbyQuery`, `Locator`, `StorePlaces`,
+  `StorePlacesRepository`) e `data.LearnedPlaces`; sezione "Tessere vicine" nelle impostazioni.
+  Build e test girano su GitHub Actions (`.github/workflows/build.yml`) perché la sessione cloud
+  non ha l'SDK Android.
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
@@ -116,6 +125,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 | Lingue | Italiano predefinito (`values/`), inglese in `values-en/`; `localeFilters = ["it", "en"]` | Elimina dall'APK le altre traduzioni delle librerie. Aggiungere ogni nuova lingua quando si traduce; ogni stringa nuova va scritta in entrambi i file. |
 | Ordine della lista | Preferite sempre in cima. Ordine scelto **separatamente** per le preferite (`ListPrefs.favoritesOrder`, la prima volta uguale a quello di prima) e per le altre (`ListPrefs.sortOrder`): "Usate di recente" (predefinito), "Per nome" o "Personalizzato" (`SortOrder`, preferenze solo locali, scelte dell'utente). Con "Personalizzato" si riordina tenendo premuta una tessera nella griglia (`ui.list.GridReorder`: gesto preso nel passaggio `Initial`, così la griglia non scorre e la tessera non si apre al rilascio; solo con tutte le tessere in vista, solo nel suo gruppo) oppure con "Riordina" (`ui.list.ReorderList`, maniglia, azioni di accessibilità "Sposta su/giù"). Passando a "Personalizzato" un gruppo mai ordinato resta com'era (`CardQuery.freezeOrder`, in `changeOrder`). `Card.rank` è un `Double`: spostare una tessera tra due altre le dà la posizione a metà, così cambia (e si sincronizza) solo lei; si rinumera solo se mancano posizioni o non c'è spazio (`CardQuery.reorder`) | Nessuna libreria, sincronizzazione semplice. |
 | Scorciatoie, widget, riquadro | Escludono le archiviate (`CardQuery.quickAccess`); in scorciatoie e widget le preferite seguono il loro ordine, poi le altre per uso recente (qualunque sia l'ordine delle altre); il riquadro rapido e lo scorrimento in `ShowCardActivity` seguono l'ordine della lista | |
+| Tessere vicine | Facoltative, **spente** finché l'utente non le attiva dalle impostazioni (lì e solo lì si chiede il permesso di posizione **precisa**: l'approssimativa, ~2 km, non distingue i negozi; senza precisa restano spente). Posizione col `LocationManager` del framework (niente Play Services): ultima nota se recente, altrimenti una richiesta singola; letta solo all'apertura della lista e di una tessera, **mai in background**, niente geofence né notifiche. Riga "Qui vicino" **separata** sopra la lista, fuori dalla griglia, con qualunque ordinamento (scelta dell'utente): solo tessere attive non preferite, entro 150–300 m secondo la precisione, dalla più vicina; compare o cambia solo nei primi 2,5 s dopo l'apertura (la lista non si muove sotto il dito), nascosta con ricerca e filtri. **A**: file dei punti vendita OSM **scaricato all'attivazione** da `raw.githubusercontent.com/.../main/places/places.txt` (non nell'APK, scelta dell'utente), ricontrollato al massimo una volta al mese, cancellato alla disattivazione; generato ogni mese da `.github/workflows/osm-places.yml` (estratto Italia di Geofabrik + `tools/osm`), che **apre una pull request** con le differenze per catena (scelta dell'utente) e non la apre se il calo è sospetto (`check_places.py`: −10% in tutto o −30% per catena). Attribuzione ODbL nelle impostazioni. Overpass escluso: il server pubblico non vuole uso automatico. **C**: all'apertura di una tessera si annota il luogo (griglia di ~50 m, solo il giorno dell'ultima visita, una visita al giorno, max 6 luoghi per tessera, dimenticati dopo 400 giorni) solo se A non lo spiega già; i luoghi vanno **anche in backup e sincronizzazione** (scelta dell'utente), uniti come le statistiche d'uso (non cambiano `updatedAt`, non fanno partire la sincronizzazione); "Dimentica i luoghi imparati" (`placesReset`) vale anche sugli altri telefoni | Nessuna dipendenza (APK quasi invariato), nessun dato a terzi, funziona offline dopo il primo download; C copre le catene regionali e "Altro negozio" che OSM non ha. |
 | Importazione da altre app | Catima: colonne riconosciute per nome (formato 1 e 2), gruppi → etichette, `barcodeid` come contenuto del codice (il `cardid` diverso finisce nella nota), immagini `card_<id>_front/back/icon.png` convertite in WebP. Zip con password non supportati (`java.util.zip`): si chiede di esportare senza. Stocard: da fare solo con un file vero | Zero dipendenze. |
 | Moduli | Un solo modulo `:app` | Progetto piccolo, multi-modulo non porta benefici. |
 
@@ -127,6 +137,13 @@ CantaCard/
 ├── catalog/
 │   └── stores.json            # sorgente unica del catalogo: inclusa negli asset dell'APK
 │                              # (srcDir Gradle) e servita raw da GitHub per l'aggiornamento
+├── places/
+│   └── places.txt             # punti vendita OSM (tessere vicine): solo servito raw, MAI nell'APK
+├── tools/
+│   ├── osm/                   # estrazione dei punti vendita da OSM (extract, match, check_places)
+│   └── sitecheck/             # verifica dei siti delle catene candidate per il catalogo
+├── .github/workflows/         # build.yml (test e build), osm-places.yml (mensile, apre una PR),
+│                              # site-check.yml
 ├── app/
 │   ├── build.gradle.kts
 │   ├── proguard-rules.pro
@@ -141,6 +158,7 @@ CantaCard/
 │           ├── barcode/             # generazione e scansione (ZXing)
 │           ├── image/               # favicon fetcher, ridimensionamento WebP, loader, crop
 │           ├── ui/                  # schermate Compose, tema
+│           ├── nearby/              # tessere vicine: posizione, punti vendita OSM, riga "Qui vicino"
 │           ├── shortcuts/           # app shortcuts dinamiche
 │           └── widget/              # widget RemoteViews
 ├── gradle/libs.versions.toml
@@ -153,7 +171,8 @@ CantaCard/
   mai l'ordinal), `color`, `image?` (nome file), `favorite`, `lastUsed`, `useCount`, `createdAt`, `note?`, `updatedAt` (ultima modifica dell'utente: salvataggio e preferita, non l'apertura in cassa; 0 = sconosciuta).
   Dalla 0.2.0: `backImage?` (foto del retro, `files/images/<id>-back-<versione>.webp`, nel backup
   `images/<id>-back.webp`), `expiry?` (data ISO `yyyy-MM-dd`), `labels` (lista, senza doppioni),
-  `archived`, `rank?` (ordine personalizzato). Scritti nel JSON solo se diversi dal default: le
+  `archived`, `rank?` (ordine personalizzato). Dalla 0.4.0: `places` (luoghi imparati, oggetti
+  `{"lat","lon","n","day"}`) e `placesReset` (epoch day dell'ultimo "Dimentica i luoghi"). Scritti nel JSON solo se diversi dal default: le
   versioni precedenti li ignorano. **Ogni cambio di formato: aggiungere i file della nuova versione
   in `src/test/resources/compat/` e i test in `DataCompatibilityTest`, senza togliere i vecchi.**
 - Salvataggio: `files/cards.json` = `{"version": 1, "cards": [...], "deleted": [{"id", "at"}]}` (cancellate, per la sincronizzazione); immagini in `files/images/<id>-<versione>.webp` (nome nuovo a ogni sostituzione, la vecchia si cancella; provvisorie in `cache/edit-images/`).
@@ -230,8 +249,9 @@ CantaCard/
 
 ## Permessi
 
-Solo `CAMERA` (scansione e foto) e `INTERNET` (icone, catalogo e controllo aggiornamenti, sempre
-opzionali). Nessun permesso storage. **Mai `REQUEST_INSTALL_PACKAGES`**: con la 0.1.2, che lo usava
+`CAMERA` (scansione e foto), `INTERNET` (icone, catalogo, controllo aggiornamenti e posizioni dei
+negozi, sempre opzionali) e, dalla 0.4.0, `ACCESS_FINE_LOCATION` + `ACCESS_COARSE_LOCATION` (tessere
+vicine, chieste solo quando l'utente le attiva; mai `ACCESS_BACKGROUND_LOCATION`). Nessun permesso storage. **Mai `REQUEST_INSTALL_PACKAGES`**: con la 0.1.2, che lo usava
 per installare gli aggiornamenti, Play Protect segnalava l'app come dannosa (tolto nella 0.1.3).
 
 ## Modo di lavorare

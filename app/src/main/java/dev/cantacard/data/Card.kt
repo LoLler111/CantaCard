@@ -46,6 +46,13 @@ data class Card(
      * con la virgola: spostare una tessera tra due altre cambia solo lei (dalla 0.2.0).
      */
     val rank: Double? = null,
+    /**
+     * Luoghi in cui la tessera è stata aperta, per mostrarla tra le "vicine" (dalla 0.4.0). Come le
+     * statistiche d'uso non cambiano [updatedAt] e si uniscono tra telefoni ([LearnedPlaces.merge]).
+     */
+    val places: List<CardPlace> = emptyList(),
+    /** Giorno (epoch day) dell'ultimo "Dimentica i luoghi", 0 se mai: i luoghi precedenti non tornano. */
+    val placesReset: Long = 0L,
 ) {
     val format: CodeFormat? get() = CodeFormat.fromName(formatName)
 

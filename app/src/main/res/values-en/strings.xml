@@ -298,6 +298,30 @@
     <string name="settings_version">Version %1$s</string>
     <string name="settings_source">Source code on GitHub · GPL-3.0</string>
 
+    <!-- Nearby cards -->
+    <string name="section_nearby">Nearby</string>
+    <string name="settings_section_nearby">Nearby cards</string>
+    <string name="nearby_toggle_title">Show cards of nearby stores</string>
+    <string name="nearby_toggle_body">At the top of the list when you are in a store. Location is read only when you open the list or a card.</string>
+    <string name="nearby_stores">Locations of %1$s stores, data from %2$s</string>
+    <string name="nearby_stores_downloading">Downloading store locations…</string>
+    <string name="nearby_stores_failed">Store locations download failed: tap to retry</string>
+    <string name="nearby_stores_none">Store locations not downloaded yet: tap to download</string>
+    <string name="nearby_permission_missing">Precise location permission missing: tap to grant it</string>
+    <string name="nearby_forget_title">Forget learned places</string>
+    <string name="nearby_learned_none">No learned places</string>
+    <plurals name="nearby_learned">
+        <item quantity="one">%d place where you opened your cards</item>
+        <item quantity="other">%d places where you opened your cards</item>
+    </plurals>
+    <string name="nearby_forget_confirm_title">Forget places?</string>
+    <string name="nearby_forget_confirm_body">Your cards will no longer remember where you opened them, on synced phones too.</string>
+    <string name="nearby_forget_action">Forget</string>
+    <string name="nearby_privacy">Your location never leaves the phone. The places where you open your cards are also saved in backups and sync.</string>
+    <string name="nearby_osm">Store locations © OpenStreetMap contributors (ODbL)</string>
+    <string name="nearby_precise_needed">Precise location is needed: approximate location cannot tell one store from another</string>
+    <string name="nearby_permission_denied">Without location permission nearby cards stay off. You can grant it in Android settings.</string>
+
     <!-- Debug builds only -->
     <string name="debug_add_samples">Add sample cards</string>
 </resources>

@@ -6,7 +6,8 @@ package dev.cantacard.data
  *
  * Regole:
  * 1. stessa tessera (stesso id): vince la versione con `updatedAt` più recente, a parità il
- *    telefono; ultima apertura e conteggio d'uso si uniscono prendendo il massimo;
+ *    telefono; ultima apertura e conteggio d'uso si uniscono prendendo il massimo, i luoghi
+ *    imparati con [LearnedPlaces.merge];
  * 2. tessere cancellate: l'elenco è l'unione dei due; una cancellazione vince se è avvenuta dopo
  *    l'ultima modifica della tessera (altrimenti la tessera è stata modificata dopo e resta);
  * 3. la stessa tessera fisica aggiunta su due telefoni (id diversi, stesso numero e formato, una
@@ -92,8 +93,18 @@ object SyncMerge {
             it.copy(image = if (it.image != null) "*" else null, backImage = if (it.backImage != null) "*" else null)
         }.sortedBy { it.id }
 
-    private fun Card.withStatsOf(other: Card): Card =
-        copy(lastUsed = maxOf(lastUsed, other.lastUsed), useCount = maxOf(useCount, other.useCount))
+    private fun Card.withStatsOf(other: Card): Card = withStatsOf(this, other)
+
+    /**
+     * [winner] con le statistiche d'uso e i luoghi imparati uniti a quelli di [other] (stessa
+     * tessera): non dipendono da chi ha modificato la tessera per ultimo.
+     */
+    internal fun withStatsOf(winner: Card, other: Card): Card = winner.copy(
+        lastUsed = maxOf(winner.lastUsed, other.lastUsed),
+        useCount = maxOf(winner.useCount, other.useCount),
+        places = LearnedPlaces.merge(winner.places, winner.placesReset, other.places, other.placesReset),
+        placesReset = maxOf(winner.placesReset, other.placesReset),
+    )
 
     private fun codeKey(card: Card): String = card.formatName + "|" + card.number.trim()
 }

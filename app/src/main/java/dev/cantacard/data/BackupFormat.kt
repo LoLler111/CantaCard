@@ -130,14 +130,19 @@ object BackupMerge {
             val mine = byId[card.id]
             when {
                 mine != null && card.updatedAt > mine.updatedAt -> {
-                    byId[card.id] = card.copy(
-                        lastUsed = maxOf(card.lastUsed, mine.lastUsed),
-                        useCount = maxOf(card.useCount, mine.useCount),
-                    )
+                    byId[card.id] = SyncMerge.withStatsOf(card, mine)
                     codes += codeKey(card)
                     updated++
                 }
-                mine != null || codeKey(card) in codes -> duplicates++
+                mine != null -> {
+                    // Resta la tessera del telefono, ma i luoghi imparati del backup non si perdono.
+                    byId[card.id] = mine.copy(
+                        places = LearnedPlaces.merge(mine.places, mine.placesReset, card.places, card.placesReset),
+                        placesReset = maxOf(mine.placesReset, card.placesReset),
+                    )
+                    duplicates++
+                }
+                codeKey(card) in codes -> duplicates++
                 else -> {
                     byId[card.id] = card
                     codes += codeKey(card)

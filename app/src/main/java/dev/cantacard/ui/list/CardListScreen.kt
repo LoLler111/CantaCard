@@ -109,6 +109,8 @@ fun CardListScreen(
     onSettings: () -> Unit,
     update: AppRelease?,
     onUpdate: (AppRelease) -> Unit,
+    /** Tessere vicine (riga "Qui vicino"), dalla più vicina; vuota se la funzione è spenta. */
+    nearbyIds: List<String> = emptyList(),
 ) {
     val cards by repository.cards.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
@@ -137,6 +139,11 @@ fun CardListScreen(
         }
     }
     val all = cards
+    // Preferite e archiviate escluse anche se cambiate dopo il calcolo della riga.
+    val nearby = remember(cards, nearbyIds) {
+        cards?.let { list -> nearbyIds.mapNotNull { id -> list.firstOrNull { it.id == id && !it.archived && !it.favorite } } }
+            .orEmpty()
+    }
 
     Box(
         Modifier
@@ -169,6 +176,11 @@ fun CardListScreen(
             // Nascosta durante una ricerca.
             if (all != null && query.isBlank() && !reordering) {
                 UpdateRow(update, onUpdate, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
+                // Come la riga degli aggiornamenti, fuori dalla griglia; compare solo nei primi
+                // istanti dopo l'apertura (vedi Nearby.onListStart), poi non si muove più.
+                if (label == null && !showArchived && nearby.isNotEmpty()) {
+                    NearbyCardsRow(nearby, onOpen)
+                }
                 if (labels.isNotEmpty() || archivedCount > 0) {
                     FilterRow(
                         labels = labels,
@@ -481,6 +493,41 @@ private fun expiryBadge(card: Card): CardBadge? {
 }
 
 private const val EXPIRY_WARNING_DAYS = 30
+
+/** Riga "Qui vicino": le tessere dei negozi in cui ci si trova, scorribile in orizzontale. */
+@Composable
+private fun NearbyCardsRow(cards: List<Card>, onOpen: (Card) -> Unit) {
+    Column(Modifier.padding(top = 14.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_location),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(R.string.section_nearby).uppercase(),
+                style = SectionLabelStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(cards, key = { "nearby-${it.id}" }) { card ->
+                CardTile(card = card, onClick = { onOpen(card) }, modifier = Modifier.width(NEARBY_CARD_WIDTH))
+            }
+        }
+    }
+}
+
+private val NEARBY_CARD_WIDTH = 136.dp
 
 /** Filtri sotto l'intestazione: tutte, ogni etichetta, le archiviate. */
 @Composable

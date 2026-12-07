@@ -1,5 +1,6 @@
 package dev.cantacard
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
@@ -12,10 +13,15 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,15 +35,41 @@ import dev.cantacard.data.SortOrder
 import dev.cantacard.ui.CantaCardTheme
 import dev.cantacard.ui.list.ReorderList
 import dev.cantacard.ui.list.SortDialog
+import dev.cantacard.ui.settings.NearbySettings
 import dev.cantacard.ui.settings.SettingsHeader
 import dev.cantacard.ui.settings.SettingsScreen
 import dev.cantacard.ui.settings.SettingsState
+import java.time.LocalDate
 
 /**
  * Impostazioni (dal menu ⋮ della lista): ordine delle preferite e delle altre tessere con il
  * riordino a mano, backup, sincronizzazione, importazione e informazioni sull'app.
  */
 class SettingsActivity : ComponentActivity() {
+
+    /** Permesso di posizione precisa, riletto a ogni ritorno (si può cambiare dalle impostazioni di Android). */
+    private var locationGranted by mutableStateOf(false)
+
+    /** Chiesto solo quando l'utente attiva le tessere vicine: senza posizione precisa restano spente. */
+    private val locationRequest = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        locationGranted = app.nearby.locator.hasPermission()
+        when {
+            locationGranted -> app.nearby.setEnabled(true)
+            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true ->
+                Toast.makeText(this, R.string.nearby_precise_needed, Toast.LENGTH_LONG).show()
+            else -> Toast.makeText(this, R.string.nearby_permission_denied, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        locationGranted = app.nearby.locator.hasPermission()
+    }
+
+    private fun requestLocation() {
+        // Android 12+: la posizione precisa si chiede sempre insieme a quella approssimativa.
+        locationRequest.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
@@ -56,6 +88,12 @@ class SettingsActivity : ComponentActivity() {
                 var reordering by rememberSaveable { mutableStateOf(false) }
                 var sortDialog by rememberSaveable { mutableStateOf(false) }
                 var syncDialog by rememberSaveable { mutableStateOf(false) }
+                var forgetDialog by rememberSaveable { mutableStateOf(false) }
+                val nearby = app.nearby
+                val nearbyEnabled by nearby.enabled.collectAsState()
+                val storesStatus by nearby.stores.status.collectAsState()
+                // Il file delle posizioni si legge solo qui (per il numero di negozi), non all'apertura.
+                LaunchedEffect(nearbyEnabled) { if (nearbyEnabled) nearby.stores.load() }
                 val active = remember(cards) { cards?.filterNot { it.archived }.orEmpty() }
                 val favoritesManual = favoritesOrder == SortOrder.MANUAL
                 val othersManual = sortOrder == SortOrder.MANUAL
@@ -85,6 +123,12 @@ class SettingsActivity : ComponentActivity() {
                             hasCards = active.isNotEmpty(),
                             sync = syncState,
                             versionName = BuildConfig.VERSION_NAME,
+                            nearby = NearbySettings(
+                                enabled = nearbyEnabled,
+                                permission = locationGranted,
+                                stores = storesStatus,
+                                learnedPlaces = cards.orEmpty().sumOf { it.places.size },
+                            ),
                         ),
                         onBack = ::finish,
                         onSort = { sortDialog = true },
@@ -95,6 +139,17 @@ class SettingsActivity : ComponentActivity() {
                         onImport = backup::importFromApp,
                         onReport = ::reportProblem,
                         onSource = { openLink(Uri.parse(REPO_URL)) },
+                        onNearbyToggle = { on ->
+                            when {
+                                !on -> nearby.setEnabled(false)
+                                locationGranted -> nearby.setEnabled(true)
+                                else -> requestLocation()
+                            }
+                        },
+                        onNearbyPermission = ::requestLocation,
+                        onNearbyRetry = nearby::retryDownload,
+                        onForgetPlaces = { forgetDialog = true },
+                        onOsmCopyright = { openLink(Uri.parse(OSM_COPYRIGHT_URL)) },
                     )
                 }
 
@@ -109,6 +164,23 @@ class SettingsActivity : ComponentActivity() {
                 }
 
                 if (syncDialog) SyncSettingsDialog(backup) { syncDialog = false }
+
+                if (forgetDialog) {
+                    AlertDialog(
+                        onDismissRequest = { forgetDialog = false },
+                        title = { Text(stringResource(R.string.nearby_forget_confirm_title)) },
+                        text = { Text(stringResource(R.string.nearby_forget_confirm_body)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                forgetDialog = false
+                                repository.forgetPlaces(LocalDate.now().toEpochDay())
+                            }) { Text(stringResource(R.string.nearby_forget_action)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { forgetDialog = false }) { Text(stringResource(R.string.action_cancel)) }
+                        },
+                    )
+                }
 
                 RestorePrompt()
             }
@@ -142,5 +214,6 @@ class SettingsActivity : ComponentActivity() {
     private companion object {
         const val REPO_URL = "https://github.com/LoLler111/CantaCard"
         const val ISSUES_URL = "$REPO_URL/issues/new"
+        const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
     }
 }

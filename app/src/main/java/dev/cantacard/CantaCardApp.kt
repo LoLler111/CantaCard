@@ -8,9 +8,12 @@ import dev.cantacard.data.CardRepository
 import dev.cantacard.data.CardStore
 import dev.cantacard.data.CatalogRepository
 import dev.cantacard.image.ImageStore
+import dev.cantacard.nearby.Nearby
+import dev.cantacard.nearby.NearbyRow
 import dev.cantacard.update.AppUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 
 /** Contenitore delle dipendenze (DI manuale, niente framework). */
@@ -39,6 +42,12 @@ class CantaCardApp : Application() {
 
     /** Ordine della lista (solo su questo telefono). */
     val listPrefs: ListPrefs by lazy { ListPrefs(this) }
+
+    /** Riga "Qui vicino" della lista, scritta da [nearby]. */
+    val nearbyCards = MutableStateFlow(NearbyRow())
+
+    /** Tessere vicine (facoltative): creato fuori dal thread principale, all'apertura della lista. */
+    val nearby: Nearby by lazy { Nearby(this, cards, nearbyCards, appScope) }
 
     /** Controllo degli aggiornamenti dell'app (GitHub Releases). */
     val updater: AppUpdater by lazy { AppUpdater(appScope, cacheDir) }

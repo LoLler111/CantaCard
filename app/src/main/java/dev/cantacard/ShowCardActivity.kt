@@ -18,12 +18,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import dev.cantacard.data.Card
 import dev.cantacard.data.CardQuery
 import dev.cantacard.data.SortOrder
 import dev.cantacard.shortcuts.CardShortcuts
 import dev.cantacard.ui.CantaCardTheme
 import dev.cantacard.ui.card.ShowCardScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * Mostra una tessera da far leggere in cassa. Activity separata e leggera, apribile anche da
@@ -86,6 +89,9 @@ class ShowCardActivity : ComponentActivity() {
                     used = ArrayList(used + id)
                     repository.markUsed(id)
                     CardShortcuts.reportUsed(this@ShowCardActivity, id)
+                    // Tessere vicine (se attivate): annota dove è stata aperta. Fuori dal thread
+                    // principale; chiusa la tessera si smette di aspettare la posizione.
+                    lifecycleScope.launch(Dispatchers.IO) { app.nearby.onCardShown(id, lifecycleScope) }
                 }
             }
             val current = loaded?.firstOrNull { it.id == ids[pager.currentPage] }

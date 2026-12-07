@@ -14,6 +14,7 @@ import org.junit.Test
  * - `v0.1.0-*`: formato delle versioni 0.1.0–0.1.6 (`cards.json`, `cantacard.json` del backup e del
  *   file di sincronizzazione);
  * - `v0.2.0-*`: dalla 0.2.0, con retro, scadenza, etichette, archivio e ordine personalizzato;
+ * - `v0.4.0-*`: dalla 0.4.0, con i luoghi imparati delle tessere vicine (`places`, `placesReset`);
  * - `prerelease-cards.json`: prima della 0.1.0, senza `updatedAt` né `deleted` (mai pubblicato,
  *   tenuto perché più povero di tutti).
  */
@@ -108,6 +109,8 @@ class DataCompatibilityTest {
             assertEquals(emptyList<String>(), card.labels)
             assertFalse(card.archived)
             assertNull(card.rank)
+            assertEquals(emptyList<CardPlace>(), card.places)
+            assertEquals(0L, card.placesReset)
         }
     }
 
@@ -139,6 +142,24 @@ class DataCompatibilityTest {
         assertEquals("2027-03-31", card.expiry)
         assertEquals(listOf("Spesa", "Famiglia"), card.labels)
         assertEquals(1.5, card.rank!!, 0.0)
+    }
+
+    @Test
+    fun readsCardsFileOf040() {
+        val decoded = CardJson.decode(fixture("v0.4.0-cards.json"))
+        assertEquals(0, decoded.skipped)
+        assertEquals(
+            listOf(
+                esselunga.copy(
+                    places = listOf(CardPlace(45.464, 9.1895, visits = 4, lastDay = 20790), CardPlace(45.5005, 9.2, visits = 1, lastDay = 20700)),
+                    placesReset = 20650,
+                ),
+                palestra.copy(archived = true),
+            ),
+            decoded.cards,
+        )
+        val again = CardJson.decode(CardJson.encode(decoded.cards))
+        assertEquals(decoded.cards, again.cards)
     }
 
     @Test

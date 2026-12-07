@@ -81,6 +81,23 @@ class CardRepository(
         it.copy(lastUsed = clock(), useCount = it.useCount + 1)
     }
 
+    /**
+     * Tessere vicine: la tessera è stata aperta in ([lat], [lon]) nel giorno [today] (epoch day).
+     * Come le statistiche d'uso non conta come modifica ([Card.updatedAt] invariato).
+     */
+    fun recordPlace(id: String, lat: Double, lon: Double, today: Long): Job = modify(id) { card ->
+        LearnedPlaces.record(card.places, lat, lon, today)?.let { card.copy(places = it) } ?: card
+    }
+
+    /** "Dimentica i luoghi": toglie i luoghi imparati da tutte le tessere, anche dagli altri telefoni. */
+    fun forgetPlaces(today: Long): Job = update { snapshot ->
+        snapshot.copy(
+            cards = snapshot.cards.map {
+                if (it.places.isEmpty() && it.placesReset >= today) it else it.copy(places = emptyList(), placesReset = today)
+            },
+        )
+    }
+
     private fun modify(id: String, change: (Card) -> Card): Job = update { snapshot ->
         snapshot.copy(cards = snapshot.cards.map { if (it.id == id) change(it) else it })
     }
@@ -99,7 +116,12 @@ class CardRepository(
 
     private fun update(transform: (CardSnapshot) -> CardSnapshot): Job =
         scope.launch(Dispatchers.IO) {
-            mutex.withLock { commit(transform(current())) }
+            mutex.withLock {
+                val current = current()
+                val next = transform(current)
+                // Niente da salvare (es. luogo già annotato oggi): nessuna scrittura né aggiornamento.
+                if (next != current) commit(next)
+            }
         }
 
     private fun current(): CardSnapshot {

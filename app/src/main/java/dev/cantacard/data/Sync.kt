@@ -218,8 +218,11 @@ class Sync(
         const val OPEN_DELAY_MS = 1_500L
         const val REOPEN_INTERVAL_MS = 30_000L
 
-        /** Le aperture in cassa (statistiche d'uso) non fanno partire una sincronizzazione. */
+        /**
+         * Le aperture in cassa (statistiche d'uso e luoghi imparati) non fanno partire una
+         * sincronizzazione: arrivano nel file alla successiva. "Dimentica i luoghi" sì ([Card.placesReset]).
+         */
         fun triggerKey(cards: List<Card>): List<Card> =
-            cards.map { it.copy(lastUsed = 0L, useCount = 0) }.sortedBy { it.id }
+            cards.map { it.copy(lastUsed = 0L, useCount = 0, places = emptyList()) }.sortedBy { it.id }
     }
 }

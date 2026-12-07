@@ -91,6 +91,15 @@ object CardJson {
         if (card.labels.isNotEmpty()) put("labels", JSONArray(card.labels))
         if (card.archived) put("archived", true)
         card.rank?.let { put("rank", it) }
+        // Dalla 0.4.0 (tessere vicine): solo se presenti.
+        if (card.places.isNotEmpty()) {
+            val places = JSONArray()
+            card.places.forEach { p ->
+                places.put(JSONObject().put("lat", p.lat).put("lon", p.lon).put("n", p.visits).put("day", p.lastDay))
+            }
+            put("places", places)
+        }
+        if (card.placesReset > 0) put("placesReset", card.placesReset)
     }
 
     /** `null` se mancano i campi indispensabili (id, numero, formato) o il record è malformato. */
@@ -122,6 +131,8 @@ object CardJson {
                 labels = readLabels(o),
                 archived = o.optBoolean("archived", false),
                 rank = o.optDouble("rank", Double.NaN).takeIf { it.isFinite() },
+                places = readPlaces(o),
+                placesReset = o.optLong("placesReset", 0L).coerceAtLeast(0L),
             )
         }
     } catch (e: JSONException) {
@@ -137,7 +148,28 @@ object CardJson {
         return Card.cleanLabels(labels).take(MAX_LABELS)
     }
 
+    /** Luoghi validi (coordinate nei limiti), i malformati si saltano. */
+    private fun readPlaces(o: JSONObject): List<CardPlace> {
+        val array = o.optJSONArray("places") ?: return emptyList()
+        val places = ArrayList<CardPlace>(minOf(array.length(), MAX_PLACES))
+        for (i in 0 until array.length()) {
+            val p = array.optJSONObject(i) ?: continue
+            val lat = p.optDouble("lat", Double.NaN)
+            val lon = p.optDouble("lon", Double.NaN)
+            if (!(lat in -90.0..90.0) || !(lon in -180.0..180.0)) continue
+            places += CardPlace(
+                lat = lat,
+                lon = lon,
+                visits = p.optInt("n", 1).coerceAtLeast(1),
+                lastDay = p.optLong("day", 0L).coerceAtLeast(0L),
+            )
+            if (places.size >= MAX_PLACES) break
+        }
+        return places
+    }
+
     private const val MAX_LABELS = 50
+    private const val MAX_PLACES = 20
 
     /** Stringa non vuota o `null` (evita il `"null"` che `optString` restituisce per JSON null). */
     private fun JSONObject.string(key: String): String? =

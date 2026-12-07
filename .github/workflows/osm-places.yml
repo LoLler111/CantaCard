@@ -1,0 +1,64 @@
+# Ogni mese rigenera places/places.txt (punti vendita OSM delle catene del catalogo, letti dall'app
+# con le tessere vicine attive) e apre una pull request con il riepilogo delle differenze: il file
+# arriva agli utenti solo dopo il merge (scelta dell'utente). Non apre la PR se il calo è sospetto.
+# Serve "Allow GitHub Actions to create and approve pull requests" nelle impostazioni del repo.
+name: Posizioni dei negozi (OSM)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 2 * *' # il 2 di ogni mese alle 03:17 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  places:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installa pyosmium
+        run: pip install osmium
+
+      - name: Scarica l'estratto Italia (Geofabrik)
+        run: |
+          curl -sSfL --retry 3 -A "CantaCard-catalog-tools (+https://github.com/LoLler111/CantaCard)" \
+            -o "$RUNNER_TEMP/italy.osm.pbf" https://download.geofabrik.de/europe/italy-latest.osm.pbf
+
+      - name: Estrai e abbina al catalogo
+        run: |
+          python tools/osm/extract.py "$RUNNER_TEMP/italy.osm.pbf" "$RUNNER_TEMP/pois.tsv"
+          python tools/osm/match.py "$RUNNER_TEMP/pois.tsv" catalog/stores.json tools/osm/report.md "$RUNNER_TEMP/places.txt" "$(date -u +%Y%m%d)"
+
+      - name: Controlla le differenze
+        run: |
+          python tools/osm/check_places.py places/places.txt "$RUNNER_TEMP/places.txt" "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apri la pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p places
+          cp "$RUNNER_TEMP/places.txt" places/places.txt
+          if git diff --quiet -- places/places.txt; then echo "Nessuna differenza"; exit 0; fi
+          branch="places/$(date -u +%Y-%m)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add places/places.txt tools/osm/report.md
+          git commit -m "Posizioni dei negozi OSM $(date -u +%Y-%m)"
+          git push --force -u origin "$branch"
+          body="$(cat "$RUNNER_TEMP/summary.md")
+
+          Generato da OpenStreetMap (© contributori di OpenStreetMap, ODbL) con tools/osm. Il file arriva agli utenti dopo il merge."
+          gh api "repos/${{ github.repository }}/pulls" -f title="Posizioni dei negozi OSM $(date -u +%Y-%m)" \
+            -f head="$branch" -f base="${{ github.event.repository.default_branch }}" -f body="$body" \
+            || echo "PR già aperta per $branch: aggiornata col push"

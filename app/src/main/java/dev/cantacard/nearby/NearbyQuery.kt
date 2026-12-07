@@ -1,0 +1,56 @@
+package dev.cantacard.nearby
+
+import dev.cantacard.data.Card
+import dev.cantacard.data.LearnedPlaces
+
+/** Posizione del telefono: coordinate e precisione in metri. */
+data class Fix(val lat: Double, val lon: Double, val accuracy: Float)
+
+/**
+ * Tessere dei negozi vicini (funzioni pure, testate in JVM): una tessera è vicina se c'è un negozio
+ * della sua catena tra i punti vendita di OpenStreetMap ([StorePlaces]) oppure un luogo in cui è
+ * già stata aperta ([Card.places]) entro [radius]. Solo tessere attive e non preferite (le
+ * preferite sono già in cima alla lista).
+ */
+object NearbyQuery {
+
+    /** Raggio minimo: un negozio grande o un centro commerciale. */
+    const val MIN_RADIUS_M = 150f
+
+    /** Raggio massimo, anche con una posizione poco precisa. */
+    const val MAX_RADIUS_M = 300f
+
+    /** Tessere mostrate al massimo nella riga "Qui vicino". */
+    const val LIMIT = 8
+
+    fun radius(fix: Fix): Float = fix.accuracy.coerceIn(MIN_RADIUS_M, MAX_RADIUS_M)
+
+    /** Id delle tessere vicine, dalla più vicina; a parità di distanza la usata più di recente. */
+    fun near(cards: List<Card>, fix: Fix, stores: StorePlaces?, today: Long, limit: Int = LIMIT): List<String> {
+        val radius = radius(fix).toDouble()
+        return cards.asSequence()
+            .filter { !it.archived && !it.favorite }
+            .mapNotNull { card ->
+                val store = card.storeId?.let { stores?.nearest(it, fix.lat, fix.lon) } ?: Double.POSITIVE_INFINITY
+                val learned = LearnedPlaces.nearest(card.places, fix.lat, fix.lon, today) ?: Double.POSITIVE_INFINITY
+                val distance = minOf(store, learned)
+                if (distance <= radius) card to distance else null
+            }
+            .sortedWith(compareBy<Pair<Card, Double>> { it.second.toInt() / BAND_M }.thenByDescending { it.first.lastUsed })
+            .take(limit)
+            .map { it.first.id }
+            .toList()
+    }
+
+    /**
+     * Il luogo va imparato? Solo se i punti vendita OSM non spiegano già perché la tessera è stata
+     * aperta qui (un negozio della sua catena entro [MIN_RADIUS_M]): si risparmiano luoghi inutili.
+     */
+    fun shouldLearn(card: Card, fix: Fix, stores: StorePlaces?): Boolean {
+        val store = card.storeId?.let { stores?.nearest(it, fix.lat, fix.lon) } ?: return true
+        return store > MIN_RADIUS_M
+    }
+
+    /** Distanze entro la stessa fascia (es. lo stesso centro commerciale) contano uguali. */
+    private const val BAND_M = 50
+}

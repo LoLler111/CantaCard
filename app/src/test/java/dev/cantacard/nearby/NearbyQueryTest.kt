@@ -1,0 +1,98 @@
+package dev.cantacard.nearby
+
+import dev.cantacard.data.Card
+import dev.cantacard.data.CardPlace
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NearbyQueryTest {
+
+    // Due negozi a Milano a ~300 m l'uno dall'altro e uno a Roma.
+    private val stores = StorePlaces.parse(
+        """
+        # cantacard-places 1 20261207
+        conad 45.46421 9.18951
+        tigota 45.46700 9.18951
+        conad 41.90000 12.50000
+        riga sbagliata
+        esselunga 45.1 nonsense
+        """.trimIndent().reader().buffered(),
+    )!!
+
+    private fun card(id: String, storeId: String? = null, favorite: Boolean = false, archived: Boolean = false, lastUsed: Long = 0, places: List<CardPlace> = emptyList()) =
+        Card(
+            id = id, name = id, number = id, formatName = "EAN_13", color = 0, storeId = storeId,
+            favorite = favorite, archived = archived, lastUsed = lastUsed, places = places,
+        )
+
+    @Test
+    fun parsesValidLinesOnly() {
+        assertEquals(20261207L, stores.version)
+        assertEquals(3, stores.count)
+        assertTrue(stores.hasStore("conad"))
+        assertFalse(stores.hasStore("esselunga"))
+        assertTrue(stores.nearest("conad", 41.90001, 12.50001)!! < 5)
+        assertNull(stores.nearest("lidl", 45.0, 9.0))
+    }
+
+    @Test
+    fun unknownFormatOrHeaderIsNotRead() {
+        assertNull(StorePlaces.parse("# cantacard-places 2 20300101\nconad 45 9".reader().buffered()))
+        assertNull(StorePlaces.parse("conad 45 9".reader().buffered()))
+        assertNull(StorePlaces.parse("".reader().buffered()))
+    }
+
+    @Test
+    fun storeOfTheSameChainNearby() {
+        val cards = listOf(card("conad", "conad"), card("tigota", "tigota"), card("altro"))
+        val here = Fix(45.46430, 9.18960, accuracy = 20f)
+        // Tigotà è a ~300 m: fuori dal raggio di 150 m.
+        assertEquals(listOf("conad"), NearbyQuery.near(cards, here, stores, today = 100))
+    }
+
+    @Test
+    fun learnedPlaceCoversStoresMissingFromOsm() {
+        val bottega = card("bottega", places = listOf(CardPlace(45.0001, 7.0001, lastDay = 90)))
+        val result = NearbyQuery.near(listOf(bottega, card("conad", "conad")), Fix(45.0, 7.0, 30f), stores, today = 100)
+        assertEquals(listOf("bottega"), result)
+        // Senza il file OSM le posizioni imparate funzionano lo stesso.
+        assertEquals(listOf("bottega"), NearbyQuery.near(listOf(bottega), Fix(45.0, 7.0, 30f), null, today = 100))
+    }
+
+    @Test
+    fun favoritesAndArchivedAreLeftOut() {
+        val cards = listOf(card("a", "conad", favorite = true), card("b", "conad", archived = true), card("c", "conad"))
+        assertEquals(listOf("c"), NearbyQuery.near(cards, Fix(45.46421, 9.18951, 10f), stores, today = 100))
+    }
+
+    @Test
+    fun closerFirstThenMostRecentlyUsed() {
+        val mall = Fix(45.46560, 9.18951, accuracy = 300f) // a metà tra Conad e Tigotà, posizione imprecisa
+        val cards = listOf(
+            card("conad-vecchia", "conad", lastUsed = 1),
+            card("tigota", "tigota", lastUsed = 5),
+            card("conad-nuova", "conad", lastUsed = 9),
+        )
+        // Tutti entro 300 m e alla stessa distanza (~155 m): prima la usata più di recente.
+        assertEquals(listOf("conad-nuova", "tigota", "conad-vecchia"), NearbyQuery.near(cards, mall, stores, today = 100))
+    }
+
+    @Test
+    fun radiusFollowsAccuracyWithinLimits() {
+        assertEquals(150f, NearbyQuery.radius(Fix(0.0, 0.0, 5f)))
+        assertEquals(220f, NearbyQuery.radius(Fix(0.0, 0.0, 220f)))
+        assertEquals(300f, NearbyQuery.radius(Fix(0.0, 0.0, 2_000f)))
+    }
+
+    @Test
+    fun learnsOnlyWhatOsmDoesNotExplain() {
+        val here = Fix(45.46421, 9.18951, 10f)
+        assertFalse(NearbyQuery.shouldLearn(card("conad", "conad"), here, stores))
+        assertTrue(NearbyQuery.shouldLearn(card("altro"), here, stores))
+        assertTrue(NearbyQuery.shouldLearn(card("tigota", "tigota"), Fix(45.0, 7.0, 10f), stores))
+        assertTrue(NearbyQuery.shouldLearn(card("conad", "conad"), here, null))
+    }
+}

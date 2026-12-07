@@ -1,11 +1,13 @@
 # Abbina i punti vendita estratti da OSM (extract.py) alle catene di catalog/stores.json.
-# Uso: python match.py pois.tsv stores.json report.md places.txt
+# Uso: python match.py pois.tsv stores.json report.md places.txt [versione yyyymmdd]
 # - Si confronta prima il tag brand; se manca, il nome.
 # - Punti della stessa catena a meno di ~50 m (es. nodo + edificio) contano una volta sola.
-# - places.txt: una riga per negozio "<id catalogo> <lat> <lon>", ordinata (formato di prova).
-import csv, collections, gzip, json, math, re, sys, unicodedata
+# - places.txt: il file letto dall'app (nearby.StorePlaces): intestazione
+#   "# cantacard-places 1 <versione>", poi una riga per negozio "<id catalogo> <lat> <lon>", ordinata.
+import csv, collections, datetime, gzip, json, math, re, sys, unicodedata
 
 pois_path, stores_path, report_path, places_path = sys.argv[1:5]
+version = sys.argv[5] if len(sys.argv) > 5 else datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d')
 csv.field_size_limit(10**7)
 CAT = json.load(open(stores_path, encoding='utf-8'))
 STORES = CAT['stores']
@@ -15,8 +17,11 @@ SKIP = {'fidaty', 'carta insieme', 'socio coop', 'lidl plus', 'blucard', 'premia
         'carta unika', 'tigre amico', 'club pan', 'ethos card', 'con te card', 'pcard', '85fan',
         'myuci', 'skin ucicard', 'ikea family', 'my action', 'gros', 'iplus', 'kuwait',
         'il viaggiator goloso', 'u2 supermercato', 'oasi', 'tigre', 'toys', 'eni live'}
+# Nomi usati in OSM che non sono alias del catalogo (insegne, vecchi nomi) → id della catena.
+# Total Erg resta fuori: non è certo che la tessera IP valga nelle stazioni con quell'insegna.
+OSM_ALIASES = {'q8 easy': 'q8', 'tigre': 'oasitigre', 'tigre amico': 'oasitigre', 'coop fi': 'coop', 'incoop': 'coop', 'api ip': 'ip'}
 # Termini che valgono solo se uguali, mai come inizio ("Iper Tosano" non è Iper La grande i).
-EXACT_ONLY = {'iper', 'coop', 'action', 'expert', 'ma', 'md', 'ip', 'pan', 'dok', 'eni', 'q8', 'dem', 'pim', 'cts'}
+EXACT_ONLY = {'iper', 'coop', 'action', 'expert', 'ma', 'md', 'ip', 'pan', 'dok', 'eni', 'q8', 'dem', 'pim', 'cts', 'tigre'}
 
 
 def norm(s):
@@ -31,6 +36,8 @@ for st in STORES:
         n = norm(t)
         if n and n not in SKIP:
             terms.append((n, st['id']))
+known = {st['id'] for st in STORES}
+terms += [(t, sid) for t, sid in OSM_ALIASES.items() if sid in known]
 terms.sort(key=lambda x: -len(x[0]))  # il termine più lungo vince
 
 
@@ -92,7 +99,7 @@ for st in STORES:
     names = collections.Counter(r['brand'] or r['name'] for r in h).most_common(3)
     table.append((st, len(pts), len(h), via[st['id']], wd, names))
 lines.sort()
-data = ('\n'.join(lines) + '\n').encode()
+data = (f'# cantacard-places 1 {version}\n' + '\n'.join(lines) + '\n').encode()
 open(places_path, 'wb').write(data)
 gz = len(gzip.compress(data, 9))
 

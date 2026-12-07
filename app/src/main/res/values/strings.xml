@@ -302,6 +302,30 @@
     <string name="settings_version">Versione %1$s</string>
     <string name="settings_source">Codice sorgente su GitHub · GPL-3.0</string>
 
+    <!-- Tessere vicine -->
+    <string name="section_nearby">Qui vicino</string>
+    <string name="settings_section_nearby">Tessere vicine</string>
+    <string name="nearby_toggle_title">Mostra le tessere dei negozi vicini</string>
+    <string name="nearby_toggle_body">In cima alla lista quando sei in un negozio. La posizione si legge solo quando apri la lista o una tessera.</string>
+    <string name="nearby_stores">Posizioni di %1$s negozi, dati del %2$s</string>
+    <string name="nearby_stores_downloading">Scarico le posizioni dei negozi…</string>
+    <string name="nearby_stores_failed">Download delle posizioni non riuscito: tocca per riprovare</string>
+    <string name="nearby_stores_none">Posizioni dei negozi non ancora scaricate: tocca per scaricarle</string>
+    <string name="nearby_permission_missing">Manca il permesso di posizione precisa: tocca per concederlo</string>
+    <string name="nearby_forget_title">Dimentica i luoghi imparati</string>
+    <string name="nearby_learned_none">Nessun luogo imparato</string>
+    <plurals name="nearby_learned">
+        <item quantity="one">%d luogo in cui hai aperto le tessere</item>
+        <item quantity="other">%d luoghi in cui hai aperto le tessere</item>
+    </plurals>
+    <string name="nearby_forget_confirm_title">Dimenticare i luoghi?</string>
+    <string name="nearby_forget_confirm_body">Le tessere non ricorderanno più dove le hai aperte, anche sugli altri telefoni sincronizzati.</string>
+    <string name="nearby_forget_action">Dimentica</string>
+    <string name="nearby_privacy">La posizione non esce dal telefono. I luoghi in cui apri le tessere finiscono anche nel backup e nella sincronizzazione.</string>
+    <string name="nearby_osm">Posizioni dei negozi © contributori di OpenStreetMap (ODbL)</string>
+    <string name="nearby_precise_needed">Serve la posizione precisa: quella approssimativa non distingue un negozio dall\'altro</string>
+    <string name="nearby_permission_denied">Senza il permesso di posizione le tessere vicine restano spente. Puoi concederlo nelle impostazioni di Android.</string>
+
     <!-- Solo build di debug -->
     <string name="debug_add_samples">Aggiungi tessere di prova</string>
 </resources>

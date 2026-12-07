@@ -15,27 +15,47 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.cantacard.R
 import dev.cantacard.data.SortOrder
 import dev.cantacard.data.Sync
+import dev.cantacard.nearby.StorePlacesRepository
 import dev.cantacard.ui.edit.FormSection
 import dev.cantacard.ui.headerColor
 import dev.cantacard.ui.list.sortLabel
 import dev.cantacard.ui.list.whenText
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+/** Stato delle tessere vicine per le impostazioni. */
+data class NearbySettings(
+    val enabled: Boolean,
+    /** Permesso di posizione precisa concesso. */
+    val permission: Boolean,
+    val stores: StorePlacesRepository.Status,
+    /** Luoghi imparati in tutte le tessere. */
+    val learnedPlaces: Int,
+)
 
 /** Cosa mostra la pagina delle impostazioni (tutto già letto dalla schermata). */
 data class SettingsState(
@@ -45,6 +65,7 @@ data class SettingsState(
     val hasCards: Boolean,
     val sync: Sync.State,
     val versionName: String,
+    val nearby: NearbySettings,
 )
 
 /**
@@ -63,6 +84,11 @@ fun SettingsScreen(
     onImport: () -> Unit,
     onReport: () -> Unit,
     onSource: () -> Unit,
+    onNearbyToggle: (Boolean) -> Unit,
+    onNearbyPermission: () -> Unit,
+    onNearbyRetry: () -> Unit,
+    onForgetPlaces: () -> Unit,
+    onOsmCopyright: () -> Unit,
 ) {
     Column(
         Modifier
@@ -135,6 +161,8 @@ fun SettingsScreen(
                 }
             }
 
+            NearbySection(state.nearby, onNearbyToggle, onNearbyPermission, onNearbyRetry, onForgetPlaces, onOsmCopyright)
+
             FormSection(icon = R.drawable.ic_info, title = R.string.settings_section_info) {
                 Column {
                     SettingRow(
@@ -152,6 +180,104 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+/** Tessere vicine: interruttore, stato delle posizioni OSM, luoghi imparati, attribuzione. */
+@Composable
+private fun NearbySection(
+    nearby: NearbySettings,
+    onToggle: (Boolean) -> Unit,
+    onPermission: () -> Unit,
+    onRetry: () -> Unit,
+    onForget: () -> Unit,
+    onOsmCopyright: () -> Unit,
+) {
+    FormSection(icon = R.drawable.ic_location, title = R.string.settings_section_nearby) {
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .toggleable(value = nearby.enabled, role = Role.Switch, onValueChange = onToggle)
+                    .padding(horizontal = 4.dp, vertical = 10.dp),
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_location),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(Modifier.width(16.dp))
+                RowTexts(
+                    stringResource(R.string.nearby_toggle_title),
+                    stringResource(R.string.nearby_toggle_body),
+                    enabled = true,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(12.dp))
+                // Il tocco lo gestisce la riga intera (toggleable).
+                Switch(checked = nearby.enabled, onCheckedChange = null)
+            }
+            if (nearby.enabled) {
+                when {
+                    !nearby.permission -> SettingRow(
+                        icon = R.drawable.ic_info,
+                        title = stringResource(R.string.nearby_permission_missing),
+                        onClick = onPermission,
+                    )
+                    else -> SettingRow(
+                        icon = R.drawable.ic_store,
+                        title = storesText(nearby.stores),
+                        onClick = onRetry,
+                        enabled = !nearby.stores.downloading,
+                    )
+                }
+            }
+            SettingRow(
+                icon = R.drawable.ic_delete,
+                title = stringResource(R.string.nearby_forget_title),
+                subtitle = if (nearby.learnedPlaces > 0) {
+                    pluralStringResource(R.plurals.nearby_learned, nearby.learnedPlaces, nearby.learnedPlaces)
+                } else {
+                    stringResource(R.string.nearby_learned_none)
+                },
+                onClick = onForget,
+                enabled = nearby.learnedPlaces > 0,
+            )
+            Text(
+                stringResource(R.string.nearby_privacy),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 42.dp, top = 6.dp, end = 4.dp),
+            )
+            Text(
+                stringResource(R.string.nearby_osm),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(start = 38.dp, top = 4.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .clickable(onClick = onOsmCopyright)
+                    .padding(4.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun storesText(status: StorePlacesRepository.Status): String = when {
+    status.downloading -> stringResource(R.string.nearby_stores_downloading)
+    status.failed && status.count == 0 -> stringResource(R.string.nearby_stores_failed)
+    status.count == 0 -> stringResource(R.string.nearby_stores_none)
+    else -> {
+        val locale = LocalConfiguration.current.locales[0]
+        val date = runCatching {
+            LocalDate.parse(status.version.toString(), DateTimeFormatter.BASIC_ISO_DATE)
+                .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+        }.getOrDefault(status.version.toString())
+        stringResource(R.string.nearby_stores, NumberFormat.getIntegerInstance(locale).format(status.count), date)
     }
 }
 
