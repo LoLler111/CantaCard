@@ -301,8 +301,11 @@
     <!-- Nearby cards -->
     <string name="section_nearby">Nearby</string>
     <string name="settings_section_nearby">Nearby cards</string>
-    <string name="nearby_toggle_title">Show cards of nearby stores</string>
-    <string name="nearby_toggle_body">At the top of the list when you are in a store. Location is read only when you open the list or a card.</string>
+    <string name="nearby_intro">Cards of the stores you are in, at the top of the list. Location is read only when you open the list or a card.</string>
+    <string name="nearby_stores_title">Chain stores</string>
+    <string name="nearby_stores_body">Recognizes the stores of the catalog chains using OpenStreetMap locations (about 260 KB, downloaded once and checked monthly)</string>
+    <string name="nearby_learned_title">Learn where you use your cards</string>
+    <string name="nearby_learned_body">Remembers the stores where you open a card, including those OpenStreetMap does not know</string>
     <string name="nearby_stores">Locations of %1$s stores, data from %2$s</string>
     <string name="nearby_stores_downloading">Downloading store locations…</string>
     <string name="nearby_stores_failed">Store locations download failed: tap to retry</string>

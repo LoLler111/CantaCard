@@ -63,6 +63,18 @@ class NearbyQueryTest {
     }
 
     @Test
+    fun eachSourceCanBeTurnedOff() {
+        val bottega = card("bottega", places = listOf(CardPlace(45.46425, 9.18955, lastDay = 90)))
+        val cards = listOf(bottega, card("conad", "conad"))
+        val here = Fix(45.46421, 9.18951, 10f)
+        assertEquals(setOf("bottega", "conad"), NearbyQuery.near(cards, here, stores, today = 100).toSet())
+        // Luoghi imparati spenti: restano solo i punti vendita OSM.
+        assertEquals(listOf("conad"), NearbyQuery.near(cards, here, stores, today = 100, useLearned = false))
+        // Punti vendita OSM spenti: restano solo i luoghi imparati.
+        assertEquals(listOf("bottega"), NearbyQuery.near(cards, here, null, today = 100))
+    }
+
+    @Test
     fun favoritesAndArchivedAreLeftOut() {
         val cards = listOf(card("a", "conad", favorite = true), card("b", "conad", archived = true), card("c", "conad"))
         assertEquals(listOf("c"), NearbyQuery.near(cards, Fix(45.46421, 9.18951, 10f), stores, today = 100))

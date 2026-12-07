@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import dev.cantacard.R
 import dev.cantacard.data.SortOrder
 import dev.cantacard.data.Sync
+import dev.cantacard.nearby.NearbySource
 import dev.cantacard.nearby.StorePlacesRepository
 import dev.cantacard.ui.edit.FormSection
 import dev.cantacard.ui.headerColor
@@ -49,7 +50,10 @@ import java.time.format.FormatStyle
 
 /** Stato delle tessere vicine per le impostazioni. */
 data class NearbySettings(
-    val enabled: Boolean,
+    /** Punti vendita OpenStreetMap accesi. */
+    val storesEnabled: Boolean,
+    /** Luoghi imparati accesi. */
+    val learnedEnabled: Boolean,
     /** Permesso di posizione precisa concesso. */
     val permission: Boolean,
     val stores: StorePlacesRepository.Status,
@@ -84,7 +88,7 @@ fun SettingsScreen(
     onImport: () -> Unit,
     onReport: () -> Unit,
     onSource: () -> Unit,
-    onNearbyToggle: (Boolean) -> Unit,
+    onNearbyToggle: (NearbySource, Boolean) -> Unit,
     onNearbyPermission: () -> Unit,
     onNearbyRetry: () -> Unit,
     onForgetPlaces: () -> Unit,
@@ -183,11 +187,14 @@ fun SettingsScreen(
     }
 }
 
-/** Tessere vicine: interruttore, stato delle posizioni OSM, luoghi imparati, attribuzione. */
+/**
+ * Tessere vicine: un interruttore per fonte (punti vendita OSM, luoghi imparati; scelta dell'utente),
+ * stato del download, permesso mancante, luoghi imparati, attribuzione.
+ */
 @Composable
 private fun NearbySection(
     nearby: NearbySettings,
-    onToggle: (Boolean) -> Unit,
+    onToggle: (NearbySource, Boolean) -> Unit,
     onPermission: () -> Unit,
     onRetry: () -> Unit,
     onForget: () -> Unit,
@@ -195,45 +202,40 @@ private fun NearbySection(
 ) {
     FormSection(icon = R.drawable.ic_location, title = R.string.settings_section_nearby) {
         Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .toggleable(value = nearby.enabled, role = Role.Switch, onValueChange = onToggle)
-                    .padding(horizontal = 4.dp, vertical = 10.dp),
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_location),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+            Text(
+                stringResource(R.string.nearby_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
+            )
+            ToggleRow(
+                icon = R.drawable.ic_store,
+                title = stringResource(R.string.nearby_stores_title),
+                body = stringResource(R.string.nearby_stores_body),
+                checked = nearby.storesEnabled,
+                onToggle = { onToggle(NearbySource.STORES, it) },
+            )
+            if (nearby.storesEnabled && nearby.permission) {
+                SettingRow(
+                    icon = R.drawable.ic_info,
+                    title = storesText(nearby.stores),
+                    onClick = onRetry,
+                    enabled = !nearby.stores.downloading,
                 )
-                Spacer(Modifier.width(16.dp))
-                RowTexts(
-                    stringResource(R.string.nearby_toggle_title),
-                    stringResource(R.string.nearby_toggle_body),
-                    enabled = true,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(12.dp))
-                // Il tocco lo gestisce la riga intera (toggleable).
-                Switch(checked = nearby.enabled, onCheckedChange = null)
             }
-            if (nearby.enabled) {
-                when {
-                    !nearby.permission -> SettingRow(
-                        icon = R.drawable.ic_info,
-                        title = stringResource(R.string.nearby_permission_missing),
-                        onClick = onPermission,
-                    )
-                    else -> SettingRow(
-                        icon = R.drawable.ic_store,
-                        title = storesText(nearby.stores),
-                        onClick = onRetry,
-                        enabled = !nearby.stores.downloading,
-                    )
-                }
+            ToggleRow(
+                icon = R.drawable.ic_location,
+                title = stringResource(R.string.nearby_learned_title),
+                body = stringResource(R.string.nearby_learned_body),
+                checked = nearby.learnedEnabled,
+                onToggle = { onToggle(NearbySource.LEARNED, it) },
+            )
+            if ((nearby.storesEnabled || nearby.learnedEnabled) && !nearby.permission) {
+                SettingRow(
+                    icon = R.drawable.ic_info,
+                    title = stringResource(R.string.nearby_permission_missing),
+                    onClick = onPermission,
+                )
             }
             SettingRow(
                 icon = R.drawable.ic_delete,
@@ -263,6 +265,30 @@ private fun NearbySection(
                     .padding(4.dp),
             )
         }
+    }
+}
+
+/** Riga con interruttore: il tocco lo gestisce la riga intera. */
+@Composable
+private fun ToggleRow(icon: Int, title: String, body: String, checked: Boolean, onToggle: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onToggle)
+            .padding(horizontal = 4.dp, vertical = 10.dp),
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(16.dp))
+        RowTexts(title, body, enabled = true, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

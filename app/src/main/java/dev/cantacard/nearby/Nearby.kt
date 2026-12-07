@@ -17,8 +17,18 @@ import java.time.LocalDate
 /** Riga "Qui vicino": id delle tessere e quando è stata calcolata (`elapsedRealtime`). */
 data class NearbyRow(val ids: List<String> = emptyList(), val at: Long = 0L)
 
+/** Le due fonti delle tessere vicine, ognuna col suo interruttore nelle impostazioni (scelta dell'utente). */
+enum class NearbySource {
+    /** Punti vendita OpenStreetMap delle catene del catalogo (file scaricato). */
+    STORES,
+
+    /** Luoghi in cui l'utente ha aperto ogni tessera. */
+    LEARNED,
+}
+
 /**
- * Tessere vicine (facoltative, spente finché l'utente non le attiva dalle impostazioni):
+ * Tessere vicine (facoltative: due fonti, [NearbySource], spente finché l'utente non le attiva
+ * dalle impostazioni; la riga c'è se ne è accesa almeno una):
  * - all'apertura della lista, le tessere dei negozi vicini nella riga "Qui vicino" (`CantaCardApp.nearbyCards`);
  * - all'apertura di una tessera, il luogo viene annotato ([onCardShown]) se i punti vendita OSM non
  *   lo spiegano già (catene regionali, "Altro negozio").
@@ -37,35 +47,51 @@ class Nearby(
     private val scope: CoroutineScope,
 ) {
     private val prefs = context.getSharedPreferences("nearby", Context.MODE_PRIVATE)
-    private val _enabled = MutableStateFlow(prefs.getBoolean(KEY_ENABLED, false))
+    private val _stores = MutableStateFlow(prefs.getBoolean(KEY_STORES, false))
+    private val _learned = MutableStateFlow(prefs.getBoolean(KEY_LEARNED, false))
 
     val locator = Locator(context)
     val stores = StorePlacesRepository(context)
 
-    /** Attivate dall'utente (il permesso va controllato a parte: si può togliere da Android). */
-    val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
+    /** Punti vendita OSM attivati dall'utente (il permesso va controllato a parte: si può togliere da Android). */
+    val storesEnabled: StateFlow<Boolean> = _stores.asStateFlow()
+
+    /** Luoghi imparati attivati dall'utente. */
+    val learnedEnabled: StateFlow<Boolean> = _learned.asStateFlow()
+
+    private val anyEnabled: Boolean get() = _stores.value || _learned.value
 
     @Volatile private var listJob: Job? = null
 
     /** Ultima posizione usata per annotare un luogo, riusata per le tessere sfogliate subito dopo. */
     @Volatile private var recent: Pair<Long, Fix>? = null
 
-    fun setEnabled(on: Boolean) {
-        _enabled.value = on
-        prefs.edit().putBoolean(KEY_ENABLED, on).apply()
-        if (on) {
-            scope.launch { stores.refresh(force = true) }
-        } else {
-            listJob?.cancel()
-            row.value = NearbyRow()
-            recent = null
-            scope.launch { stores.delete() }
+    /**
+     * Accende o spegne una fonte. I punti vendita si scaricano all'accensione e si cancellano allo
+     * spegnimento; spegnere i luoghi imparati smette di annotarli e di usarli, ma non li cancella
+     * (per quello c'è "Dimentica i luoghi imparati").
+     */
+    fun setEnabled(source: NearbySource, on: Boolean) {
+        when (source) {
+            NearbySource.STORES -> {
+                _stores.value = on
+                prefs.edit().putBoolean(KEY_STORES, on).apply()
+                scope.launch { if (on) stores.refresh(force = true) else stores.delete() }
+            }
+            NearbySource.LEARNED -> {
+                _learned.value = on
+                prefs.edit().putBoolean(KEY_LEARNED, on).apply()
+            }
         }
+        // La riga si ricalcola alla prossima apertura della lista, con le fonti accese.
+        listJob?.cancel()
+        row.value = NearbyRow()
+        if (!anyEnabled) recent = null
     }
 
     /** Riprova il download delle posizioni dei negozi (dalle impostazioni). */
     fun retryDownload() {
-        if (_enabled.value) scope.launch { stores.refresh(force = true) }
+        if (_stores.value) scope.launch { stores.refresh(force = true) }
     }
 
     /**
@@ -75,17 +101,19 @@ class Nearby(
     fun onListStart() {
         listJob?.cancel()
         val now = SystemClock.elapsedRealtime()
-        if (!_enabled.value || !locator.hasPermission()) {
+        if (!anyEnabled || !locator.hasPermission()) {
             row.value = NearbyRow()
             return
         }
+        val useStores = _stores.value
+        val useLearned = _learned.value
         listJob = scope.launch(Dispatchers.Default) {
-            launch { stores.refresh(force = false) }
+            if (useStores) launch { stores.refresh(force = false) }
             val all = cards.cards.filterNotNull().first()
-            val places = stores.load()
+            val places = if (useStores) stores.load() else null
             val today = LocalDate.now().toEpochDay()
             fun show(fix: Fix) {
-                row.value = NearbyRow(NearbyQuery.near(all, fix, places, today), SystemClock.elapsedRealtime())
+                row.value = NearbyRow(NearbyQuery.near(all, fix, places, today, useLearned), SystemClock.elapsedRealtime())
             }
             val quick = locator.lastKnown(LIST_MAX_AGE_MS, LIST_MAX_ACCURACY)
             if (quick != null) show(quick)
@@ -101,7 +129,8 @@ class Nearby(
      * recente e precisa. [scope] è quello della schermata: chiusa la tessera, si smette di aspettare.
      */
     fun onCardShown(cardId: String, scope: CoroutineScope) {
-        if (!_enabled.value || !locator.hasPermission()) return
+        if (!_learned.value || !locator.hasPermission()) return
+        val useStores = _stores.value
         scope.launch(Dispatchers.Default) {
             val now = SystemClock.elapsedRealtime()
             val fix = recent?.takeIf { now - it.first <= RECORD_MAX_AGE_MS }?.second
@@ -110,7 +139,8 @@ class Nearby(
                 ?: return@launch
             recent = SystemClock.elapsedRealtime() to fix
             val card = cards.find(cardId) ?: return@launch
-            if (!NearbyQuery.shouldLearn(card, fix, stores.load())) return@launch
+            // Senza i punti vendita OSM si impara ogni luogo: nient'altro spiega la tessera aperta qui.
+            if (!NearbyQuery.shouldLearn(card, fix, if (useStores) stores.load() else null)) return@launch
             cards.recordPlace(cardId, fix.lat, fix.lon, LocalDate.now().toEpochDay())
         }
     }
@@ -125,7 +155,8 @@ class Nearby(
             if (current.ids.isNotEmpty() && SystemClock.elapsedRealtime() - current.at > STALE_MS) row.value = NearbyRow()
         }
 
-        private const val KEY_ENABLED = "enabled"
+        private const val KEY_STORES = "stores"
+        private const val KEY_LEARNED = "learned"
 
         /** Tempo concesso alla riga per comparire dopo l'apertura della lista. */
         private const val WINDOW_MS = 2_500L

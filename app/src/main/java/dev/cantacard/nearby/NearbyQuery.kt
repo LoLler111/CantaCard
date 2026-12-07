@@ -25,14 +25,26 @@ object NearbyQuery {
 
     fun radius(fix: Fix): Float = fix.accuracy.coerceIn(MIN_RADIUS_M, MAX_RADIUS_M)
 
-    /** Id delle tessere vicine, dalla più vicina; a parità di distanza la usata più di recente. */
-    fun near(cards: List<Card>, fix: Fix, stores: StorePlaces?, today: Long, limit: Int = LIMIT): List<String> {
+    /**
+     * Id delle tessere vicine, dalla più vicina; a parità di distanza la usata più di recente.
+     * [stores] `null` = punti vendita OSM spenti o non scaricati; [useLearned] `false` = luoghi
+     * imparati spenti.
+     */
+    fun near(
+        cards: List<Card>,
+        fix: Fix,
+        stores: StorePlaces?,
+        today: Long,
+        useLearned: Boolean = true,
+        limit: Int = LIMIT,
+    ): List<String> {
         val radius = radius(fix).toDouble()
         return cards.asSequence()
             .filter { !it.archived && !it.favorite }
             .mapNotNull { card ->
                 val store = card.storeId?.let { stores?.nearest(it, fix.lat, fix.lon) } ?: Double.POSITIVE_INFINITY
-                val learned = LearnedPlaces.nearest(card.places, fix.lat, fix.lon, today) ?: Double.POSITIVE_INFINITY
+                val learned = (if (useLearned) LearnedPlaces.nearest(card.places, fix.lat, fix.lon, today) else null)
+                    ?: Double.POSITIVE_INFINITY
                 val distance = minOf(store, learned)
                 if (distance <= radius) card to distance else null
             }

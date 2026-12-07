@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.cantacard.data.CardQuery
 import dev.cantacard.data.SortOrder
+import dev.cantacard.nearby.NearbySource
 import dev.cantacard.ui.CantaCardTheme
 import dev.cantacard.ui.list.ReorderList
 import dev.cantacard.ui.list.SortDialog
@@ -50,11 +51,16 @@ class SettingsActivity : ComponentActivity() {
     /** Permesso di posizione precisa, riletto a ogni ritorno (si può cambiare dalle impostazioni di Android). */
     private var locationGranted by mutableStateOf(false)
 
+    /** Fonte delle tessere vicine da accendere quando arriva il permesso (`null` = solo il permesso). */
+    private var pendingSource: NearbySource? = null
+
     /** Chiesto solo quando l'utente attiva le tessere vicine: senza posizione precisa restano spente. */
     private val locationRequest = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         locationGranted = app.nearby.locator.hasPermission()
+        val source = pendingSource
+        pendingSource = null
         when {
-            locationGranted -> app.nearby.setEnabled(true)
+            locationGranted -> source?.let { app.nearby.setEnabled(it, true) }
             result[Manifest.permission.ACCESS_COARSE_LOCATION] == true ->
                 Toast.makeText(this, R.string.nearby_precise_needed, Toast.LENGTH_LONG).show()
             else -> Toast.makeText(this, R.string.nearby_permission_denied, Toast.LENGTH_LONG).show()
@@ -66,7 +72,8 @@ class SettingsActivity : ComponentActivity() {
         locationGranted = app.nearby.locator.hasPermission()
     }
 
-    private fun requestLocation() {
+    private fun requestLocation(source: NearbySource? = null) {
+        pendingSource = source
         // Android 12+: la posizione precisa si chiede sempre insieme a quella approssimativa.
         locationRequest.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
@@ -90,10 +97,11 @@ class SettingsActivity : ComponentActivity() {
                 var syncDialog by rememberSaveable { mutableStateOf(false) }
                 var forgetDialog by rememberSaveable { mutableStateOf(false) }
                 val nearby = app.nearby
-                val nearbyEnabled by nearby.enabled.collectAsState()
+                val storesEnabled by nearby.storesEnabled.collectAsState()
+                val learnedEnabled by nearby.learnedEnabled.collectAsState()
                 val storesStatus by nearby.stores.status.collectAsState()
                 // Il file delle posizioni si legge solo qui (per il numero di negozi), non all'apertura.
-                LaunchedEffect(nearbyEnabled) { if (nearbyEnabled) nearby.stores.load() }
+                LaunchedEffect(storesEnabled) { if (storesEnabled) nearby.stores.load() }
                 val active = remember(cards) { cards?.filterNot { it.archived }.orEmpty() }
                 val favoritesManual = favoritesOrder == SortOrder.MANUAL
                 val othersManual = sortOrder == SortOrder.MANUAL
@@ -124,7 +132,8 @@ class SettingsActivity : ComponentActivity() {
                             sync = syncState,
                             versionName = BuildConfig.VERSION_NAME,
                             nearby = NearbySettings(
-                                enabled = nearbyEnabled,
+                                storesEnabled = storesEnabled,
+                                learnedEnabled = learnedEnabled,
                                 permission = locationGranted,
                                 stores = storesStatus,
                                 learnedPlaces = cards.orEmpty().sumOf { it.places.size },
@@ -139,14 +148,14 @@ class SettingsActivity : ComponentActivity() {
                         onImport = backup::importFromApp,
                         onReport = ::reportProblem,
                         onSource = { openLink(Uri.parse(REPO_URL)) },
-                        onNearbyToggle = { on ->
+                        onNearbyToggle = { source, on ->
                             when {
-                                !on -> nearby.setEnabled(false)
-                                locationGranted -> nearby.setEnabled(true)
-                                else -> requestLocation()
+                                !on -> nearby.setEnabled(source, false)
+                                locationGranted -> nearby.setEnabled(source, true)
+                                else -> requestLocation(source)
                             }
                         },
-                        onNearbyPermission = ::requestLocation,
+                        onNearbyPermission = { requestLocation() },
                         onNearbyRetry = nearby::retryDownload,
                         onForgetPlaces = { forgetDialog = true },
                         onOsmCopyright = { openLink(Uri.parse(OSM_COPYRIGHT_URL)) },
