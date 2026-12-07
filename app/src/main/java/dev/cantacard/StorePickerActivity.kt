@@ -36,7 +36,8 @@ class StorePickerActivity : ComponentActivity() {
         val pickMode = intent.getBooleanExtra(EXTRA_PICK, false)
         val selectedId = intent.getStringExtra(EXTRA_SELECTED_ID)
         val repository = app.catalog
-        repository.checkInBackground()
+        // A ogni apertura (non quando l'Activity viene ricreata, es. rotazione).
+        if (savedInstanceState == null) repository.checkInBackground()
 
         setContent {
             val catalog by repository.catalog.collectAsState()
