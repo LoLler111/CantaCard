@@ -1,21 +1,21 @@
 # Punti vendita OSM per le catene del catalogo
 
-Catalogo versione 5 (95 catene). Oggetti OSM letti (negozi, distributori, cinema con nome o marchio): 239622.
+Catalogo versione 6 (99 catene). Oggetti OSM letti (negozi, distributori, cinema con nome o marchio): 239622.
 
-**Totale punti vendita abbinati: 31577** (prima di togliere i doppioni entro 50 m: 31983).
+**Totale punti vendita abbinati: 33850** (prima di togliere i doppioni entro 50 m: 34281).
 
-File di prova `places.txt` (una riga per negozio): 748 KB, compresso gzip 242 KB.
+File di prova `places.txt` (una riga per negozio): 799 KB, compresso gzip 259 KB.
 
-Catene con almeno un punto: 95 su 95.
+Catene con almeno un punto: 99 su 99.
 
 | Catena | Punti | da brand | da nome | brand:wikidata più frequente | Nomi più frequenti |
 |---|---:|---:|---:|---|---|
-| Enilive | 4095 | 4108 | 57 | Q565594 (2373) | Eni (2391), Agip Eni (1187), Enilive (382) |
-| IP | 2892 | 2589 | 323 | Q3788748 (1510) | IP (2609), Api-Ip (247), Total Erg (13) |
-| Q8 | 2543 | 2525 | 49 | Q4119207 (1014) | Q8 (2547), Api-Ip (8), Q8 Easy (3) |
-| Esso | 2262 | 2272 | 47 | Q867662 (1713) | Esso (2288), Esso Shop (9), Esso Express (7) |
+| Enilive | 4088 | 4108 | 50 | Q565594 (2373) | Eni (2391), Agip Eni (1187), Enilive (382) |
+| IP | 3824 | 3778 | 77 | Q3788748 (1516) | IP (2609), Api-Ip (1185), Total Erg (13) |
+| Q8 | 2829 | 2823 | 38 | Q4119207 (1014) | Q8 (2547), Q8 Easy (298), Grazi Petroli (2) |
+| Esso | 2258 | 2272 | 43 | Q867662 (1713) | Esso (2288), Esso Shop (9), Esso Express (7) |
 | Conad | 2205 | 1918 | 317 | Q639075 (1288) | Conad (1481), Conad City (470), Conad Superstore (132) |
-| Coop | 1163 | 1027 | 145 | Q1129774 (900) | Coop (1034), Ipercoop (103), COOP (21) |
+| Coop | 1405 | 1241 | 174 | Q1129774 (914) | Coop (1034), Coop.fi (113), Ipercoop (103) |
 | Eurospin | 1127 | 1026 | 106 | Q1374674 (1012) | EuroSpin (999), Eurospin (126), Eurospin - Discount (1) |
 | Carrefour | 987 | 905 | 92 | Q2940190 (516) | Carrefour Express (569), Carrefour (210), Carrefour Market (193) |
 | Despar | 947 | 718 | 233 | Q610492 (445) | Spar (456), Despar (201), Eurospar (164) |
@@ -44,13 +44,18 @@ Catene con almeno un punto: 95 su 95.
 | KIKO Milano | 207 | 200 | 8 | Q3812045 (201) | KIKO Milano (200), Kiko (5), Kiko Milano (2) |
 | Esselunga | 202 | 196 | 6 | Q1059636 (193) | Esselunga (198), Esselunga di Verbania (1), Esselunga della Ca' Merlata (1) |
 | Aldi | 192 | 179 | 13 | Q41171672 (168) | Aldi (97), ALDI (94), ALDI Süd (1) |
+| Todis | 192 | 167 | 27 | Q3992174 (160) | Todis (188), todis (1), Todis supermercato (1) |
 | Terranova | 191 | 175 | 16 | Q93585264 (172) | Terranova (189), Terranova & Martines (1), Terranova Diving (1) |
 | Douglas | 186 | 181 | 6 | Q2052213 (181) | Douglas (186), douglas (1) |
+| Oasi Tigre | 181 | 158 | 24 | Q114567803 (111) | Tigre (122), Tigre Amico (59), Oasi Tigre (1) |
 | Piazza Italia | 177 | 164 | 16 | Q3902241 (161) | Piazza Italia (174), Piazza Italia Kids (5), piazza italia (1) |
 | Upim | 169 | 153 | 19 | Q1414836 (153) | Upim (167), UPIM (5) |
 | Expert | 163 | 158 | 8 | Q680990 (152) | Expert (166) |
 | Stroili | 162 | 149 | 17 | Q106611306 (144) | Stroili Oro (150), Stroili (16) |
 | Bottega Verde | 158 | 133 | 26 | Q894870 (135) | Bottega Verde (157), Bottega verde (1), Bottega Verde Natura Italiana (1) |
+| ARD Discount | 154 | 120 | 34 | Q105102666 (118) | Ard Discount (122), ARD discount (13), ARD Discount (11) |
+| Prix | 149 | 121 | 30 | Q61994819 (115) | Prix (141), Prix Quality (6), Prix Discount (2) |
+| Sisa | 149 | 105 | 51 | Q3943661 (94) | Sisa (128), SISA (13), Sisa Quick (2) |
 | Action | 146 | 137 | 10 | Q2634111 (134) | Action (147) |
 | Decathlon | 141 | 136 | 7 | Q509349 (136) | Decathlon (141), Decathlon Lecco (1), Decathlon Castenedolo (1) |
 | Risparmio Casa | 134 | 124 | 10 | Q125936928 (123) | Risparmio Casa (126), Risparmio Casa Megastore (3), Risparmio Casa Iper (2) |
@@ -104,28 +109,24 @@ Catene con almeno un punto: 95 su 95.
 | Idromarket | 4 | 0 | 4 |  | Idromarket (2), IdroMarket (2) |
 | Sacoph | 3 | 1 | 2 |  | Sacoph (2), Sacoph Garbatella (1) |
 | Casabalò | 2 | 0 | 2 |  | Casabalò (1), Casabalò Albano (1) |
-| Oasi Tigre | 1 | 1 | 0 |  | Oasi Tigre (1) |
 
 ## Marchi OSM non abbinati più frequenti (per scoprire catene o alias mancanti)
 
 | brand | tipo | oggetti |
 |---|---|---:|
 | Tamoil | fuel | 1486 |
-| Api-Ip | fuel | 1164 |
 | Total Erg | fuel | 504 |
 | Pompe Bianche | fuel | 444 |
 | TIM | telecommunication | 383 |
 | Wind Tre | telecommunication | 355 |
 | In's Mercato | supermarket | 305 |
 | Vodafone | telecommunication | 305 |
-| Q8 Easy | fuel | 296 |
 | Amplifon | hearing_aids | 212 |
 | Original Marines | clothes | 204 |
 | Carpisa | bag | 200 |
 | Europam | fuel | 196 |
 | Goldenpoint | clothes | 182 |
 | Retitalia | fuel | 166 |
-| Todis | supermarket | 165 |
 | Giunti al Punto | books | 161 |
 | Dpiù | supermarket | 157 |
 | Metano | fuel | 145 |
@@ -137,18 +138,14 @@ Catene con almeno un punto: 95 su 95.
 | SNAI | bookmaker | 124 |
 | Caddy's | chemist | 122 |
 | Pandora | jewelry | 121 |
-| Prix | supermarket | 119 |
-| Ard Discount | supermarket | 118 |
 | Primadonna | shoes | 118 |
 | Shell | fuel | 117 |
 | Foot Locker | shoes | 115 |
-| Coop.fi | supermarket | 113 |
 | Poltronesofà | furniture | 113 |
 | Thun | gift | 113 |
 | GameStop | video_games | 113 |
 | GoldBet | bookmaker | 112 |
 | Volkswagen | car | 111 |
-| Tigre | supermarket | 111 |
 | Swarovski | jewelry | 111 |
 | Repsol | fuel | 109 |
 | GrandVision | optician | 106 |
@@ -158,7 +155,6 @@ Catene con almeno un punto: 95 su 95.
 | Keropetrol | fuel | 99 |
 | NKD | clothes | 98 |
 | Toyota | car | 98 |
-| Sisa | supermarket | 97 |
 | Wycon Cosmetics | cosmetics | 97 |
 | AW LAB | clothes | 96 |
 | Ford | car | 96 |
@@ -171,7 +167,6 @@ Catene con almeno un punto: 95 su 95.
 | Timberland | clothes | 91 |
 | Tally Weijl | clothes | 90 |
 | Fiat | car_repair | 89 |
-| InCoop | convenience | 88 |
 | Eurobet | bookmaker | 88 |
 | Findomestic | money_lender | 87 |
 | Bluespirit | jewelry | 87 |
@@ -190,3 +185,12 @@ Catene con almeno un punto: 95 su 95.
 | Liu Jo | clothes | 80 |
 | Scarpe&Scarpe | shoes | 79 |
 | Jean Louis David | hairdresser | 78 |
+| Peugeot | car | 77 |
+| Oltre | clothes | 75 |
+| Dan John | clothes | 75 |
+| Brico OK | doityourself | 74 |
+| Mercatò | supermarket | 74 |
+| Sisley | clothes | 73 |
+| Toyota | car;car_repair | 72 |
+| Deichmann | shoes | 72 |
+| NAU! | optician | 71 |
