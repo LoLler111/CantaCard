@@ -3,6 +3,8 @@
 App Android ultra leggera per le tessere fedeltà: mostra a schermo il codice a barre o QR da far
 leggere in cassa, subito, anche senza connessione.
 
+Sito: https://loller111.github.io/CantaCard/
+
 - **Sempre offline**: mostrare una tessera non richiede mai rete, account o aggiornamenti.
 - **Leggera**: APK di circa 2 MB, avvio istantaneo.
 - **Niente account, pubblicità, tracciamento o server**: le tessere restano sul telefono.
@@ -53,7 +55,7 @@ Nessun permesso di accesso ai file: backup e sincronizzazione usano il selettore
 ## Catalogo negozi
 
 Il catalogo è in [`catalog/stores.json`](catalog/stores.json): è incluso nell'app e lei lo
-riscarica da qui al massimo una volta a settimana. Segnalazioni e correzioni (dominio, colore, nuove
+controlla qui se ci sono novità ogni volta che aggiungi una tessera. Segnalazioni e correzioni (dominio, colore, nuove
 catene) sono benvenute nelle Issues. L'app non contiene loghi dei negozi: le icone si scaricano dai
 siti, solo se lo scegli, e restano sul telefono.
 

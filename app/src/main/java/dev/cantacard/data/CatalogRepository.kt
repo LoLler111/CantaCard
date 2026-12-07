@@ -22,8 +22,10 @@ import java.net.URL
  * Catalogo negozi: la copia inclusa nell'APK (asset `stores.json`) oppure quella scaricata da
  * GitHub, se ha una `version` più alta. Senza rete si usa sempre la copia locale.
  *
- * Il controllo automatico ([checkInBackground]) parte al massimo una volta a settimana e non
- * segnala mai errori; quello manuale ([updateNow]) restituisce l'esito.
+ * Il controllo automatico ([checkInBackground]) parte a ogni apertura della scelta negozio e non
+ * segnala mai errori; quello manuale ([updateNow]) restituisce l'esito. Tutti e due mandano
+ * l'`ETag` dell'ultima risposta elaborata: se il file non è cambiato GitHub risponde 304 senza
+ * contenuto, quindi il controllo frequente costa poche centinaia di byte.
  */
 class CatalogRepository(
     private val context: Context,
@@ -49,11 +51,9 @@ class CatalogRepository(
         }
     }
 
-    /** Controllo silenzioso, al massimo una volta ogni [CHECK_INTERVAL_MS]. */
+    /** Controllo silenzioso; niente se ce n'è già uno in corso. */
     fun checkInBackground() {
-        val last = prefs.getLong(KEY_LAST_CHECK, 0L)
-        val now = System.currentTimeMillis()
-        if (now - last in 0 until CHECK_INTERVAL_MS) return
+        if (updateLock.isLocked) return
         scope.launch { update() }
     }
 
@@ -62,19 +62,32 @@ class CatalogRepository(
 
     private suspend fun update(): UpdateResult = updateLock.withLock {
         withContext(Dispatchers.IO) {
-            val text = download() ?: return@withContext UpdateResult.FAILED
-            prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
+            val response = download() ?: return@withContext UpdateResult.FAILED
+            // 304: il file è quello già elaborato l'ultima volta.
+            val text = response.text ?: return@withContext UpdateResult.UP_TO_DATE
             val remote = CatalogJson.decodeOrNull(text) ?: return@withContext UpdateResult.FAILED
             val current = _catalog.value ?: CatalogJson.newest(readBundled(), readDownloaded())
-            if (remote.version <= current.version) return@withContext UpdateResult.UP_TO_DATE
+            if (remote.version <= current.version) {
+                saveEtag(response.etag)
+                return@withContext UpdateResult.UP_TO_DATE
+            }
             try {
                 write(text)
+                // Solo dopo averlo salvato: altrimenti al prossimo avvio la copia nuova
+                // mancherebbe e il 304 impedirebbe di riscaricarla.
+                saveEtag(response.etag)
             } catch (e: IOException) {
                 Log.w(TAG, "Impossibile salvare il catalogo scaricato", e)
             }
             _catalog.value = remote
             UpdateResult.UPDATED
         }
+    }
+
+    private fun saveEtag(etag: String?) {
+        val editor = prefs.edit()
+        if (etag != null) editor.putString(KEY_ETAG, etag) else editor.remove(KEY_ETAG)
+        editor.apply()
     }
 
     private fun readBundled(): Catalog? = try {
@@ -104,8 +117,11 @@ class CatalogRepository(
         }
     }
 
+    /** Risposta del server: [text] `null` = 304, file invariato dall'ultimo [etag] mandato. */
+    private class Response(val text: String?, val etag: String?)
+
     /** Scarica il file raw con timeout brevi e un limite di dimensione; `null` se fallisce. */
-    private fun download(): String? {
+    private fun download(): Response? {
         var connection: HttpURLConnection? = null
         return try {
             connection = (URL(UPDATE_URL).openConnection() as HttpURLConnection).apply {
@@ -114,8 +130,12 @@ class CatalogRepository(
                 instanceFollowRedirects = true
                 useCaches = false
                 setRequestProperty("Accept", "application/json")
+                prefs.getString(KEY_ETAG, null)?.let { setRequestProperty("If-None-Match", it) }
             }
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            val code = connection.responseCode
+            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) return Response(null, null)
+            if (code != HttpURLConnection.HTTP_OK) return null
+            val etag = connection.getHeaderField("ETag")
             connection.inputStream.use { input ->
                 val buffer = ByteArray(8 * 1024)
                 val out = java.io.ByteArrayOutputStream()
@@ -125,7 +145,7 @@ class CatalogRepository(
                     out.write(buffer, 0, n)
                     if (out.size() > MAX_BYTES) return null
                 }
-                out.toByteArray().decodeToString()
+                Response(out.toByteArray().decodeToString(), etag)
             }
         } catch (e: IOException) {
             null
@@ -142,8 +162,7 @@ class CatalogRepository(
         const val ASSET = "stores.json"
         const val UPDATE_URL =
             "https://raw.githubusercontent.com/LoLler111/CantaCard/main/catalog/stores.json"
-        const val KEY_LAST_CHECK = "lastCheck"
-        const val CHECK_INTERVAL_MS = 7L * 24 * 60 * 60 * 1000
+        const val KEY_ETAG = "etag"
         const val MAX_BYTES = 512 * 1024
     }
 }

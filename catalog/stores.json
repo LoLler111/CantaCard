@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "stores": [
     {"id": "esselunga", "name": "Esselunga", "aliases": ["Fidaty"], "domain": "esselunga.it", "color": "#E22D33", "formerColors": ["#005CA9"], "format": "", "countries": ["IT"]},
     {"id": "conad", "name": "Conad", "aliases": ["Carta Insieme", "Conad Superstore", "Spazio Conad"], "domain": "conad.it", "color": "#E2001A", "format": "", "countries": ["IT"]},
@@ -39,6 +39,7 @@
     {"id": "masupermercati", "name": "MA Supermercati", "aliases": ["MA", "Gros"], "domain": "masupermercati.it", "color": "#BE1522", "format": "", "countries": ["IT"]},
     {"id": "sacoph", "name": "Sacoph", "aliases": ["Supermercati Sacoph", "Gros"], "domain": "supermercatisacoph.it", "color": "#009933", "format": "", "countries": ["IT"]},
     {"id": "idromarket", "name": "Idromarket", "aliases": ["Supermercati Idromarket", "Gros"], "domain": "idromarket.eu", "color": "#E22124", "formerColors": ["#37474F"], "format": "", "countries": ["IT"]},
+    {"id": "topsupermercati", "name": "Top Supermercati", "aliases": ["Top", "Gros"], "domain": "topsupermercati.it", "color": "#37474F", "format": "", "countries": ["IT"]},
     {"id": "todis", "name": "Todis", "aliases": ["Supermercati Todis"], "domain": "todis.it", "color": "#EA6319", "format": "", "countries": ["IT"]},
     {"id": "prix", "name": "Prix", "aliases": ["Prix Quality", "Prix Qualità Italiana"], "domain": "prixquality.com", "color": "#79BD1F", "format": "", "countries": ["IT"]},
     {"id": "sisa", "name": "Sisa", "aliases": ["SuperSisa", "Sorrisi Card"], "domain": "supersisa.com", "color": "#5B8C32", "format": "", "countries": ["IT"]},

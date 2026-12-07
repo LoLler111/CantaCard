@@ -21,7 +21,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; a 99 nella versione 6), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -66,7 +66,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   Provato sull'emulatore (menu, impostazioni, dialogo, trascinamento, ordine dopo il riavvio, tocco
   che apre ancora la tessera). APK release 2,39 MB (+20 KB).
 - Tessere vicine (07/12/2026, richiesta dell'utente, **compilata e test superati su GitHub Actions, mai
-  provata su emulatore o telefono**; primo `places/places.txt` generato il 07/12/2026, 33.850 negozi delle 99 catene, nel branch
+  provata su emulatore o telefono**; primo `places/places.txt` generato il 07/12/2026, 33.850 negozi delle 99 catene allora nel catalogo (Top Supermercati arriva col prossimo file), nel branch
   `places/2026-12`, da unire a `main`):
   riga "Qui vicino" sopra la lista con le tessere dei negozi in cui ci si trova, unendo due fonti:
   **A** punti vendita di OpenStreetMap delle catene del catalogo (`places/places.txt`, ~31.600
@@ -77,6 +77,15 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   Build e test girano su GitHub Actions (`.github/workflows/build.yml`) perché la sessione cloud
   non ha l'SDK Android. APK release 2,41 MB (2.414.456 byte, misurato su Actions con la chiave di
   debug: non confrontabile al byte con le misure fatte su Windows).
+- Sito (06/12/2026, richiesta dell'utente): pagina di presentazione in `docs/` (`index.html` con CSS
+  e JS inline, `logo.svg` = `ic_logo` convertito, `.nojekyll`), servita da GitHub Pages
+  su https://loller111.github.io/CantaCard/, pubblicata dal workflow `.github/workflows/pages.yml`
+  (Source "GitHub Actions" in Settings → Pages; parte a ogni push su main che tocca `docs/`). Niente librerie, font esterni o analytics; tema scuro
+  automatico. I pulsanti "Scarica l'APK" puntano all'APK dell'ultima release letta da
+  `api.github.com` (pre-release comprese, come l'app: `/releases/latest` le esclude); senza rete
+  restano sulla pagina Releases. Telefoni disegnati in HTML/CSS con negozi generici (nessun marchio).
+  Versione inglese in `docs/en/index.html` (stessa struttura e stesso CSS, link "English"/"Italiano"
+  in alto e `hreflang`): **ogni modifica alla pagina va fatta in tutte e due le lingue**.
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
@@ -123,7 +132,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 | minSdk / target | minSdk 26, compileSdk 37, targetSdk 36 | minSdk 26 copre la quasi totalità dei dispositivi attivi (shortcut, icone adattive, `java.time`). compileSdk 37 è imposto dalle librerie Compose recenti. |
 | Toolchain | AGP 9.1.1 (Kotlin integrato in AGP), Gradle 9.3.1, Kotlin 2.4.21, Compose BOM 2026.09.00 | AGP 9.1 è l'ultimo supportato da Android Studio Panda 2 installato; per salire (9.5+) va aggiornato Studio. Versioni in `gradle/libs.versions.toml`. |
 | Aggiornamento app | Controllo a ogni avvio dell'app (una volta per processo, da `MainActivity.onStart`, in background a lista già mostrata) su `api.github.com/repos/LoLler111/CantaCard/releases`, **pre-release comprese**, bozze escluse; vale il `tag_name` (`v<versionName>`) più alto con un asset `.apk`. Riga sempre visibile (non chiudibile), **fissa sotto l'intestazione, fuori dalla griglia** (come primo elemento della griglia arrivava a lista già mostrata e la griglia, che resta ancorata alla prima tessera, la lasciava fuori schermo sotto l'intestazione: corretto nella 0.1.5), nascosta durante una ricerca. Al tocco si apre con `ACTION_VIEW` il `browser_download_url` dell'APK letto al controllo (mai un link fisso nel codice: si installa sempre direttamente l'ultima versione, saltando le intermedie); download e installazione li fanno il browser e Android. Senza rete o con errori il controllo non mostra nulla (scelte dell'utente) | Eccezione voluta alla regola "nessuna rete all'avvio": non blocca mai la lista né la visualizzazione delle tessere. Niente installazione dall'app né `REQUEST_INSTALL_PACKAGES`: nella 0.1.2 facevano segnalare l'app da Play Protect come dannosa (scelta dell'utente dopo la segnalazione). Ogni versione deve saper leggere i dati di qualsiasi versione precedente, perché si possono saltare aggiornamenti. Per Play Store/F-Droid la riga andrà nascosta in quelle build. |
-| Aggiornamento catalogo | Controllo automatico in background al massimo una volta a settimana, solo all'apertura della scelta negozio, silenzioso; più "Aggiorna catalogo" nel menu della stessa schermata (scelta dell'utente) | Nessuna rete all'avvio; senza rete si usa sempre la copia locale. Copia scaricata in `files/catalog/stores.json`, vince la `version` più alta. |
+| Aggiornamento catalogo | Controllo automatico in background, silenzioso, **a ogni apertura della scelta negozio** ("Aggiungi" o cambio negozio; dal 07/12/2026, prima era settimanale: scelta dell'utente), più "Aggiorna catalogo" nel menu della stessa schermata. Richiesta condizionale con l'`ETag` dell'ultima risposta elaborata (`If-None-Match`, salvato solo dopo aver scritto la copia nuova): file invariato = 304 senza contenuto. GitHub tiene il file in cache fino a 5 minuti dopo un push | Nessuna rete all'avvio; senza rete si usa sempre la copia locale e la lista non aspetta mai il controllo. Copia scaricata in `files/catalog/stores.json`, vince la `version` più alta. |
 | Icona | Solo la tessera (banda magnetica, faccia corallo che urla) inclinata di 8° con ombra leggera; le mani del concept iniziale sono state scartate dall'utente. Vector drawable in coordinate px (tessera 315–937 × 255–708), scala 0,085 (translate 0,79 / 13,07, centro a 54,54): a 0,07 la tessera sembrava piccola sul telefono (osservazione dell'utente), a 0,09 l'angolo in alto a destra arrivava a filo del tondo del launcher Pixel. Bocca a spicchio **curvo** (disegno dell'utente): faccia `M639,485 A99,99 0 1,0 646,610 A65,65 0 0,1 639,485 Z`, occhio in 557,501; lo spicchio dritto con la punta al centro somigliava a Pac-Man (marchio registrato Bandai Namco). Logo dell'intestazione `ic_logo` mostrato a 52 dp. Niente PNG | Pochi KB, nitida a ogni densità. |
 | Lingue | Italiano predefinito (`values/`), inglese in `values-en/`; `localeFilters = ["it", "en"]` | Elimina dall'APK le altre traduzioni delle librerie. Aggiungere ogni nuova lingua quando si traduce; ogni stringa nuova va scritta in entrambi i file. |
 | Ordine della lista | Preferite sempre in cima. Ordine scelto **separatamente** per le preferite (`ListPrefs.favoritesOrder`, la prima volta uguale a quello di prima) e per le altre (`ListPrefs.sortOrder`): "Usate di recente" (predefinito), "Per nome" o "Personalizzato" (`SortOrder`, preferenze solo locali, scelte dell'utente). Con "Personalizzato" si riordina tenendo premuta una tessera nella griglia (`ui.list.GridReorder`: gesto preso nel passaggio `Initial`, così la griglia non scorre e la tessera non si apre al rilascio; solo con tutte le tessere in vista, solo nel suo gruppo) oppure con "Riordina" (`ui.list.ReorderList`, maniglia, azioni di accessibilità "Sposta su/giù"). Passando a "Personalizzato" un gruppo mai ordinato resta com'era (`CardQuery.freezeOrder`, in `changeOrder`). `Card.rank` è un `Double`: spostare una tessera tra due altre le dà la posizione a metà, così cambia (e si sincronizza) solo lei; si rinumera solo se mancano posizioni o non c'è spazio (`CardQuery.reorder`) | Nessuna libreria, sincronizzazione semplice. |
@@ -230,7 +239,7 @@ CantaCard/
 - Prima versione: 40–50 catene italiane (supermercati, profumerie, elettronica, abbigliamento,
   carburanti). **Se un dominio o un formato non è certo, lasciarlo vuoto/segnalarlo: mai inventarlo.**
 - Ampliamento (versione 3, scelta dell'utente): 27 catene regionali e di settore aggiunte solo se il dominio risponde con il sito della catena **e** il sito cita la tessera fedeltà (es. Il Castoro "Fidelity Card", Pewex "Carta IN", Oasi Tigre "Carta Unika", Sigma "Prèmiaty"). Scartate per dominio incerto o irraggiungibile: Sisa, Tosano, Elite, Tuodì, U2, Sidis, Mercatò, Scarpe&Scarpe; GameStop Italia ora è GameLife. Colori: da `theme-color` o dai colori più usati nel sito; dove non c'era un colore chiaro (Ethos, Kiabi) grigio neutro `#37474F`.
-- Versione 4 (13/11/2026, elenco dell'utente, stesse regole): PittaRosso, Action (carta cliente digitale nell'app), UCI Cinemas (myUCI), Sport85 (85FAN), Stroili, Nuvolari, Casabalò e le insegne del consorzio romano GROS con tessera verificata (CTS, PIM, IperTriscount, DEM, MA, Sacoph, Idromarket; con Castoro e Pewex hanno l'alias "Gros"). Scartate: Top Supermercati, Effepiù e Ipercarni (GROS, nessuna tessera citata nel sito), Scarpe&Scarpe (certificato del sito non verificabile), Stellazeta (nessun sito ufficiale trovato; `stellazeta.com` rimanda a un altro sito). Panorama era già alias di Pam, Conbipel già presente.
+- Versione 4 (13/11/2026, elenco dell'utente, stesse regole): PittaRosso, Action (carta cliente digitale nell'app), UCI Cinemas (myUCI), Sport85 (85FAN), Stroili, Nuvolari, Casabalò e le insegne del consorzio romano GROS con tessera verificata (CTS, PIM, IperTriscount, DEM, MA, Sacoph, Idromarket; con Castoro e Pewex hanno l'alias "Gros"). Scartate: Top Supermercati (aggiunto poi nella versione 6), Effepiù e Ipercarni (GROS, nessuna tessera citata nel sito), Scarpe&Scarpe (certificato del sito non verificabile), Stellazeta (nessun sito ufficiale trovato; `stellazeta.com` rimanda a un altro sito). Panorama era già alias di Pam, Conbipel già presente.
 - Versione 5 (14/11/2026): `icon` per CTS, il cui sito offre il logo solo come SVG (anche come
   `/favicon.ico`). KIKO, Piazza Italia e Pittarello restano senza: nessun PNG del logo sul loro sito.
   Nella stessa versione colori corretti per 25 negozi il cui colore non corrispondeva al logo
@@ -245,7 +254,11 @@ CantaCard/
   Decò, Toys Center). `formerColors`: i colori precedenti di un negozio, così una tessera salvata col
   vecchio colore automatico resta "automatica" e segue quello nuovo (**quando si cambia un colore,
   aggiungere il vecchio a `formerColors`**). Le versioni precedenti dell'app ignorano il campo.
-- Versione 6 (07/12/2026, catene trovate nei dati OSM, stesse regole, verificate con
+- Versione 6 (07/12/2026, richiesta dell'utente): Top Supermercati (insegna GROS, alias "Top" e
+  "Gros"), dominio `topsupermercati.it` (sito ufficiale trovato con la ricerca web; non raggiungibile
+  dall'ambiente cloud, quindi colore grigio neutro `#37474F` da verificare: il colore vero arriva
+  comunque dall'icona del sito). La "Fidelity Card" risulta da DoveConviene, non dal sito.
+- Versione 7 (07/12/2026, catene trovate nei dati OSM, stesse regole, verificate con
   `tools/sitecheck` su GitHub Actions): Todis (`todis.it`, "App Todis" è il programma fedeltà), Prix
   (`prixquality.com`, "carta Fedeltà Digitale" nell'app) e Sisa (`supersisa.com`, sito indicato
   dall'utente, "Sorrisi Card"; il dominio nudo risponde 403, `www.` sì) e ARD Discount
