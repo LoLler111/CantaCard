@@ -21,7 +21,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; a 97 nella versione 6), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -65,7 +65,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   (`ui.list.GridReorder`, senza librerie; solo senza ricerca né filtri, solo nel suo gruppo).
   Provato sull'emulatore (menu, impostazioni, dialogo, trascinamento, ordine dopo il riavvio, tocco
   che apre ancora la tessera). APK release 2,39 MB (+20 KB).
-- Tessere vicine (07/12/2026, richiesta dell'utente, **in sviluppo, mai compilata né provata**):
+- Tessere vicine (07/12/2026, richiesta dell'utente, **compilata e test superati su GitHub Actions, mai
+  provata su emulatore o telefono**; manca ancora il primo `places/places.txt` su `main`):
   riga "Qui vicino" sopra la lista con le tessere dei negozi in cui ci si trova, unendo due fonti:
   **A** punti vendita di OpenStreetMap delle catene del catalogo (`places/places.txt`, ~31.600
   negozi, 750 KB, ~240 KB compresso; misurati il 07/12/2026 con `tools/osm`, report in
@@ -73,7 +74,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   Codice in `nearby/` (`Nearby`, `NearbyQuery`, `Locator`, `StorePlaces`,
   `StorePlacesRepository`) e `data.LearnedPlaces`; sezione "Tessere vicine" nelle impostazioni.
   Build e test girano su GitHub Actions (`.github/workflows/build.yml`) perché la sessione cloud
-  non ha l'SDK Android.
+  non ha l'SDK Android. APK release 2,41 MB (2.414.456 byte, misurato su Actions con la chiave di
+  debug: non confrontabile al byte con le misure fatte su Windows).
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
@@ -242,6 +244,12 @@ CantaCard/
   Decò, Toys Center). `formerColors`: i colori precedenti di un negozio, così una tessera salvata col
   vecchio colore automatico resta "automatica" e segue quello nuovo (**quando si cambia un colore,
   aggiungere il vecchio a `formerColors`**). Le versioni precedenti dell'app ignorano il campo.
+- Versione 6 (07/12/2026, catene trovate nei dati OSM, stesse regole, verificate con
+  `tools/sitecheck` su GitHub Actions): Todis (`todis.it`, "App Todis" è il programma fedeltà) e Prix
+  (`prixquality.com`, "carta Fedeltà Digitale" nell'app), colore dall'icona del sito con l'algoritmo
+  dell'app. Scartate: In's Mercato (sito della catena, ma nessuna tessera citata), ARD Discount (cita
+  solo l'app, non una tessera), Dpiù (certificato del sito non verificabile), Sisa (il sito chiude la
+  connessione a un client generico).
 - Stato attuale: `format` vuoto per tutti (nessuno certo; vale quello scansionato). `domain` vuoto per
   Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la
   fedeltà passa da PAYBACK). Trony = `trony.it` dalla versione 2. I colori sono approssimati dal sito o
