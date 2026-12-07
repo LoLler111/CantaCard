@@ -247,8 +247,9 @@ CantaCard/
 - Versione 6 (07/12/2026, catene trovate nei dati OSM, stesse regole, verificate con
   `tools/sitecheck` su GitHub Actions): Todis (`todis.it`, "App Todis" è il programma fedeltà) e Prix
   (`prixquality.com`, "carta Fedeltà Digitale" nell'app), colore dall'icona del sito con l'algoritmo
-  dell'app. Scartate: In's Mercato (sito della catena, ma nessuna tessera citata), ARD Discount (cita
-  solo l'app, non una tessera), Dpiù (certificato del sito non verificabile), Sisa (il sito chiude la
+  dell'app. Scartate: In's Mercato e Dpiù (**non hanno una tessera fedeltà**, confermato dall'utente; il
+  sito di Dpiù ha anche un certificato non verificabile), ARD Discount (cita solo l'app, non una
+  tessera), Sisa (il sito chiude la
   connessione a un client generico).
 - Stato attuale: `format` vuoto per tutti (nessuno certo; vale quello scansionato). `domain` vuoto per
   Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la
