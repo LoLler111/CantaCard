@@ -65,7 +65,7 @@ jobs:
           branch="places/$(date -u +%Y-%m)"
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch" "origin/$BASE"
+          git checkout -f -B "$branch" "origin/$BASE"  # il report rigenerato è già copiato in RUNNER_TEMP
           mkdir -p places tools/osm
           cp "$RUNNER_TEMP/places.txt" places/places.txt
           cp "$RUNNER_TEMP/report.md" tools/osm/report.md
