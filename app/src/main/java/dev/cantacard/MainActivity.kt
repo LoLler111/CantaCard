@@ -76,7 +76,8 @@ class MainActivity : ComponentActivity() {
         Nearby.clearIfStale(app.nearbyCards)
         app.appScope.launch(Dispatchers.IO) { app.nearby.onListStart() }
         // Una volta per avvio, in background: se c'è una versione nuova compare una riga nella lista.
-        app.updater.checkOnStart()
+        // Solo nella variante "github": nella "play" aggiorna Google Play (e R8 toglie il controllo).
+        if (BuildConfig.UPDATE_CHECK) app.updater.checkOnStart()
     }
 
     override fun onStop() {

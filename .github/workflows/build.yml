@@ -1,5 +1,6 @@
 # Build e test (anche dalla sessione cloud, che non ha l'SDK Android).
 # La release è firmata con la chiave di debug: serve solo a misurare l'APK, mai da distribuire.
+# Varianti: "github" (APK delle GitHub Releases) e "play" (Google Play, senza controllo aggiornamenti).
 name: Build e test
 
 on:
@@ -25,22 +26,40 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Test e build
-        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --stacktrace
+        run: ./gradlew testGithubDebugUnitTest assembleGithubDebug assembleGithubRelease assemblePlayRelease bundlePlayRelease --stacktrace
 
       - name: Dimensione APK
         run: |
-          for f in app/build/outputs/apk/*/*.apk; do
+          for f in app/build/outputs/apk/*/*/*.apk app/build/outputs/bundle/*/*.aab; do
             echo "$f $(stat -c %s "$f") byte" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+
+      # Google Play rifiuta le librerie native non allineate a pagine da 16 KB (CameraX ne ha una).
+      - name: Pagine da 16 KB
+        run: |
+          apk=app/build/outputs/apk/play/release/app-play-release.apk
+          zipalign="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)zipalign"
+          "$zipalign" -c -P 16 4 "$apk" || { echo "::error::APK non allineato a 16 KB"; exit 1; }
+          dir="$RUNNER_TEMP/so"; rm -rf "$dir"; mkdir -p "$dir"
+          unzip -q -o "$apk" 'lib/*' -d "$dir" || true
+          bad=0
+          for so in $(find "$dir" -name '*.so' \( -path '*arm64-v8a*' -o -path '*x86_64*' \)); do
+            for a in $(readelf -lW "$so" | awk '$1=="LOAD"{print $NF}'); do
+              [ $((a)) -ge 16384 ] || { echo "::error::${so#$dir/}: segmento allineato a $a"; bad=1; }
+            done
+            echo "${so#$dir/}: ok"
+          done
+          [ $bad -eq 0 ] && echo "Librerie native allineate a 16 KB" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $bad
 
       - name: Test falliti
         if: failure()
         run: |
-          for f in app/build/test-results/testDebugUnitTest/*.xml; do
+          for f in app/build/test-results/testGithubDebugUnitTest/*.xml; do
             grep -q "<failure" "$f" 2>/dev/null && { echo "== $f"; grep -A15 "<failure" "$f" | head -40; }
           done || true
 
       - uses: actions/upload-artifact@v4
         with:
           name: apk-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/github/debug/*.apk

@@ -2,6 +2,9 @@
 # del repo, controlla che il certificato sia quello dell'app e crea la release `v<versionName>` con
 # l'APK `CantaCard-<versionName>.apk` (li legge il controllo aggiornamenti dell'app, che avvisa
 # subito tutti gli utenti). Si avvia a mano ("Run workflow") dal branch principale.
+# Costruisce anche l'AAB della variante "play" per Google Play, firmato con la stessa chiave (che è
+# anche la chiave di caricamento del Play), e lo lascia come artifact del workflow da caricare nella
+# Play Console. Con "Crea anche la release su GitHub" spento fa solo l'AAB.
 #
 # Segreti (Settings → Secrets and variables → Actions), messi solo dall'utente:
 #   CANTACARD_KEYSTORE_BASE64  il file cantacard-release.jks in base64
@@ -16,6 +19,10 @@ on:
     inputs:
       prerelease:
         description: 'Pre-release (le 0.x finché non è provata su telefoni veri)'
+        type: boolean
+        default: true
+      github_release:
+        description: 'Crea anche la release su GitHub (spento: solo l''AAB per Google Play)'
         type: boolean
         default: true
 
@@ -44,11 +51,12 @@ jobs:
           version="$(sed -nE 's/^\s*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
           [ -n "$version" ] || { echo "::error::versionName non trovato"; exit 1; }
           notes=".github/release-notes/v$version.md"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          [ "${{ inputs.github_release }}" = "true" ] || exit 0
           [ -s "$notes" ] || { echo "::error::Mancano le note: $notes"; exit 1; }
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" >/dev/null 2>&1; then
             echo "::error::Il tag v$version esiste già: alzare versionCode e versionName"; exit 1
           fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
           echo "NOTES=$notes" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
@@ -101,12 +109,12 @@ jobs:
           echo "CANTACARD_SIGNING=$keys/keystore.properties" >> "$GITHUB_ENV"
 
       - name: Test e build
-        run: ./gradlew testDebugUnitTest assembleRelease --stacktrace
+        run: ./gradlew testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease --stacktrace
 
       # Se la firma non è quella vera (es. chiave di debug) la release non parte.
       - name: Controlla il certificato
         run: |
-          apk=app/build/outputs/apk/release/app-release.apk
+          apk=app/build/outputs/apk/github/release/app-github-release.apk
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
           "$apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
           expected="4621952d9c350bf36ec94d223594453b87457496e773678cb8ea10e90e80a6e5"
@@ -114,8 +122,24 @@ jobs:
             || { echo "::error::Il certificato dell'APK non è quello di CantaCard"; exit 1; }
           cp "$apk" "$RUNNER_TEMP/CantaCard-$VERSION.apk"
           echo "CantaCard-$VERSION.apk: $(stat -c %s "$apk") byte, certificato verificato" | tee -a "$GITHUB_STEP_SUMMARY"
+          # AAB per Google Play: firmato con la stessa chiave (keytool stampa l'impronta in maiuscolo).
+          aab=app/build/outputs/bundle/playRelease/app-play-release.aab
+          keytool -printcert -jarfile "$aab" | tee "$RUNNER_TEMP/aab-certs.txt"
+          grep -i "SHA256:" "$RUNNER_TEMP/aab-certs.txt" | tr -d ': \t' | tr 'A-F' 'a-f' | grep -q "$expected" \
+            || { echo "::error::Il certificato dell'AAB non è quello di CantaCard"; exit 1; }
+          cp "$aab" "$RUNNER_TEMP/CantaCard-$VERSION.aab"
+          echo "CantaCard-$VERSION.aab (Google Play): $(stat -c %s "$aab") byte, certificato verificato" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: AAB per Google Play
+        uses: actions/upload-artifact@v4
+        with:
+          name: CantaCard-${{ env.VERSION }}-play
+          path: ${{ runner.temp }}/CantaCard-${{ env.VERSION }}.aab
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Crea la release
+        if: inputs.github_release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

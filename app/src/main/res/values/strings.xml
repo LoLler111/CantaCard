@@ -301,6 +301,9 @@
     <string name="settings_report_body">Apre GitHub con versione e telefono già scritti</string>
     <string name="settings_version">Versione %1$s</string>
     <string name="settings_source">Codice sorgente su GitHub · GPL-3.0</string>
+    <string name="settings_privacy">Informativa sulla privacy</string>
+    <string name="settings_privacy_body">CantaCard non raccoglie nessun dato</string>
+    <string name="privacy_url">https://loller111.github.io/CantaCard/privacy.html</string>
 
     <!-- Tessere vicine -->
     <string name="section_nearby">Qui vicino</string>

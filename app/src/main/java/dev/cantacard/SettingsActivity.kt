@@ -148,6 +148,9 @@ class SettingsActivity : ComponentActivity() {
                         onImport = backup::importFromApp,
                         onReport = ::reportProblem,
                         onSource = { openLink(Uri.parse(REPO_URL)) },
+                        // Informativa sulla privacy nel sito (richiesta da Google Play anche dentro l'app),
+                        // nella lingua dell'interfaccia.
+                        onPrivacy = { openLink(Uri.parse(getString(R.string.privacy_url))) },
                         onNearbyToggle = { source, on ->
                             when {
                                 !on -> nearby.setEnabled(source, false)

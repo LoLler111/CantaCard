@@ -24,8 +24,8 @@ android {
         applicationId = "io.github.loller111.cantacard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.4.3"
+        versionCode = 15
+        versionName = "0.4.4"
     }
 
     signingConfigs {
@@ -38,6 +38,21 @@ android {
                 keyAlias = value("keyAlias")
                 keyPassword = value("keyPassword")
             }
+        }
+    }
+
+    // Due varianti con lo stesso applicationId e la stessa firma (si passa dall'una all'altra senza
+    // perdere i dati): "github" (APK delle GitHub Releases, con il controllo aggiornamenti) e
+    // "play" (AAB per Google Play, che vieta alle app di aggiornarsi fuori dal Play Store).
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            buildConfigField("boolean", "UPDATE_CHECK", "true")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "UPDATE_CHECK", "false")
         }
     }
 

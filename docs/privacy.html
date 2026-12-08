@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informativa sulla privacy · CantaCard</title>
+<meta name="description" content="Informativa sulla privacy di CantaCard: l'app non raccoglie, non invia e non vende dati personali. Le tessere restano sul telefono.">
+<meta name="theme-color" content="#0F766E">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="it" href="https://loller111.github.io/CantaCard/privacy.html">
+<link rel="alternate" hreflang="en" href="https://loller111.github.io/CantaCard/en/privacy.html">
+<style>
+:root {
+  --teal: #0F766E;
+  --bg: #F6FAF9;
+  --surface: #FFFFFF;
+  --text: #13201F;
+  --muted: #52615F;
+  --line: #DCE7E5;
+  --radius: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1716;
+    --surface: #16211F;
+    --text: #E6EFED;
+    --muted: #9CB0AC;
+    --line: #26332F;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--teal); }
+@media (prefers-color-scheme: dark) { a { color: #5EC4B8; } }
+.wrap { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+.top { background: var(--teal); color: #fff; }
+.top nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 20px; }
+.brand img { width: 40px; height: 40px; }
+.lang { color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; border: 1.5px solid rgba(255,255,255,.45); border-radius: 999px; padding: 5px 12px; }
+.lang:hover { border-color: #fff; }
+.top h1 { margin: 0; padding: 24px 0 40px; font-size: clamp(28px, 5vw, 40px); line-height: 1.15; letter-spacing: -0.01em; }
+main { padding: 32px 0 16px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 8px; }
+.summary p { margin: 0; font-size: 18px; }
+h2 { font-size: 22px; margin: 36px 0 8px; }
+h3 { font-size: 17px; margin: 20px 0 4px; }
+p, li { color: var(--text); }
+ul { padding-left: 22px; }
+li { margin: 6px 0; }
+.date { color: var(--muted); font-size: 15px; }
+footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="./"><img src="logo.svg" alt="">CantaCard</a>
+      <a class="lang" href="en/privacy.html" hreflang="en" lang="en">English</a>
+    </nav>
+    <h1>Informativa sulla privacy</h1>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="date">In vigore dall'8 dicembre 2026</p>
+
+  <div class="summary">
+    <p><strong>In breve:</strong> CantaCard non raccoglie, non invia e non vende dati personali. Non ci
+    sono account, pubblicità, statistiche d'uso o strumenti di tracciamento, e lo sviluppatore non ha
+    server propri. Le tue tessere restano sul tuo telefono.</p>
+  </div>
+
+  <p>CantaCard è un'app Android gratuita e open source per le tessere fedeltà, sviluppata da LoLler111,
+  un privato. Questa informativa vale per l'app scaricata da Google Play e da GitHub. Il codice sorgente
+  è pubblico su <a href="https://github.com/LoLler111/CantaCard">GitHub</a>: chiunque può verificare
+  quello che c'è scritto qui.</p>
+
+  <h2>Dati salvati sul telefono</h2>
+  <p>L'app salva solo sul telefono, nella sua memoria privata:</p>
+  <ul>
+    <li>le tessere che aggiungi: nome, numero e formato del codice, colore, note, scadenza ed etichette;</li>
+    <li>le immagini delle tessere: icone dei negozi e foto del fronte e del retro che scegli di tenere;</li>
+    <li>quando e quante volte apri ogni tessera, per ordinare la lista;</li>
+    <li>solo se attivi "Impara dove usi le tessere", i luoghi in cui le apri (vedi sotto).</li>
+  </ul>
+  <p>Lo sviluppatore non riceve nessuno di questi dati. Disinstallando l'app vengono cancellati.</p>
+
+  <h2>Permessi</h2>
+  <h3>Fotocamera</h3>
+  <p>Serve solo a leggere il codice di una tessera o a fotografarla, quando lo chiedi tu. Le immagini
+  vengono elaborate sul telefono; si salva solo la foto ritagliata che decidi di tenere.</p>
+  <h3>Posizione precisa</h3>
+  <p>Serve solo per "Tessere vicine", che è spenta finché non la attivi nelle impostazioni. La posizione
+  si legge solo quando apri la lista o una tessera, mai in background, e si confronta sul telefono con
+  le posizioni dei negozi: non viene inviata a nessuno. Con "Impara dove usi le tessere" l'app ricorda,
+  sul telefono, i luoghi approssimati (circa 50 metri) in cui apri ogni tessera; li cancelli quando vuoi
+  con "Dimentica i luoghi imparati". La posizione la fornisce Android: secondo le impostazioni del
+  telefono, il sistema può usare i servizi di localizzazione di Google, che seguono l'informativa di
+  Google.</p>
+  <h3>Internet</h3>
+  <p>Serve solo per le connessioni elencate qui sotto. Mostrare una tessera non richiede mai la rete.</p>
+
+  <h2>Connessioni a internet</h2>
+  <p>Nessuna di queste connessioni contiene le tue tessere, la tua posizione o un identificativo tuo o
+  del telefono. Come per qualsiasi visita a un sito, chi riceve la richiesta vede l'indirizzo IP.</p>
+  <ul>
+    <li><strong>Icone dei negozi.</strong> Quando scegli un negozio dal catalogo, quando tocchi "Aggiorna
+    icona" e, al massimo una volta alla settimana, quando apri una tessera di un negozio del catalogo
+    che usa l'icona del sito o non ha un'immagine, l'app scarica l'icona direttamente dal sito di quel
+    negozio.</li>
+    <li><strong>Catalogo dei negozi.</strong> Quando apri la scelta del negozio, l'app controlla su GitHub
+    (raw.githubusercontent.com) se c'è un catalogo più recente.</li>
+    <li><strong>Posizioni dei negozi.</strong> Solo se attivi "Negozi delle catene", l'app scarica da
+    GitHub l'elenco dei punti vendita (dati di OpenStreetMap) e lo ricontrolla al massimo una volta al
+    mese. La tua posizione non viene inviata: il confronto avviene sul telefono.</li>
+    <li><strong>Nuove versioni (solo la versione scaricata da GitHub).</strong> All'avvio l'app controlla
+    su GitHub (api.github.com) se c'è una versione più recente. La versione di Google Play non lo fa:
+    gli aggiornamenti li gestisce il Play Store.</li>
+  </ul>
+  <p>Le richieste a GitHub seguono l'<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">informativa sulla privacy di GitHub</a>.</p>
+
+  <h2>Backup e sincronizzazione</h2>
+  <p>Il file di backup e quello di sincronizzazione si creano solo se lo chiedi tu, nella posizione che
+  scegli (per esempio una cartella del telefono o un servizio cloud come Google Drive). Il file contiene
+  le tue tessere, con gli eventuali luoghi imparati, e non è cifrato: custodiscilo come faresti con le tessere stesse. Il servizio che scegli
+  lo conserva secondo la propria informativa; lo sviluppatore non vi ha accesso.</p>
+  <p>Secondo le impostazioni del telefono, Android può includere i dati dell'app nel backup automatico
+  del tuo account Google, come per le altre app.</p>
+
+  <h2>Segnala un problema</h2>
+  <p>"Segnala un problema" apre nel browser una nuova segnalazione su GitHub, con la versione dell'app, la
+  versione di Android e il modello del telefono già scritti. Non viene inviato nulla finché non la invii
+  tu, e puoi modificarla prima. Le segnalazioni su GitHub sono pubbliche.</p>
+
+  <h2>Condivisione con terzi</h2>
+  <p>Nessuna. CantaCard non condivide dati con nessuno: non ci sono pubblicità, statistiche d'uso, servizi
+  di analisi o di segnalazione automatica degli errori.</p>
+
+  <h2>Bambini</h2>
+  <p>L'app non è rivolta ai minori di 13 anni e non raccoglie dati di nessuno.</p>
+
+  <h2>Cancellazione dei dati</h2>
+  <p>Tutti i dati sono sul tuo telefono: puoi eliminare le singole tessere nell'app, oppure cancellare i
+  dati dell'app o disinstallarla dalle impostazioni di Android. I file di backup e di sincronizzazione li
+  gestisci tu dove li hai salvati. Lo sviluppatore non conserva dati da cancellare.</p>
+
+  <h2>Modifiche</h2>
+  <p>Eventuali modifiche saranno pubblicate su questa pagina, con la data aggiornata. Tutte le versioni
+  precedenti restano visibili nella cronologia del
+  <a href="https://github.com/LoLler111/CantaCard/commits/main/docs/privacy.html">repository</a>.</p>
+
+  <h2>Contatti</h2>
+  <p>Per domande su questa informativa: <a href="mailto:cantacard.app@gmail.com">cantacard.app@gmail.com</a>,
+  oppure apri una segnalazione su <a href="https://github.com/LoLler111/CantaCard/issues">GitHub</a>.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 LoLler111 · Software libero, licenza <a href="https://github.com/LoLler111/CantaCard/blob/main/LICENSE">GPL-3.0</a></span>
+    <nav>
+      <a href="./">CantaCard</a>
+      <a href="https://github.com/LoLler111/CantaCard">Codice sorgente</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

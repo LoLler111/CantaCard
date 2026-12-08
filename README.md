@@ -64,10 +64,12 @@ siti, solo se lo scegli, e restano sul telefono.
 Serve l'Android SDK (Android Studio). Dalla cartella del progetto:
 
 ```
-./gradlew testDebugUnitTest assembleRelease
+./gradlew testGithubDebugUnitTest assembleGithubRelease
 ```
 
-Senza la chiave di firma dell'autore la release viene firmata con la chiave di debug.
+Ci sono due varianti: `github` (l'APK delle release, con l'avviso di nuova versione) e `play` (per
+Google Play, senza: `./gradlew bundlePlayRelease`). Senza la chiave di firma dell'autore la release
+viene firmata con la chiave di debug.
 
 ## Licenza
 
