@@ -139,9 +139,9 @@ fun CardListScreen(
         }
     }
     val all = cards
-    // Preferite e archiviate escluse anche se cambiate dopo il calcolo della riga.
+    // Archiviate escluse anche se archiviate dopo il calcolo della riga.
     val nearby = remember(cards, nearbyIds) {
-        cards?.let { list -> nearbyIds.mapNotNull { id -> list.firstOrNull { it.id == id && !it.archived && !it.favorite } } }
+        cards?.let { list -> nearbyIds.mapNotNull { id -> list.firstOrNull { it.id == id && !it.archived } } }
             .orEmpty()
     }
 
@@ -176,8 +176,8 @@ fun CardListScreen(
             // Nascosta durante una ricerca.
             if (all != null && query.isBlank() && !reordering) {
                 UpdateRow(update, onUpdate, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
-                // Come la riga degli aggiornamenti, fuori dalla griglia; compare solo nei primi
-                // istanti dopo l'apertura (vedi Nearby.onListStart), poi non si muove più.
+                // Come la riga degli aggiornamenti, fuori dalla griglia; compare appena arriva la
+                // posizione, anche tardi (scelta dell'utente, vedi Nearby.onListStart).
                 if (label == null && !showArchived && nearby.isNotEmpty()) {
                     NearbyCardsRow(nearby, onOpen)
                 }

@@ -70,11 +70,17 @@ class MainActivity : ComponentActivity() {
         // rilegge il file poco dopo l'apertura (la lista si mostra comunque subito).
         val app = app
         app.appScope.launch(Dispatchers.IO) { app.sync.onAppOpen() }
-        // Tessere vicine (se attivate): la riga "Qui vicino" compare entro pochi istanti o mai.
+        // Tessere vicine (se attivate): la riga "Qui vicino" compare appena arriva la posizione.
         Nearby.clearIfStale(app.nearbyCards)
         app.appScope.launch(Dispatchers.IO) { app.nearby.onListStart() }
         // Una volta per avvio, in background: se c'è una versione nuova compare una riga nella lista.
         app.updater.checkOnStart()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        val app = app
+        app.appScope.launch(Dispatchers.IO) { app.nearby.onListStop() }
     }
 
     /** Il download e l'installazione li fanno il browser e Android: l'app non installa niente. */

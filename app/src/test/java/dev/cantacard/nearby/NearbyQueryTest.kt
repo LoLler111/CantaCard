@@ -75,9 +75,14 @@ class NearbyQueryTest {
     }
 
     @Test
-    fun favoritesAndArchivedAreLeftOut() {
-        val cards = listOf(card("a", "conad", favorite = true), card("b", "conad", archived = true), card("c", "conad"))
-        assertEquals(listOf("c"), NearbyQuery.near(cards, Fix(45.46421, 9.18951, 10f), stores, today = 100))
+    fun allCardsOfTheStoreFavoritesFirstArchivedLeftOut() {
+        val cards = listOf(
+            card("c", "conad", lastUsed = 9),
+            card("b", "conad", archived = true),
+            card("a", "conad", favorite = true, lastUsed = 1),
+            card("d", "conad", lastUsed = 5),
+        )
+        assertEquals(listOf("a", "c", "d"), NearbyQuery.near(cards, Fix(45.46421, 9.18951, 10f), stores, today = 100))
     }
 
     @Test

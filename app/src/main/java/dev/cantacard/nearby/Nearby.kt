@@ -6,6 +6,7 @@ import dev.cantacard.data.CardRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,7 +64,7 @@ class Nearby(
 
     @Volatile private var listJob: Job? = null
 
-    /** Ultima posizione usata per annotare un luogo, riusata per le tessere sfogliate subito dopo. */
+    /** Ultima posizione precisa letta (lista o tessera), riusata per qualche minuto. */
     @Volatile private var recent: Pair<Long, Fix>? = null
 
     /**
@@ -95,12 +96,13 @@ class Nearby(
     }
 
     /**
-     * All'apertura della lista. La riga può comparire o cambiare solo nei primi [WINDOW_MS]: dopo,
-     * la lista non si muove più sotto il dito fino all'apertura successiva.
+     * All'apertura della lista. La posizione si chiede subito, mentre si caricano tessere e punti
+     * vendita; la riga compare appena arriva, anche dopo qualche secondo (scelta dell'utente: al
+     * primo uso il GPS può metterci un po'), e smette di aspettare alla chiusura della lista
+     * ([onListStop]) o dopo [LIST_TIMEOUT_MS].
      */
     fun onListStart() {
         listJob?.cancel()
-        val now = SystemClock.elapsedRealtime()
         if (!anyEnabled || !locator.hasPermission()) {
             row.value = NearbyRow()
             return
@@ -109,19 +111,39 @@ class Nearby(
         val useLearned = _learned.value
         listJob = scope.launch(Dispatchers.Default) {
             if (useStores) launch { stores.refresh(force = false) }
+            val quick = recentFix(LIST_MAX_AGE_MS) ?: locator.lastKnown(LIST_MAX_AGE_MS, LIST_MAX_ACCURACY)
+            val fresh = if (quick == null || quick.accuracy > GOOD_ACCURACY) {
+                async { locator.current(LIST_TIMEOUT_MS) }
+            } else {
+                null
+            }
             val all = cards.cards.filterNotNull().first()
-            val places = if (useStores) stores.load() else null
             val today = LocalDate.now().toEpochDay()
-            fun show(fix: Fix) {
+            // Punti vendita riletti a ogni posizione (sono in memoria): al primo uso il file può
+            // arrivare mentre si aspetta il GPS.
+            suspend fun show(fix: Fix) {
+                val places = if (useStores) stores.load() else null
                 row.value = NearbyRow(NearbyQuery.near(all, fix, places, today, useLearned), SystemClock.elapsedRealtime())
             }
-            val quick = locator.lastKnown(LIST_MAX_AGE_MS, LIST_MAX_ACCURACY)
             if (quick != null) show(quick)
-            if (quick == null || quick.accuracy > GOOD_ACCURACY) {
-                val left = WINDOW_MS - (SystemClock.elapsedRealtime() - now)
-                locator.current(left)?.takeIf { it.accuracy <= LIST_MAX_ACCURACY }?.let(::show)
+            fresh?.await()?.let { fix ->
+                keep(fix)
+                if (fix.accuracy <= LIST_MAX_ACCURACY) show(fix)
             }
         }
+    }
+
+    /** Lista chiusa o nascosta: niente richieste di posizione in sospeso (mai in background). */
+    fun onListStop() {
+        listJob?.cancel()
+    }
+
+    /** Posizione letta da poco dall'app (lista o tessera), se non più vecchia di [maxAgeMs]. */
+    private fun recentFix(maxAgeMs: Long): Fix? =
+        recent?.takeIf { SystemClock.elapsedRealtime() - it.first <= maxAgeMs }?.second
+
+    private fun keep(fix: Fix) {
+        if (fix.accuracy <= RECORD_MAX_ACCURACY) recent = SystemClock.elapsedRealtime() to fix
     }
 
     /**
@@ -132,12 +154,11 @@ class Nearby(
         if (!_learned.value || !locator.hasPermission()) return
         val useStores = _stores.value
         scope.launch(Dispatchers.Default) {
-            val now = SystemClock.elapsedRealtime()
-            val fix = recent?.takeIf { now - it.first <= RECORD_MAX_AGE_MS }?.second
+            val fix = recentFix(RECORD_MAX_AGE_MS)
                 ?: locator.lastKnown(RECORD_MAX_AGE_MS, RECORD_MAX_ACCURACY)
                 ?: locator.current(RECORD_TIMEOUT_MS)?.takeIf { it.accuracy <= RECORD_MAX_ACCURACY }
                 ?: return@launch
-            recent = SystemClock.elapsedRealtime() to fix
+            keep(fix)
             val card = cards.find(cardId) ?: return@launch
             // Senza i punti vendita OSM si impara ogni luogo: nient'altro spiega la tessera aperta qui.
             if (!NearbyQuery.shouldLearn(card, fix, if (useStores) stores.load() else null)) return@launch
@@ -158,8 +179,8 @@ class Nearby(
         private const val KEY_STORES = "stores"
         private const val KEY_LEARNED = "learned"
 
-        /** Tempo concesso alla riga per comparire dopo l'apertura della lista. */
-        private const val WINDOW_MS = 2_500L
+        /** Attesa massima di una posizione nuova per la riga (il GPS a freddo ci mette qualche secondo). */
+        private const val LIST_TIMEOUT_MS = 15_000L
         private const val STALE_MS = 5 * 60_000L
         private const val LIST_MAX_AGE_MS = 2 * 60_000L
         private const val LIST_MAX_ACCURACY = 200f

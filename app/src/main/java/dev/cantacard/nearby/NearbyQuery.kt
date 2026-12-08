@@ -9,8 +9,8 @@ data class Fix(val lat: Double, val lon: Double, val accuracy: Float)
 /**
  * Tessere dei negozi vicini (funzioni pure, testate in JVM): una tessera è vicina se c'è un negozio
  * della sua catena tra i punti vendita di OpenStreetMap ([StorePlaces]) oppure un luogo in cui è
- * già stata aperta ([Card.places]) entro [radius]. Solo tessere attive e non preferite (le
- * preferite sono già in cima alla lista).
+ * già stata aperta ([Card.places]) entro [radius]. Solo tessere attive; le preferite comprese, così
+ * compaiono tutte le tessere dello stesso negozio (scelta dell'utente).
  */
 object NearbyQuery {
 
@@ -26,7 +26,8 @@ object NearbyQuery {
     fun radius(fix: Fix): Float = fix.accuracy.coerceIn(MIN_RADIUS_M, MAX_RADIUS_M)
 
     /**
-     * Id delle tessere vicine, dalla più vicina; a parità di distanza la usata più di recente.
+     * Id delle tessere vicine, dalla più vicina; a parità di distanza (es. più tessere dello stesso
+     * negozio) prima le preferite, poi la usata più di recente.
      * [stores] `null` = punti vendita OSM spenti o non scaricati; [useLearned] `false` = luoghi
      * imparati spenti.
      */
@@ -40,7 +41,7 @@ object NearbyQuery {
     ): List<String> {
         val radius = radius(fix).toDouble()
         return cards.asSequence()
-            .filter { !it.archived && !it.favorite }
+            .filter { !it.archived }
             .mapNotNull { card ->
                 val store = card.storeId?.let { stores?.nearest(it, fix.lat, fix.lon) } ?: Double.POSITIVE_INFINITY
                 val learned = (if (useLearned) LearnedPlaces.nearest(card.places, fix.lat, fix.lon, today) else null)
@@ -48,7 +49,11 @@ object NearbyQuery {
                 val distance = minOf(store, learned)
                 if (distance <= radius) card to distance else null
             }
-            .sortedWith(compareBy<Pair<Card, Double>> { it.second.toInt() / BAND_M }.thenByDescending { it.first.lastUsed })
+            .sortedWith(
+                compareBy<Pair<Card, Double>> { it.second.toInt() / BAND_M }
+                    .thenByDescending { it.first.favorite }
+                    .thenByDescending { it.first.lastUsed },
+            )
             .take(limit)
             .map { it.first.id }
             .toList()
