@@ -55,7 +55,7 @@ class NearbyQueryTest {
 
     @Test
     fun learnedPlaceCoversStoresMissingFromOsm() {
-        val bottega = card("bottega", places = listOf(CardPlace(45.0001, 7.0001, lastDay = 90)))
+        val bottega = card("bottega", places = listOf(CardPlace(45.0001, 7.0001, visits = 2, lastDay = 90)))
         val result = NearbyQuery.near(listOf(bottega, card("conad", "conad")), Fix(45.0, 7.0, 30f), stores, today = 100)
         assertEquals(listOf("bottega"), result)
         // Senza il file OSM le posizioni imparate funzionano lo stesso.
@@ -64,7 +64,7 @@ class NearbyQueryTest {
 
     @Test
     fun eachSourceCanBeTurnedOff() {
-        val bottega = card("bottega", places = listOf(CardPlace(45.46425, 9.18955, lastDay = 90)))
+        val bottega = card("bottega", places = listOf(CardPlace(45.46425, 9.18955, visits = 2, lastDay = 90)))
         val cards = listOf(bottega, card("conad", "conad"))
         val here = Fix(45.46421, 9.18951, 10f)
         assertEquals(setOf("bottega", "conad"), NearbyQuery.near(cards, here, stores, today = 100).toSet())
@@ -95,6 +95,23 @@ class NearbyQueryTest {
         )
         // Tutti entro 300 m e alla stessa distanza (~155 m): prima la usata più di recente.
         assertEquals(listOf("conad-nuova", "tigota", "conad-vecchia"), NearbyQuery.near(cards, mall, stores, today = 100))
+    }
+
+    @Test
+    fun learnedPlaceNeedsTwoVisitsAndHiddenOnesDoNotCount() {
+        val here = Fix(45.0, 7.0, 30f)
+        val once = card("casa", places = listOf(CardPlace(45.0001, 7.0001, visits = 1, lastDay = 90)))
+        val hidden = card("nascosta", places = listOf(CardPlace(45.0001, 7.0001, visits = 5, lastDay = 90, hidden = true)))
+        assertEquals(emptyList<String>(), NearbyQuery.near(listOf(once, hidden), here, null, today = 100))
+    }
+
+    @Test
+    fun onlyCardsShownForALearnedPlaceCanBeHidden() {
+        val here = Fix(45.46421, 9.18951, 10f)
+        assertTrue(NearbyQuery.nearStore(card("conad", "conad"), here, stores))
+        assertFalse(NearbyQuery.nearStore(card("bottega"), here, stores))
+        assertFalse(NearbyQuery.nearStore(card("tigota", "tigota"), here, stores))
+        assertFalse(NearbyQuery.nearStore(card("conad", "conad"), here, null))
     }
 
     @Test

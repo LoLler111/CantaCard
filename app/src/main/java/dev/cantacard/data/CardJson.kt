@@ -95,7 +95,9 @@ object CardJson {
         if (card.places.isNotEmpty()) {
             val places = JSONArray()
             card.places.forEach { p ->
-                places.put(JSONObject().put("lat", p.lat).put("lon", p.lon).put("n", p.visits).put("day", p.lastDay))
+                val place = JSONObject().put("lat", p.lat).put("lon", p.lon).put("n", p.visits).put("day", p.lastDay)
+                if (p.hidden) place.put("hidden", true)
+                places.put(place)
             }
             put("places", places)
         }
@@ -162,6 +164,7 @@ object CardJson {
                 lon = lon,
                 visits = p.optInt("n", 1).coerceAtLeast(1),
                 lastDay = p.optLong("day", 0L).coerceAtLeast(0L),
+                hidden = p.optBoolean("hidden", false),
             )
             if (places.size >= MAX_PLACES) break
         }

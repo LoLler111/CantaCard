@@ -78,16 +78,61 @@ class LearnedPlacesTest {
 
     @Test
     fun nearestIgnoresExpiredPlaces() {
-        val places = listOf(CardPlace(45.4645, 9.1895, lastDay = 0))
+        val places = listOf(CardPlace(45.4645, 9.1895, visits = 2, lastDay = 0))
         assertNull(LearnedPlaces.nearest(places, 45.4645, 9.1895, today = LearnedPlaces.MAX_AGE_DAYS + 1))
         assertNotNull(LearnedPlaces.nearest(places, 45.4645, 9.1895, today = 10))
+    }
+
+    @Test
+    fun aPlaceCountsFromTheSecondDay() {
+        val first = LearnedPlaces.record(emptyList(), conadLat, conadLon, today = 100)!!
+        // Aperta una volta sola (es. a casa per leggere il numero): non conta ancora.
+        assertNull(LearnedPlaces.nearest(first, conadLat, conadLon, today = 100))
+        val second = LearnedPlaces.record(first, conadLat, conadLon, today = 101)!!
+        assertNotNull(LearnedPlaces.nearest(second, conadLat, conadLon, today = 101))
+    }
+
+    @Test
+    fun hiddenPlaceIsNotShownNorLearnedAgain() {
+        var places = LearnedPlaces.record(emptyList(), conadLat, conadLon, today = 100)!!
+        places = LearnedPlaces.record(places, conadLat, conadLon, today = 101)!!
+        val far = LearnedPlaces.record(places, conadLat + 0.01, conadLon, today = 101)!! // ~1,1 km, altro luogo
+        val hidden = LearnedPlaces.hide(far, conadLat, conadLon, radius = 150.0, today = 102)!!
+        assertEquals(1, hidden.count { it.hidden })
+        assertNull(LearnedPlaces.nearest(hidden, conadLat, conadLon, today = 102))
+        // Riaperta qui nei giorni dopo: non torna, il promemoria resta vivo.
+        var again = hidden
+        for (day in 103L..106L) again = LearnedPlaces.record(again, conadLat, conadLon, today = day)!!
+        val spot = again.single { it.hidden }
+        assertEquals(106L, spot.lastDay)
+        assertEquals(2, spot.visits)
+        assertNull(LearnedPlaces.nearest(again, conadLat, conadLon, today = 106))
+        // Niente da nascondere lontano dai luoghi imparati.
+        assertNull(LearnedPlaces.hide(again, 40.0, 14.0, radius = 300.0, today = 106))
+    }
+
+    @Test
+    fun hiddenWinsInMergeAndSurvivesTheLimit() {
+        val phone = listOf(CardPlace(45.4645, 9.1895, visits = 3, lastDay = 100, hidden = true))
+        val file = listOf(CardPlace(45.4645, 9.1895, visits = 4, lastDay = 120))
+        val merged = LearnedPlaces.merge(phone, 0, file, 0).single()
+        assertTrue(merged.hidden)
+        assertEquals(4, merged.visits)
+        assertEquals(merged, LearnedPlaces.merge(file, 0, phone, 0).single())
+        // Troppi luoghi, tutti più frequentati del nascosto: il nascosto resta, se no si reimparerebbe.
+        val rarelyHidden = listOf(CardPlace(45.4645, 9.1895, visits = 1, lastDay = 100, hidden = true))
+        val busy = (1..LearnedPlaces.MAX_PLACES).map { CardPlace(40.0 + it * 0.01, 14.0, visits = 5, lastDay = 200) }
+        val kept = LearnedPlaces.merge(rarelyHidden, 0, busy, 0)
+        assertEquals(LearnedPlaces.MAX_PLACES, kept.size)
+        assertTrue(kept.any { it.hidden })
     }
 
     @Test
     fun placesSurviveJsonAndSyncDoesNotNeedAnEdit() {
         val card = Card(
             id = "a", name = "Conad", number = "1", formatName = "EAN_13", color = 0xFF112233.toInt(), updatedAt = 50,
-            places = listOf(CardPlace(45.4645, 9.1895, visits = 2, lastDay = 100)), placesReset = 90,
+            places = listOf(CardPlace(45.4645, 9.1895, visits = 2, lastDay = 100), CardPlace(41.9, 12.5, visits = 1, lastDay = 95, hidden = true)),
+            placesReset = 90,
         )
         val back = CardJson.decode(CardJson.encode(listOf(card))).cards.single()
         assertEquals(card, back)

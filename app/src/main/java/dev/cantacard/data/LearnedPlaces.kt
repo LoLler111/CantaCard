@@ -17,6 +17,11 @@ data class CardPlace(
     val visits: Int = 1,
     /** Giorno dell'ultima apertura (epoch day, vedi `LocalDate.toEpochDay`). */
     val lastDay: Long = 0L,
+    /**
+     * "Non mostrarla qui" (dalla riga "Qui vicino"): il luogo resta come promemoria, così la tessera
+     * non compare più qui e non si reimpara aprendola di nuovo nello stesso posto.
+     */
+    val hidden: Boolean = false,
 )
 
 /** Regole dei luoghi imparati (funzioni pure, testate in JVM). */
@@ -33,6 +38,12 @@ object LearnedPlaces {
 
     /** Un luogo non visitato da più di così si dimentica. */
     const val MAX_AGE_DAYS = 400L
+
+    /**
+     * Giorni diversi di apertura prima che un luogo conti (scelta dell'utente): al negozio si torna,
+     * mentre una tessera aperta per caso a casa resta lì una volta sola.
+     */
+    const val MIN_VISITS = 2
 
     /** Distanza approssimata in metri (equirettangolare: basta per poche centinaia di metri). */
     fun distance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
@@ -55,20 +66,45 @@ object LearnedPlaces {
         val next = when {
             near == null -> fresh + CardPlace(snap(lat), snap(lon), 1, today)
             near.lastDay >= today -> fresh
+            // Luogo nascosto: non si reimpara, si tiene solo vivo il promemoria.
+            near.hidden -> fresh.map { if (it === near) it.copy(lastDay = today) else it }
             else -> fresh.map { if (it === near) it.copy(visits = it.visits + 1, lastDay = today) else it }
         }
-        val kept = if (next.size > MAX_PLACES) {
-            next.sortedWith(compareByDescending<CardPlace> { it.visits }.thenByDescending { it.lastDay }).take(MAX_PLACES)
-        } else {
-            next
-        }
-        return canonical(kept).takeIf { it != places }
+        return canonical(limit(next)).takeIf { it != places }
     }
+
+    /**
+     * "Non mostrarla qui": nasconde i luoghi validi entro [radius] metri da ([lat], [lon]). `null` se
+     * non ce ne sono (la tessera era nella riga per un negozio OpenStreetMap, non per un luogo imparato).
+     */
+    fun hide(places: List<CardPlace>, lat: Double, lon: Double, radius: Double, today: Long): List<CardPlace>? {
+        var changed = false
+        val next = places.map {
+            if (!it.hidden && distance(it.lat, it.lon, lat, lon) <= radius) {
+                changed = true
+                it.copy(hidden = true, lastDay = max(it.lastDay, today))
+            } else {
+                it
+            }
+        }
+        return if (changed) canonical(next) else null
+    }
+
+    /** Al massimo [MAX_PLACES]: restano i nascosti (se no si reimparerebbero), poi i più frequentati. */
+    private fun limit(places: List<CardPlace>): List<CardPlace> =
+        if (places.size > MAX_PLACES) {
+            places.sortedWith(
+                compareByDescending<CardPlace> { it.hidden }.thenByDescending { it.visits }.thenByDescending { it.lastDay },
+            ).take(MAX_PLACES)
+        } else {
+            places
+        }
 
     /**
      * Unione dei luoghi di due copie della stessa tessera (telefono e file di sincronizzazione o
      * backup): un luogo azzerato da "Dimentica i luoghi" ([resetA], [resetB]) non torna dall'altra
-     * copia; per lo stesso luogo si tengono le visite e l'ultimo giorno più alti.
+     * copia; per lo stesso luogo si tengono le visite e l'ultimo giorno più alti, e resta nascosto se
+     * lo è in una delle due copie.
      */
     fun merge(a: List<CardPlace>, resetA: Long, b: List<CardPlace>, resetB: Long): List<CardPlace> {
         if (b.isEmpty() && resetB <= resetA) return a
@@ -77,18 +113,25 @@ object LearnedPlaces {
         val merged = (a + b)
             .filter { it.lastDay >= reset }
             .groupBy { it.lat to it.lon }
-            .map { (_, same) -> same[0].copy(visits = same.maxOf { it.visits }, lastDay = same.maxOf { it.lastDay }) }
-        val kept = if (merged.size > MAX_PLACES) {
-            merged.sortedWith(compareByDescending<CardPlace> { it.visits }.thenByDescending { it.lastDay }).take(MAX_PLACES)
-        } else {
-            merged
-        }
-        return canonical(kept)
+            .map { (_, same) ->
+                same[0].copy(
+                    visits = same.maxOf { it.visits },
+                    lastDay = same.maxOf { it.lastDay },
+                    hidden = same.any { it.hidden },
+                )
+            }
+        return canonical(limit(merged))
     }
 
-    /** Distanza in metri dal luogo imparato più vicino ancora valido, `null` se non ce ne sono. */
+    /**
+     * Distanza in metri dal luogo imparato più vicino che conta (non scaduto, non nascosto, visto in
+     * almeno [MIN_VISITS] giorni), `null` se non ce ne sono.
+     */
     fun nearest(places: List<CardPlace>, lat: Double, lon: Double, today: Long): Double? =
-        places.filter { today - it.lastDay <= MAX_AGE_DAYS }.minOfOrNull { distance(it.lat, it.lon, lat, lon) }
+        places.filter { counts(it, today) }.minOfOrNull { distance(it.lat, it.lon, lat, lon) }
+
+    private fun counts(place: CardPlace, today: Long): Boolean =
+        !place.hidden && place.visits >= MIN_VISITS && today - place.lastDay <= MAX_AGE_DAYS
 
     /** Ordine fisso (per latitudine e longitudine): due copie uguali si confrontano uguali. */
     private fun canonical(places: List<CardPlace>): List<CardPlace> =

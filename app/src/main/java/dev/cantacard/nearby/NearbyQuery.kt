@@ -60,6 +60,15 @@ object NearbyQuery {
     }
 
     /**
+     * La tessera è vicina per un negozio della sua catena (OpenStreetMap)? Se no, è nella riga solo
+     * per un luogo imparato, che "Non mostrarla qui" può nascondere.
+     */
+    fun nearStore(card: Card, fix: Fix, stores: StorePlaces?): Boolean {
+        val store = card.storeId?.let { stores?.nearest(it, fix.lat, fix.lon) } ?: return false
+        return store <= radius(fix)
+    }
+
+    /**
      * Il luogo va imparato? Solo se i punti vendita OSM non spiegano già perché la tessera è stata
      * aperta qui (un negozio della sua catena entro [MIN_RADIUS_M]): si risparmiano luoghi inutili.
      */

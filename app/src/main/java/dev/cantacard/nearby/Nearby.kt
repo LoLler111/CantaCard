@@ -15,8 +15,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/** Riga "Qui vicino": id delle tessere e quando è stata calcolata (`elapsedRealtime`). */
-data class NearbyRow(val ids: List<String> = emptyList(), val at: Long = 0L)
+/**
+ * Riga "Qui vicino": id delle tessere, quando è stata calcolata (`elapsedRealtime`) e quali sono
+ * nella riga solo per un luogo imparato ([hideable]: per loro c'è "Non mostrarla qui").
+ */
+data class NearbyRow(val ids: List<String> = emptyList(), val at: Long = 0L, val hideable: Set<String> = emptySet())
 
 /** Le due fonti delle tessere vicine, ognuna col suo interruttore nelle impostazioni (scelta dell'utente). */
 enum class NearbySource {
@@ -63,6 +66,9 @@ class Nearby(
     private val anyEnabled: Boolean get() = _stores.value || _learned.value
 
     @Volatile private var listJob: Job? = null
+
+    /** Posizione con cui è stata calcolata la riga, per "Non mostrarla qui". */
+    @Volatile private var rowFix: Fix? = null
 
     /** Ultima posizione precisa letta (lista o tessera), riusata per qualche minuto. */
     @Volatile private var recent: Pair<Long, Fix>? = null
@@ -123,7 +129,10 @@ class Nearby(
             // arrivare mentre si aspetta il GPS.
             suspend fun show(fix: Fix) {
                 val places = if (useStores) stores.load() else null
-                row.value = NearbyRow(NearbyQuery.near(all, fix, places, today, useLearned), SystemClock.elapsedRealtime())
+                val ids = NearbyQuery.near(all, fix, places, today, useLearned)
+                val hideable = all.filter { it.id in ids && !NearbyQuery.nearStore(it, fix, places) }.map { it.id }.toSet()
+                rowFix = fix
+                row.value = NearbyRow(ids, SystemClock.elapsedRealtime(), hideable)
             }
             if (quick != null) show(quick)
             fresh?.await()?.let { fix ->
@@ -131,6 +140,17 @@ class Nearby(
                 if (fix.accuracy <= LIST_MAX_ACCURACY) show(fix)
             }
         }
+    }
+
+    /**
+     * "Non mostrarla qui" su una tessera della riga: nasconde i suoi luoghi imparati vicini (la
+     * tessera non compare più qui e non si reimpara) e la toglie subito dalla riga.
+     */
+    fun hideHere(cardId: String) {
+        val fix = rowFix ?: return
+        val current = row.value
+        row.value = current.copy(ids = current.ids - cardId, hideable = current.hideable - cardId)
+        cards.hidePlace(cardId, fix.lat, fix.lon, NearbyQuery.radius(fix).toDouble(), LocalDate.now().toEpochDay())
     }
 
     /** Lista chiusa o nascosta: niente richieste di posizione in sospeso (mai in background). */

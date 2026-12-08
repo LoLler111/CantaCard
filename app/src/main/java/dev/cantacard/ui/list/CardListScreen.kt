@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -111,6 +112,9 @@ fun CardListScreen(
     onUpdate: (AppRelease) -> Unit,
     /** Tessere vicine (riga "Qui vicino"), dalla più vicina; vuota se la funzione è spenta. */
     nearbyIds: List<String> = emptyList(),
+    /** Tessere della riga presenti solo per un luogo imparato: tenendole premute, "Non mostrarla qui". */
+    nearbyHideable: Set<String> = emptySet(),
+    onHideNearby: (Card) -> Unit = {},
 ) {
     val cards by repository.cards.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
@@ -179,7 +183,7 @@ fun CardListScreen(
                 // Come la riga degli aggiornamenti, fuori dalla griglia; compare appena arriva la
                 // posizione, anche tardi (scelta dell'utente, vedi Nearby.onListStart).
                 if (label == null && !showArchived && nearby.isNotEmpty()) {
-                    NearbyCardsRow(nearby, onOpen)
+                    NearbyCardsRow(nearby, nearbyHideable, onOpen, onHideNearby)
                 }
                 if (labels.isNotEmpty() || archivedCount > 0) {
                     FilterRow(
@@ -494,9 +498,12 @@ private fun expiryBadge(card: Card): CardBadge? {
 
 private const val EXPIRY_WARNING_DAYS = 30
 
-/** Riga "Qui vicino": le tessere dei negozi in cui ci si trova, scorribile in orizzontale. */
+/**
+ * Riga "Qui vicino": le tessere dei negozi in cui ci si trova, scorribile in orizzontale. Quelle
+ * presenti solo per un luogo imparato ([hideable]) si tengono premute per "Non mostrarla qui".
+ */
 @Composable
-private fun NearbyCardsRow(cards: List<Card>, onOpen: (Card) -> Unit) {
+private fun NearbyCardsRow(cards: List<Card>, hideable: Set<String>, onOpen: (Card) -> Unit, onHide: (Card) -> Unit) {
     Column(Modifier.padding(top = 14.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -521,7 +528,30 @@ private fun NearbyCardsRow(cards: List<Card>, onOpen: (Card) -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         ) {
             items(cards, key = { "nearby-${it.id}" }) { card ->
-                CardTile(card = card, onClick = { onOpen(card) }, modifier = Modifier.width(NEARBY_CARD_WIDTH))
+                if (card.id in hideable) {
+                    var menu by remember { mutableStateOf(false) }
+                    Box {
+                        CardTile(
+                            card = card,
+                            onClick = { onOpen(card) },
+                            onLongClick = { menu = true },
+                            longClickLabel = stringResource(R.string.nearby_hide_here),
+                            modifier = Modifier.width(NEARBY_CARD_WIDTH),
+                        )
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.nearby_hide_here)) },
+                                leadingIcon = { MenuIcon(R.drawable.ic_location) },
+                                onClick = {
+                                    menu = false
+                                    onHide(card)
+                                },
+                            )
+                        }
+                    }
+                } else {
+                    CardTile(card = card, onClick = { onOpen(card) }, modifier = Modifier.width(NEARBY_CARD_WIDTH))
+                }
             }
         }
     }
@@ -580,7 +610,13 @@ private fun NoCardsHere() {
 }
 
 @Composable
-private fun CardTile(card: Card, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun CardTile(
+    card: Card,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    longClickLabel: String? = null,
+) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.96f else 1f, label = "press")
@@ -602,7 +638,19 @@ private fun CardTile(card: Card, onClick: () -> Unit, modifier: Modifier = Modif
             }
             .fillMaxWidth()
             .aspectRatio(CARD_RATIO)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .then(
+                if (onLongClick != null) {
+                    Modifier.combinedClickable(
+                        interactionSource = interaction,
+                        indication = null,
+                        onLongClickLabel = longClickLabel,
+                        onLongClick = onLongClick,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                },
+            )
             .semantics {
                 contentDescription = if (card.favorite) "${card.name}, $favoriteLabel" else card.name
             },

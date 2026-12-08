@@ -56,6 +56,8 @@ class MainActivity : ComponentActivity() {
                     update = update,
                     onUpdate = { release -> openUpdate(release.apkUrl) },
                     nearbyIds = nearby.ids,
+                    nearbyHideable = nearby.hideable,
+                    onHideNearby = { card -> app.nearby.hideHere(card.id) },
                 )
 
                 if (showSync) SyncSettingsDialog(backup) { showSync = false }

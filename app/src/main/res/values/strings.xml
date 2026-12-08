@@ -309,12 +309,13 @@
     <string name="nearby_stores_title">Negozi delle catene</string>
     <string name="nearby_stores_body">Riconosce i punti vendita delle catene del catalogo con le posizioni di OpenStreetMap (circa 260 KB, scaricate una volta e ricontrollate ogni mese)</string>
     <string name="nearby_learned_title">Impara dove usi le tessere</string>
-    <string name="nearby_learned_body">Ricorda i negozi in cui apri una tessera, anche quelli che OpenStreetMap non conosce</string>
+    <string name="nearby_learned_body">Ricorda i negozi in cui apri una tessera in almeno due giorni diversi, anche quelli che OpenStreetMap non conosce. Se compare nel posto sbagliato, tienila premuta in \"Qui vicino\".</string>
     <string name="nearby_stores">Posizioni di %1$s negozi, dati del %2$s</string>
     <string name="nearby_stores_downloading">Scarico le posizioni dei negozi…</string>
     <string name="nearby_stores_failed">Download delle posizioni non riuscito: tocca per riprovare</string>
     <string name="nearby_stores_none">Posizioni dei negozi non ancora scaricate: tocca per scaricarle</string>
     <string name="nearby_permission_missing">Manca il permesso di posizione precisa: tocca per concederlo</string>
+    <string name="nearby_hide_here">Non mostrarla qui</string>
     <string name="nearby_forget_title">Dimentica i luoghi imparati</string>
     <string name="nearby_learned_none">Nessun luogo imparato</string>
     <plurals name="nearby_learned">

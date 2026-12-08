@@ -15,6 +15,7 @@ import org.junit.Test
  *   file di sincronizzazione);
  * - `v0.2.0-*`: dalla 0.2.0, con retro, scadenza, etichette, archivio e ordine personalizzato;
  * - `v0.4.0-*`: dalla 0.4.0, con i luoghi imparati delle tessere vicine (`places`, `placesReset`);
+ * - `v0.4.1-*`: dalla 0.4.1, con i luoghi nascosti da "Non mostrarla qui" (`"hidden": true`);
  * - `prerelease-cards.json`: prima della 0.1.0, senza `updatedAt` né `deleted` (mai pubblicato,
  *   tenuto perché più povero di tutti).
  */
@@ -158,6 +159,19 @@ class DataCompatibilityTest {
             ),
             decoded.cards,
         )
+        val again = CardJson.decode(CardJson.encode(decoded.cards))
+        assertEquals(decoded.cards, again.cards)
+    }
+
+    @Test
+    fun readsCardsFileOf041() {
+        val decoded = CardJson.decode(fixture("v0.4.1-cards.json"))
+        assertEquals(0, decoded.skipped)
+        val places = listOf(
+            CardPlace(45.464, 9.1895, visits = 4, lastDay = 20790),
+            CardPlace(45.5005, 9.2, visits = 1, lastDay = 20795, hidden = true),
+        )
+        assertEquals(listOf(esselunga.copy(places = places, placesReset = 20650)), decoded.cards)
         val again = CardJson.decode(CardJson.encode(decoded.cards))
         assertEquals(decoded.cards, again.cards)
     }

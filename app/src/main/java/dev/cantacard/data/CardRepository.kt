@@ -89,6 +89,14 @@ class CardRepository(
         LearnedPlaces.record(card.places, lat, lon, today)?.let { card.copy(places = it) } ?: card
     }
 
+    /**
+     * "Non mostrarla qui": nasconde i luoghi imparati della tessera entro [radius] metri. Come
+     * [recordPlace] non conta come modifica; il luogo nascosto va anche negli altri telefoni.
+     */
+    fun hidePlace(id: String, lat: Double, lon: Double, radius: Double, today: Long): Job = modify(id) { card ->
+        LearnedPlaces.hide(card.places, lat, lon, radius, today)?.let { card.copy(places = it) } ?: card
+    }
+
     /** "Dimentica i luoghi": toglie i luoghi imparati da tutte le tessere, anche dagli altri telefoni. */
     fun forgetPlaces(today: Long): Job = update { snapshot ->
         snapshot.copy(

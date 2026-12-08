@@ -305,12 +305,13 @@
     <string name="nearby_stores_title">Chain stores</string>
     <string name="nearby_stores_body">Recognizes the stores of the catalog chains using OpenStreetMap locations (about 260 KB, downloaded once and checked monthly)</string>
     <string name="nearby_learned_title">Learn where you use your cards</string>
-    <string name="nearby_learned_body">Remembers the stores where you open a card, including those OpenStreetMap does not know</string>
+    <string name="nearby_learned_body">Remembers the stores where you open a card on at least two different days, including those OpenStreetMap does not know. If it shows up in the wrong place, long-press it in \"Nearby\".</string>
     <string name="nearby_stores">Locations of %1$s stores, data from %2$s</string>
     <string name="nearby_stores_downloading">Downloading store locations…</string>
     <string name="nearby_stores_failed">Store locations download failed: tap to retry</string>
     <string name="nearby_stores_none">Store locations not downloaded yet: tap to download</string>
     <string name="nearby_permission_missing">Precise location permission missing: tap to grant it</string>
+    <string name="nearby_hide_here">Don\'t show it here</string>
     <string name="nearby_forget_title">Forget learned places</string>
     <string name="nearby_learned_none">No learned places</string>
     <plurals name="nearby_learned">
