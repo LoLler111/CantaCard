@@ -15,6 +15,16 @@ object CardColors {
         return palette[Math.floorMod(key.hashCode(), palette.size)]
     }
 
+    /**
+     * Colori che una tessera ha se il colore è automatico, senza guardare la sua icona: quello del
+     * nome e quelli del negozio nel catalogo (attuale e precedenti).
+     */
+    fun automaticWithoutIcon(name: String, store: Store?): Set<Int> = buildSet {
+        add(forName(name))
+        store?.color?.let(::add)
+        store?.formerColors?.let(::addAll)
+    }
+
     /** `#RRGGBB` se opaco, altrimenti `#AARRGGBB`. */
     fun toHex(color: Int): String =
         if (color ushr 24 == 0xFF) "#%06X".format(color and 0xFFFFFF)

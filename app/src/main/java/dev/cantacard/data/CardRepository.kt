@@ -106,6 +106,23 @@ class CardRepository(
         )
     }
 
+    /**
+     * Icona del negozio riscaricata all'apertura: la tessera prende [image] (e [color], se non è
+     * `null`) solo se la sua immagine è ancora [expected], cioè se intanto non è stata cambiata.
+     * Come le statistiche d'uso non conta come modifica ([Card.updatedAt] invariato): ogni telefono
+     * aggiorna la propria icona.
+     * @return `true` se la tessera è stata aggiornata.
+     */
+    suspend fun replaceSiteIcon(id: String, expected: String?, image: String?, color: Int?): Boolean = replace { snapshot ->
+        val card = snapshot.cards.firstOrNull { it.id == id }
+        if (card == null || card.image != expected) {
+            snapshot to false
+        } else {
+            val updated = card.copy(image = image, siteIcon = true, color = color ?: card.color)
+            snapshot.copy(cards = snapshot.cards.map { if (it.id == id) updated else it }) to true
+        }
+    }
+
     private fun modify(id: String, change: (Card) -> Card): Job = update { snapshot ->
         snapshot.copy(cards = snapshot.cards.map { if (it.id == id) change(it) else it })
     }

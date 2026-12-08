@@ -41,6 +41,10 @@ class SiteIconCache(private val dir: File) {
         if (refresh) null else cached
     }
 
+    /** Copia già scaricata per [domain], anche vecchia; `null` se non c'è. */
+    fun cached(domain: String): File? =
+        fileName(domain)?.let { File(dir, it) }?.takeIf { it.isFile && it.length() > 0 }
+
     companion object {
         /** Dopo 30 giorni l'icona si riscarica (il negozio potrebbe aver cambiato grafica). */
         val MAX_AGE_MS: Long = TimeUnit.DAYS.toMillis(30)

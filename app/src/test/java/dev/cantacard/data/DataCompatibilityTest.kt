@@ -16,6 +16,7 @@ import org.junit.Test
  * - `v0.2.0-*`: dalla 0.2.0, con retro, scadenza, etichette, archivio e ordine personalizzato;
  * - `v0.4.0-*`: dalla 0.4.0, con i luoghi imparati delle tessere vicine (`places`, `placesReset`);
  * - `v0.4.1-*`: dalla 0.4.1, con i luoghi nascosti da "Non mostrarla qui" (`"hidden": true`);
+ * - `v0.4.3-*`: dalla 0.4.3, con l'icona scaricata dal sito segnata (`"siteIcon": true`);
  * - `prerelease-cards.json`: prima della 0.1.0, senza `updatedAt` né `deleted` (mai pubblicato,
  *   tenuto perché più povero di tutti).
  */
@@ -112,6 +113,7 @@ class DataCompatibilityTest {
             assertNull(card.rank)
             assertEquals(emptyList<CardPlace>(), card.places)
             assertEquals(0L, card.placesReset)
+            assertFalse(card.siteIcon)
         }
     }
 
@@ -174,6 +176,22 @@ class DataCompatibilityTest {
         assertEquals(listOf(esselunga.copy(places = places, placesReset = 20650)), decoded.cards)
         val again = CardJson.decode(CardJson.encode(decoded.cards))
         assertEquals(decoded.cards, again.cards)
+    }
+
+    @Test
+    fun readsCardsFileOf043() {
+        val decoded = CardJson.decode(fixture("v0.4.3-cards.json"))
+        assertEquals(0, decoded.skipped)
+        assertEquals(listOf(esselunga.copy(siteIcon = true), palestra), decoded.cards)
+        val again = CardJson.decode(CardJson.encode(decoded.cards))
+        assertEquals(decoded.cards, again.cards)
+    }
+
+    @Test
+    fun cardsBefore043HaveNoSiteIcon() {
+        for (name in listOf("v0.2.0-cards.json", "v0.4.0-cards.json", "v0.4.1-cards.json")) {
+            CardJson.decode(fixture(name)).cards.forEach { assertFalse(name, it.siteIcon) }
+        }
     }
 
     @Test

@@ -53,6 +53,11 @@ data class Card(
     val places: List<CardPlace> = emptyList(),
     /** Giorno (epoch day) dell'ultimo "Dimentica i luoghi", 0 se mai: i luoghi precedenti non tornano. */
     val placesReset: Long = 0L,
+    /**
+     * [image] è l'icona scaricata dal sito del negozio (non una foto né un'immagine scelta a mano):
+     * all'apertura della tessera si può riscaricare da sola (dalla 0.4.3, vedi `SiteIconRefresher`).
+     */
+    val siteIcon: Boolean = false,
 ) {
     val format: CodeFormat? get() = CodeFormat.fromName(formatName)
 

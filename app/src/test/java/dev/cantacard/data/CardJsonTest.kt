@@ -22,6 +22,7 @@ class CardJsonTest {
         useCount = 3,
         createdAt = 1_600_000_000_000,
         note = "riga 1\nriga 2",
+        siteIcon = true,
     )
 
     @Test
@@ -44,6 +45,7 @@ class CardJsonTest {
         assertFalse(card.favorite)
         assertEquals(0L, card.lastUsed)
         assertEquals(0, card.useCount)
+        assertFalse(card.siteIcon)
     }
 
     @Test

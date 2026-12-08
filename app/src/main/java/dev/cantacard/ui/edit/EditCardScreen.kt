@@ -140,6 +140,8 @@ fun EditCardScreen(
     // Immagine: nuova provvisoria (WebP già pronto), tolta, o da ritagliare.
     var pendingImage by rememberSaveable { mutableStateOf<String?>(null) }
     var imageRemoved by rememberSaveable { mutableStateOf(false) }
+    // L'immagine provvisoria è l'icona scaricata dal sito (non una foto né un'immagine scelta a mano).
+    var pendingSiteIcon by rememberSaveable { mutableStateOf(false) }
     var cropSource by rememberSaveable { mutableStateOf(initialCrop) }
     // Foto del retro: nuova provvisoria, tolta, o da ritagliare.
     var pendingBack by rememberSaveable { mutableStateOf<String?>(null) }
@@ -185,7 +187,7 @@ fun EditCardScreen(
     // Se il colore di una tessera salvata era automatico (anche un colore del catalogo di una
     // versione precedente). Con un'icona salvata serve leggerla: fino ad allora resta il suo colore.
     var colorKnown by rememberSaveable {
-        mutableStateOf(original == null || original.color in autoColorsWithoutIcon(original, catalog))
+        mutableStateOf(original == null || original.color in CardColors.automaticWithoutIcon(original.name, catalog.find(original.storeId)))
     }
     LaunchedEffect(Unit) {
         if (colorKnown || original == null) return@LaunchedEffect
@@ -239,12 +241,13 @@ fun EditCardScreen(
         if (ok) {
             pendingImage?.let { File(it).delete() }
             pendingImage = file.path
+            pendingSiteIcon = false
             imageRemoved = false
         }
         return ok
     }
 
-    /** Copia [source] (già in WebP) come immagine provvisoria della tessera. */
+    /** Copia [source] (l'icona del sito, già in WebP) come immagine provvisoria della tessera. */
     suspend fun usePendingCopy(source: File): Boolean {
         val file = images.newTemp("webp")
         val ok = withContext(Dispatchers.IO) {
@@ -258,6 +261,7 @@ fun EditCardScreen(
         if (ok) {
             pendingImage?.let { File(it).delete() }
             pendingImage = file.path
+            pendingSiteIcon = true
             imageRemoved = false
         }
         return ok
@@ -364,6 +368,12 @@ fun EditCardScreen(
                 return
             }
         }
+        // Icona del sito: si riscaricherà da sola all'apertura della tessera.
+        val siteIcon = when {
+            pendingImage != null -> pendingSiteIcon
+            imageRemoved -> false
+            else -> original?.siteIcon == true
+        }
         val card = if (original == null) {
             Card(
                 id = Card.newId(),
@@ -376,6 +386,7 @@ fun EditCardScreen(
                 note = note.trim().ifEmpty { null },
                 expiry = expiry,
                 labels = Card.cleanLabels(labels),
+                siteIcon = siteIcon,
             )
         } else {
             original.copy(
@@ -388,6 +399,7 @@ fun EditCardScreen(
                 note = note.trim().ifEmpty { null },
                 expiry = expiry,
                 labels = Card.cleanLabels(labels),
+                siteIcon = siteIcon,
             )
         }
         onSave(
@@ -962,19 +974,6 @@ private fun ImageSection(
             )
             IconStatus.IDLE -> Unit
         }
-    }
-}
-
-/**
- * Colori automatici possibili di una tessera salvata senza guardare la sua icona: dal nome, dal
- * catalogo attuale o da una versione precedente del catalogo ([dev.cantacard.data.Store.formerColors]).
- */
-private fun autoColorsWithoutIcon(card: Card, catalog: Catalog): Set<Int> {
-    val store = catalog.find(card.storeId)
-    return buildSet {
-        add(CardColors.forName(card.name))
-        store?.color?.let(::add)
-        store?.formerColors?.let(::addAll)
     }
 }
 

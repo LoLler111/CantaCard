@@ -92,6 +92,9 @@ class ShowCardActivity : ComponentActivity() {
                     // Tessere vicine (se attivate): annota dove è stata aperta. Fuori dal thread
                     // principale; chiusa la tessera si smette di aspettare la posizione.
                     lifecycleScope.launch(Dispatchers.IO) { app.nearby.onCardShown(id, lifecycleScope) }
+                    // Icona del negozio riscaricata in background (al massimo una volta alla
+                    // settimana): continua anche se la tessera si chiude subito.
+                    app.appScope.launch { app.siteIconRefresher.onCardShown(id) }
                 }
             }
             val current = loaded?.firstOrNull { it.id == ids[pager.currentPage] }

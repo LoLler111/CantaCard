@@ -23,6 +23,16 @@ class CardColorsTest {
     }
 
     @Test
+    fun automaticColorsWithoutIcon() {
+        val store = Store(id = "s", name = "Negozio", color = 0xFF112233.toInt(), formerColors = listOf(0xFF37474F.toInt()))
+        assertEquals(
+            setOf(CardColors.forName("Negozio"), 0xFF112233.toInt(), 0xFF37474F.toInt()),
+            CardColors.automaticWithoutIcon("Negozio", store),
+        )
+        assertEquals(setOf(CardColors.forName("Altro")), CardColors.automaticWithoutIcon("Altro", null))
+    }
+
+    @Test
     fun fallbackColorIsStable() {
         assertEquals(CardColors.forName("Esselunga"), CardColors.forName("  esselunga "))
     }

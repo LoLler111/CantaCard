@@ -8,6 +8,8 @@ import dev.cantacard.data.CardRepository
 import dev.cantacard.data.CardStore
 import dev.cantacard.data.CatalogRepository
 import dev.cantacard.image.ImageStore
+import dev.cantacard.image.SiteIconCache
+import dev.cantacard.image.SiteIconRefresher
 import dev.cantacard.nearby.Nearby
 import dev.cantacard.nearby.NearbyRow
 import dev.cantacard.update.AppUpdater
@@ -48,6 +50,17 @@ class CantaCardApp : Application() {
 
     /** Tessere vicine (facoltative): creato fuori dal thread principale, all'apertura della lista. */
     val nearby: Nearby by lazy { Nearby(this, cards, nearbyCards, appScope) }
+
+    /** Icone dei negozi riscaricate all'apertura delle tessere (al massimo una volta alla settimana). */
+    val siteIconRefresher: SiteIconRefresher by lazy {
+        SiteIconRefresher(
+            cards = cards,
+            images = images,
+            catalog = catalog,
+            icons = SiteIconCache(File(cacheDir, "site-icons")),
+            prefs = getSharedPreferences("site_icon_refresh", Context.MODE_PRIVATE),
+        )
+    }
 
     /** Controllo degli aggiornamenti dell'app (GitHub Releases). */
     val updater: AppUpdater by lazy { AppUpdater(appScope, cacheDir) }

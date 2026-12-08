@@ -102,6 +102,8 @@ object CardJson {
             put("places", places)
         }
         if (card.placesReset > 0) put("placesReset", card.placesReset)
+        // Dalla 0.4.3: icona scaricata dal sito, riscaricata all'apertura.
+        if (card.siteIcon) put("siteIcon", true)
     }
 
     /** `null` se mancano i campi indispensabili (id, numero, formato) o il record è malformato. */
@@ -135,6 +137,7 @@ object CardJson {
                 rank = o.optDouble("rank", Double.NaN).takeIf { it.isFinite() },
                 places = readPlaces(o),
                 placesReset = o.optLong("placesReset", 0L).coerceAtLeast(0L),
+                siteIcon = o.optBoolean("siteIcon", false),
             )
         }
     } catch (e: JSONException) {
