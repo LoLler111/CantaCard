@@ -23,7 +23,7 @@ object CardBitmaps {
 
     private const val CARD_RATIO = 1.586f
 
-    /** Tessera larga [width] px; con [withName] il nome in basso a sinistra (se non c'è una foto). */
+    /** Tessera larga [width] px; con [withName] il nome centrato in basso (se non c'è una foto). */
     fun tile(card: Card, image: Bitmap?, width: Int, withName: Boolean): Bitmap {
         val height = (width / CARD_RATIO).roundToInt()
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -37,13 +37,16 @@ object CardBitmaps {
             drawCrop(canvas, image, rect)
             return bitmap
         }
+        // Come CardArt: logo in alto al centro, nome centrato in basso.
         val margin = width * 0.065f
-        val mark = height * 0.34f
-        drawMark(canvas, card, image, RectF(margin, margin, margin + mark, margin + mark))
+        val mark = height * (if (withName) 0.42f else 0.5f)
+        val left = (width - mark) / 2f
+        val top = if (withName) margin else (height - mark) / 2f
+        drawMark(canvas, card, image, RectF(left, top, left + mark, top + mark))
         if (withName) {
-            val paint = textPaint(onColor(card.color), height * 0.135f)
+            val paint = textPaint(onColor(card.color), height * 0.135f).apply { textAlign = Paint.Align.CENTER }
             val name = TextUtils.ellipsize(card.name, paint, width - 2 * margin, TextUtils.TruncateAt.END)
-            canvas.drawText(name, 0, name.length, margin, height - margin, paint)
+            canvas.drawText(name, 0, name.length, width / 2f, height - margin, paint)
         }
         return bitmap
     }

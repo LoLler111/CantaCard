@@ -3,14 +3,14 @@ package dev.cantacard.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -92,8 +93,9 @@ fun StoreMark(initial: String, color: Color, image: CardImage?, size: Dp, modifi
 
 /**
  * Disegno di una tessera (senza codice): usato nella lista e come anteprima nel modulo.
- * Con la foto della tessera la foto la riempie tutta; con l'icona del negozio l'icona prende il
- * posto dell'iniziale. Le dimensioni seguono il modificatore; il contenuto scala con [compact].
+ * Con la foto della tessera la foto la riempie tutta; altrimenti logo (icona del negozio o
+ * iniziale) in alto al centro, nome centrato in basso e sotto l'eventuale avviso di scadenza.
+ * Le dimensioni seguono il modificatore; il logo scala con l'altezza, il testo con [compact].
  */
 @Composable
 fun CardArt(
@@ -107,7 +109,7 @@ fun CardArt(
     corner: Dp = 18.dp,
     /** Dimensione dell'iniziale o dell'icona, per le miniature; `null` = secondo [compact]. */
     markSize: Dp? = null,
-    /** Avviso in alto (es. scadenza), `null` se non serve. */
+    /** Avviso sotto il nome (es. scadenza), `null` se non serve. */
     badge: CardBadge? = null,
 ) {
     val content = contentColorOn(color)
@@ -143,36 +145,46 @@ fun CardArt(
             }
             return@Box
         }
-        Column(
+        BoxWithConstraints(
             Modifier
                 .fillMaxSize()
-                .padding(if (markSize != null) 6.dp else if (compact) 12.dp else 18.dp),
+                .padding(if (markSize != null) 6.dp else if (compact) 10.dp else 16.dp),
         ) {
-            Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
-                StoreMark(initial, color, image, markSize ?: if (compact) 36.dp else 48.dp)
-                Spacer(Modifier.weight(1f))
-                if (badge != null) {
-                    BadgePill(badge)
-                    if (favorite) Spacer(Modifier.width(6.dp))
-                }
-                if (favorite) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_star),
-                        contentDescription = null,
-                        tint = content,
-                        modifier = Modifier.size(if (compact) 18.dp else 22.dp),
+            // Logo in alto al centro, grande in proporzione alla tessera.
+            val mark = markSize ?: (maxHeight * 0.48f)
+            // Nelle celle più basse (schermi stretti) il nome su due righe toccherebbe il logo.
+            val nameLines = if (badge != null || (compact && maxHeight < 90.dp)) 1 else 2
+            StoreMark(initial, color, image, mark, Modifier.align(Alignment.TopCenter))
+            if (favorite) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_star),
+                    contentDescription = null,
+                    tint = content,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(if (compact) 18.dp else 22.dp),
+                )
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth(),
+            ) {
+                if (name.isNotEmpty()) {
+                    Text(
+                        text = name,
+                        color = content,
+                        style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        maxLines = nameLines,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-            }
-            Spacer(Modifier.weight(1f))
-            if (name.isNotEmpty()) {
-                Text(
-                    text = name,
-                    color = content,
-                    style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (badge != null) {
+                    Spacer(Modifier.height(4.dp))
+                    BadgePill(badge)
+                }
             }
         }
     }
