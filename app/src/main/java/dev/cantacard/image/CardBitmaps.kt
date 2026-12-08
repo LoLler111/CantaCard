@@ -39,7 +39,7 @@ object CardBitmaps {
         }
         // Come CardArt: logo in alto al centro, nome centrato in basso.
         val margin = width * 0.065f
-        val mark = height * (if (withName) 0.42f else 0.5f)
+        val mark = height * (if (withName) 0.5f else 0.6f)
         val left = (width - mark) / 2f
         val top = if (withName) margin else (height - mark) / 2f
         drawMark(canvas, card, image, RectF(left, top, left + mark, top + mark))

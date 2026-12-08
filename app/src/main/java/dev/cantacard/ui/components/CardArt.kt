@@ -95,7 +95,8 @@ fun StoreMark(initial: String, color: Color, image: CardImage?, size: Dp, modifi
  * Disegno di una tessera (senza codice): usato nella lista e come anteprima nel modulo.
  * Con la foto della tessera la foto la riempie tutta; altrimenti logo (icona del negozio o
  * iniziale) in alto al centro, nome centrato in basso e sotto l'eventuale avviso di scadenza.
- * Le dimensioni seguono il modificatore; il logo scala con l'altezza, il testo con [compact].
+ * Le dimensioni seguono il modificatore; il logo scala con l'altezza (lasciando posto al testo),
+ * il testo con [compact].
  */
 @Composable
 fun CardArt(
@@ -148,30 +149,24 @@ fun CardArt(
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
-                .padding(if (markSize != null) 6.dp else if (compact) 10.dp else 16.dp),
+                .padding(if (markSize != null) 6.dp else if (compact) 8.dp else 14.dp),
         ) {
-            // Logo in alto al centro, grande in proporzione alla tessera.
-            val mark = markSize ?: (maxHeight * 0.48f)
-            // Nelle celle più basse (schermi stretti) il nome su due righe toccherebbe il logo.
-            val nameLines = if (badge != null || (compact && maxHeight < 90.dp)) 1 else 2
-            StoreMark(initial, color, image, mark, Modifier.align(Alignment.TopCenter))
-            if (favorite) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_star),
-                    contentDescription = null,
-                    tint = content,
+            // Logo in alto al centro, grande in proporzione alla tessera: si rimpicciolisce solo se
+            // il nome su due righe o l'avviso di scadenza non lasciano abbastanza spazio.
+            val target = markSize ?: (maxHeight * 0.58f)
+            // Nelle celle più basse (schermi stretti) il nome sta su una riga.
+            val nameLines = if (badge != null || (compact && maxHeight < 85.dp)) 1 else 2
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
+                BoxWithConstraints(
+                    contentAlignment = Alignment.TopCenter,
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(if (compact) 18.dp else 22.dp),
-                )
-            }
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth(),
-            ) {
+                        .weight(1f)
+                        .fillMaxWidth(),
+                ) {
+                    StoreMark(initial, color, image, if (markSize != null) target else minOf(target, maxHeight))
+                }
                 if (name.isNotEmpty()) {
+                    Spacer(Modifier.height(3.dp))
                     Text(
                         text = name,
                         color = content,
@@ -185,6 +180,16 @@ fun CardArt(
                     Spacer(Modifier.height(4.dp))
                     BadgePill(badge)
                 }
+            }
+            if (favorite) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_star),
+                    contentDescription = null,
+                    tint = content,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(if (compact) 18.dp else 22.dp),
+                )
             }
         }
     }
