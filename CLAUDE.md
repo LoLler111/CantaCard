@@ -84,7 +84,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   (Source "GitHub Actions" in Settings → Pages; parte a ogni push su main che tocca `docs/`). Niente librerie, font esterni o analytics; tema scuro
   automatico. I pulsanti "Scarica l'APK" puntano all'APK dell'ultima release letta da
   `api.github.com` (pre-release comprese, come l'app: `/releases/latest` le esclude); senza rete
-  restano sulla pagina Releases. Telefoni disegnati in HTML/CSS con negozi generici (nessun marchio).
+  restano sulla pagina Releases. Telefoni disegnati in HTML/CSS con negozi generici (nessun marchio), tessere col logo grande in alto al centro come nell'app (aggiornato il 08/12/2026, con Tessere vicine, permesso di posizione e attribuzione OpenStreetMap nel piè di pagina).
   Versione inglese in `docs/en/index.html` (stessa struttura e stesso CSS, link "English"/"Italiano"
   in alto e `hreflang`): **ogni modifica alla pagina va fatta in tutte e due le lingue**.
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
