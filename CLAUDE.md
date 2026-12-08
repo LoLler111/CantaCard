@@ -101,6 +101,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   Mancano: verifica del telefono di contatto, creazione dell'app nella Console, primo caricamento con
   la chiave via PEPK, screenshot (negozi inventati), test chiuso con 12 tester per 14 giorni,
   richiesta di accesso alla produzione. Versione 0.4.4 (versionCode 15) preparata per il primo AAB.
+  Build su Actions riuscita (08/12/2026): APK `github` 2.433.060 byte, `play` 2.432.228 byte, AAB
+  5,9 MB; librerie native (CameraX e Compose) allineate a 16 KB.
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
