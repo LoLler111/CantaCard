@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -180,11 +182,6 @@ fun CardListScreen(
             // Nascosta durante una ricerca.
             if (all != null && query.isBlank() && !reordering) {
                 UpdateRow(update, onUpdate, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
-                // Come la riga degli aggiornamenti, fuori dalla griglia; compare appena arriva la
-                // posizione, anche tardi (scelta dell'utente, vedi Nearby.onListStart).
-                if (label == null && !showArchived && nearby.isNotEmpty()) {
-                    NearbyCardsRow(nearby, nearbyHideable, onOpen, onHideNearby)
-                }
                 if (labels.isNotEmpty() || archivedCount > 0) {
                     FilterRow(
                         labels = labels,
@@ -235,6 +232,10 @@ fun CardListScreen(
                     val unfiltered = grouped && label == null
                     CardGrid(
                         cards = visible,
+                        // La riga "Qui vicino" scorre con le tessere (scelta dell'utente del 09/12/2026).
+                        nearby = if (unfiltered) nearby else emptyList(),
+                        nearbyHideable = nearbyHideable,
+                        onHideNearby = onHideNearby,
                         grouped = grouped,
                         dragFavorites = unfiltered && favoritesManual,
                         dragOthers = unfiltered && othersManual,
@@ -428,6 +429,9 @@ private fun savedText(time: Long): String {
 @Composable
 private fun CardGrid(
     cards: List<Card>,
+    nearby: List<Card>,
+    nearbyHideable: Set<String>,
+    onHideNearby: (Card) -> Unit,
     grouped: Boolean,
     dragFavorites: Boolean,
     dragOthers: Boolean,
@@ -439,10 +443,21 @@ private fun CardGrid(
     val gridState = rememberLazyGridState()
     val drag = rememberGridReorder(gridState, favorites, others, dragFavorites, dragOthers, onMove)
     val haptic = LocalHapticFeedback.current
+    // La riga "Qui vicino" compare appena arriva la posizione, anche a lista già mostrata (vedi
+    // Nearby.onListStart). La griglia resta ancorata alla tessera che era in cima, quindi la riga
+    // finirebbe sopra la parte visibile: se si era in cima, si torna in cima per mostrarla. In cima =
+    // primo elemento a filo, che sia ancora la vecchia misura (indice 0) o già quella con la riga
+    // davanti (indice 1).
+    val hasNearby = nearby.isNotEmpty()
+    LaunchedEffect(hasNearby) {
+        if (hasNearby && gridState.firstVisibleItemIndex <= 1 && gridState.firstVisibleItemScrollOffset == 0) {
+            gridState.scrollToItem(0)
+        }
+    }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
         state = gridState,
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+        contentPadding = PaddingValues(start = GRID_SIDE_PADDING, end = GRID_SIDE_PADDING, top = 8.dp, bottom = 112.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier
@@ -450,6 +465,13 @@ private fun CardGrid(
             .navigationBarsPadding()
             .then(if (dragFavorites || dragOthers) Modifier.gridReorder(drag, haptic) else Modifier),
     ) {
+        if (hasNearby) {
+            // Chiave che non è l'id di una tessera: il trascinamento non la prende, e la pressione
+            // prolungata resta a "Non mostrarla qui".
+            item(key = NEARBY_KEY, span = { GridItemSpan(maxLineSpan) }) {
+                NearbyCardsRow(nearby, nearbyHideable, onOpen, onHideNearby, Modifier.animateItem())
+            }
+        }
         if (drag.favorites.isNotEmpty()) {
             section(R.string.section_favorites)
             cardItems(drag.favorites, drag, onOpen)
@@ -499,12 +521,29 @@ private fun expiryBadge(card: Card): CardBadge? {
 private const val EXPIRY_WARNING_DAYS = 30
 
 /**
- * Riga "Qui vicino": le tessere dei negozi in cui ci si trova, scorribile in orizzontale. Quelle
- * presenti solo per un luogo imparato ([hideable]) si tengono premute per "Non mostrarla qui".
+ * Riga "Qui vicino", primo elemento della griglia: le tessere dei negozi in cui ci si trova,
+ * scorribile in orizzontale. Quelle presenti solo per un luogo imparato ([hideable]) si tengono
+ * premute per "Non mostrarla qui". Larga quanto lo schermo, oltre i margini della griglia, così le
+ * tessere scorrono fino al bordo e la prima resta allineata alla colonna sotto.
  */
 @Composable
-private fun NearbyCardsRow(cards: List<Card>, hideable: Set<String>, onOpen: (Card) -> Unit, onHide: (Card) -> Unit) {
-    Column(Modifier.padding(top = 14.dp)) {
+private fun NearbyCardsRow(
+    cards: List<Card>,
+    hideable: Set<String>,
+    onOpen: (Card) -> Unit,
+    onHide: (Card) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .layout { measurable, constraints ->
+                val bleed = (GRID_SIDE_PADDING * 2).roundToPx()
+                val width = constraints.maxWidth + bleed
+                val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed / 2, 0) }
+            }
+            .padding(top = 6.dp),
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
@@ -558,6 +597,8 @@ private fun NearbyCardsRow(cards: List<Card>, hideable: Set<String>, onOpen: (Ca
 }
 
 private val NEARBY_CARD_WIDTH = 136.dp
+private val GRID_SIDE_PADDING = 16.dp
+private const val NEARBY_KEY = "nearby-row"
 
 /** Filtri sotto l'intestazione: tutte, ogni etichetta, le archiviate. */
 @Composable
