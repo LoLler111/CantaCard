@@ -82,9 +82,13 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   e JS inline, `logo.svg` = `ic_logo` convertito, `.nojekyll`), servita da GitHub Pages
   su https://loller111.github.io/CantaCard/, pubblicata dal workflow `.github/workflows/pages.yml`
   (Source "GitHub Actions" in Settings → Pages; parte a ogni push su main che tocca `docs/`). Niente librerie, font esterni o analytics; tema scuro
-  automatico. I pulsanti "Scarica l'APK" puntano all'APK dell'ultima release letta da
-  `api.github.com` (pre-release comprese, come l'app: `/releases/latest` le esclude); senza rete
-  restano sulla pagina Releases. Telefoni disegnati in HTML/CSS con negozi generici (nessun marchio), tessere col logo grande in alto al centro come nell'app (aggiornato il 08/12/2026, con Tessere vicine, permesso di posizione e attribuzione OpenStreetMap nel piè di pagina).
+  automatico. Dal 09/12/2026 (richiesta dell'utente) **il sito non offre più il download dell'APK**
+  (tolti pulsanti, passi d'installazione, script che leggeva `api.github.com`, nota su Obtainium e link
+  "Tutte le versioni"): i pulsanti "Diventa un tester" portano alla sezione `#installa`/`#install`
+  "Provala su Google Play", con i passi per il **test chiuso** (scrivere a `cantacard.app@gmail.com`
+  per entrare nell'elenco email "Tester", poi il link di partecipazione
+  `https://play.google.com/apps/testing/io.github.loller111.cantacard`, che funziona solo per chi è
+  nell'elenco). Quando l'app sarà in produzione, sostituire con il link alla scheda del Play. Telefoni disegnati in HTML/CSS con negozi generici (nessun marchio), tessere col logo grande in alto al centro come nell'app (aggiornato il 08/12/2026, con Tessere vicine, permesso di posizione e attribuzione OpenStreetMap nel piè di pagina; il 09/12/2026 riga "Qui vicino" nel telefono della lista, "oltre 100 catene").
   Versione inglese in `docs/en/index.html` (stessa struttura e stesso CSS, link "English"/"Italiano"
   in alto e `hreflang`): **ogni modifica alla pagina va fatta in tutte e due le lingue**.
   Informativa sulla privacy (08/12/2026, per Google Play): `docs/privacy.html` e
