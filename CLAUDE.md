@@ -103,7 +103,9 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   pubblicazione in produzione l'app si trova cercandola nel Play Store. Primo AAB preparato con la
   0.4.4 (versionCode 15); 0.4.5 (versionCode 16, 09/12/2026, pre-release su GitHub: catalogo
   versione 8 con Maury's), AAB `CantaCard-0.4.5.aab` (5.917.222 byte) nell'artifact
-  `CantaCard-0.4.5-play` del workflow Release.
+  `CantaCard-0.4.5-play` del workflow Release. 0.4.6 (versionCode 17, 09/12/2026: riga "Qui vicino" che scorre con le
+  tessere) solo come AAB per il test chiuso (workflow Release con "Crea anche la release su GitHub"
+  spento); note per GitHub già pronte in `.github/release-notes/v0.4.6.md`.
   Build su Actions riuscita (08/12/2026): APK `github` 2.433.060 byte, `play` 2.432.228 byte, AAB
   5,9 MB; librerie native (CameraX e Compose) allineate a 16 KB.
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
