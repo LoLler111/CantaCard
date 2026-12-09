@@ -1,7 +1,8 @@
 # Scheda Google Play — italiano (lingua predefinita)
 
 Da copiare in Play Console → Crescita degli utenti → Presenza sullo Store → Scheda dello Store principale.
-Limiti: nome 30 caratteri, breve 80, completa 4000. Niente nomi di altre app concorrenti (norme sui
+Limiti: nome 30 caratteri, breve 80, completa 4000. Testi generici, senza numeri né dettagli che
+cambiano a ogni versione (scelta dell'utente): niente da riscrivere a ogni aggiornamento. Niente nomi di altre app concorrenti (norme sui
 metadati), niente loghi di negozi negli screenshot.
 
 ## Nome dell'app (26/30)
@@ -10,7 +11,7 @@ CantaCard: tessere fedeltà
 
 ## Descrizione breve (73/80)
 
-Le tessere fedeltà sul telefono, pronte in cassa anche senza connessione.
+Le tessere fedeltà sempre pronte in cassa, anche offline. La carta canta!
 
 ## Descrizione completa
 
@@ -19,38 +20,30 @@ Con CantaCard, la carta canta.
 Alla cassa apri CantaCard, tocchi la tessera e il codice è già lì, grande e leggibile. Niente caricamenti, niente aggiornamenti obbligatori, niente account: le tessere sono sul tuo telefono e si aprono anche senza connessione.
 
 PRONTA IN CASSA
-• Codice a barre o QR a tutto schermo, con margini abbondanti per i lettori
-• Luminosità al massimo e schermo sempre acceso finché la tessera è aperta
-• Codice ruotabile di 90° per i lettori più esigenti
-• Scorri tra le tessere senza tornare alla lista
+• Codice a barre o QR grande e nitido, facile da leggere per i lettori
+• Luminosità al massimo e schermo acceso finché la tessera è aperta
+• Passi da una tessera all'altra in un attimo
 
 AGGIUNGERE UNA TESSERA È FACILE
-• Scegli il negozio da un catalogo di catene italiane, con ricerca, oppure "Altro negozio"
-• Inquadra il codice con la fotocamera, leggilo da una foto o scrivi il numero a mano
-• L'icona del negozio si scarica dal suo sito; in alternativa una foto del fronte, anche del retro
-• Avviso se la tessera c'è già
+• Scegli il negozio dal catalogo o aggiungi qualsiasi altra tessera
+• Inquadra il codice con la fotocamera, leggilo da una foto o scrivilo a mano
+• Icona del negozio o foto della tessera, per riconoscerla al volo
 
-TUTTO IN ORDINE
-• Preferite in cima, poi le più usate di recente, per nome o nell'ordine che vuoi tu
-• Ricerca, etichette e archivio per le tessere che usi di rado
-• Data di scadenza con avviso nei 30 giorni prima
-
-SEMPRE A PORTATA DI MANO
-• Scorciatoie dall'icona dell'app e tessere sulla schermata Home
-• Widget con le preferite o con una sola tessera
-• Riquadro nelle impostazioni rapide
-• Tessere vicine (facoltative): in cima alla lista le tessere del negozio in cui ti trovi
+SEMPRE IN ORDINE E A PORTATA DI MANO
+• Preferite in cima, ricerca, etichette e ordine a tuo piacere
+• Avviso quando una tessera sta per scadere
+• Widget, scorciatoie e tessere sulla schermata Home
+• Facoltativo: le tessere del negozio in cui ti trovi, in cima alla lista
 
 LE TUE TESSERE SONO TUE
-• Backup in un file .zip, salvato dove vuoi tu
-• Sincronizzazione tra due telefoni con un file su Google Drive o un altro servizio, senza account
+• Backup in un file salvato dove vuoi tu
+• Sincronizzazione tra più telefoni, senza account
 • Importazione da Catima
 
 LEGGERA E RISPETTOSA
-• Circa 2,5 MB, si apre in un attimo
+• Piccola e veloce, si apre in un attimo
 • Nessuna pubblicità, nessun account, nessun tracciamento: l'app non raccoglie dati
-• La posizione, se attivi le tessere vicine, si usa solo sul telefono e mai in background
-• Software libero, licenza GPL-3.0: il codice è pubblico su GitHub
+• Software libero: il codice è pubblico su GitHub
 
 Perché si chiama così? Perché in cassa basta mostrare il telefono: la carta canta, e il punto è tuo.
 
