@@ -21,7 +21,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -298,6 +298,13 @@ CantaCard/
   (`arddiscount.it`; la tessera è nell'app, come Action: confermato dall'utente), colore dall'icona del
   sito con l'algoritmo dell'app. Scartate: In's Mercato e Dpiù (**non hanno una tessera fedeltà**,
   confermato dall'utente; il sito di Dpiù ha anche un certificato non verificabile).
+- Versione 8 (09/12/2026, richiesta dell'utente): Maury's (grandi magazzini non alimentari), dominio
+  `maurys.it` indicato dall'utente; la tessera è la "carta fidelity" dell'app Maury's Fidelity
+  (alias `Maury's Fidelity`, in `SKIP` di `tools/osm/match.py`). Sito non raggiungibile dalla
+  sessione cloud: colore blu `#0D47A1` scelto dall'utente (quello vero arriva comunque dall'icona
+  del sito); da verificare con `tools/sitecheck` (riga già in `candidates.txt`) e, se si cambia,
+  mettere il blu in `formerColors`. I punti vendita
+  arrivano da soli con il prossimo `places/places.txt` (workflow mensile `osm-places.yml`).
 - Stato attuale: `format` vuoto per tutti (nessuno certo; vale quello scansionato). `domain` vuoto per
   Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la
   fedeltà passa da PAYBACK). Trony = `trony.it` dalla versione 2. I colori sono approssimati dal sito o
