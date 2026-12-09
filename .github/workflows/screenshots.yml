@@ -1,6 +1,7 @@
 # Screenshot per la scheda di Google Play, fatti su un emulatore con tessere di negozi inventati
 # (tools/screenshots). Parte a mano o a ogni push che tocca tools/screenshots; le immagini
-# (1080×1920, italiano e inglese) restano come artifact "screenshots".
+# (1080×1920, italiano e inglese) restano come artifact "screenshots" e vengono salvate nel branch
+# in play/screenshots/ (commit del bot, che non fa ripartire i workflow).
 name: Screenshot
 
 on:
@@ -9,6 +10,9 @@ on:
     paths:
       - 'tools/screenshots/**'
       - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: write
 
 jobs:
   screenshots:
@@ -51,3 +55,15 @@ jobs:
           name: screenshots
           path: screenshots/*.png
           if-no-files-found: warn
+
+      - name: Salva nel branch
+        run: |
+          mkdir -p play/screenshots
+          cp screenshots/*.png play/screenshots/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add play/screenshots
+          git diff --cached --quiet && { echo "Screenshot invariati"; exit 0; }
+          git commit -m "Screenshot del Play Store (emulatore)"
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5; done
+          exit 1
