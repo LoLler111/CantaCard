@@ -9,9 +9,9 @@ metadati), niente loghi di negozi negli screenshot.
 
 CantaCard: tessere fedeltà
 
-## Descrizione breve (73/80)
+## Descrizione breve (scelta dall'utente)
 
-Le tessere fedeltà sempre pronte in cassa, anche offline. La carta canta!
+Tessere fedeltà pronte in cassa, anche senza rete. Con CantaCard, la carta canta!
 
 ## Descrizione completa
 

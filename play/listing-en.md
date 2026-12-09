@@ -7,9 +7,9 @@ English (United States) and English (United Kingdom). Limits: name 30, short 80,
 
 CantaCard: loyalty cards
 
-## Short description (65/80)
+## Short description (59/80)
 
-Your loyalty cards on your phone, ready at the till even offline.
+Loyalty cards ready at the till, even without a connection.
 
 ## Full description
 
