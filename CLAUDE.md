@@ -101,10 +101,15 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   `CantaCard-<versione>-play`), privacy policy, testi della scheda e grafica in `play/` (procedura,
   risposte ai questionari e "Sicurezza dei dati: nessun dato raccolto" in `play/README.md`).
   Mancano: verifica del telefono di contatto, questionari della Console, primo caricamento con
-  la chiave via PEPK, screenshot (negozi inventati), test chiuso con 12 tester per 14 giorni,
+  la chiave via PEPK, test chiuso con 12 tester per 14 giorni,
   richiesta di accesso alla produzione. Versione 0.4.4 (versionCode 15) preparata per il primo AAB.
   Build su Actions riuscita (08/12/2026): APK `github` 2.433.060 byte, `play` 2.432.228 byte, AAB
-  5,9 MB; librerie native (CameraX e Compose) allineate a 16 KB.
+  5,9 MB; librerie native (CameraX e Compose) allineate a 16 KB. Screenshot della scheda fatti su
+  emulatore da `.github/workflows/screenshots.yml` (`tools/screenshots`: tessere di negozi
+  inventati, variante play di debug, profilo Pixel 1080×1920, italiano e inglese), salvati dal bot
+  in `play/screenshots/` (gli artifact non si scaricano dalla sessione cloud). Testi della scheda
+  generici, senza dettagli che cambiano a ogni versione (scelta dell'utente); descrizione breve e
+  grafica in evidenza col motto "Con CantaCard, la carta canta!".
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
@@ -184,7 +189,8 @@ CantaCard/
 │   └── places.txt             # punti vendita OSM (tessere vicine): solo servito raw, MAI nell'APK
 ├── tools/
 │   ├── osm/                   # estrazione dei punti vendita da OSM (extract, match, check_places)
-│   └── sitecheck/             # verifica dei siti delle catene candidate per il catalogo
+│   ├── sitecheck/             # verifica dei siti delle catene candidate per il catalogo
+│   └── screenshots/           # screenshot del Play Store su emulatore (tessere inventate)
 ├── play/                      # Google Play: procedura (README), testi della scheda, grafica
 ├── .github/workflows/         # build.yml (test e build), osm-places.yml (mensile, apre una PR),
 │                              # site-check.yml
