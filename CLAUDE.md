@@ -93,12 +93,14 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   nuova connessione di rete, permesso o dato salvato** (e così il modulo "Sicurezza dei dati" del Play).
 - Google Play (08/12/2026, richiesta dell'utente, **in corso**): account sviluppatore personale
   `LoLler111` (non commerciante, email pubblica `cantacard.app@gmail.com`; Google mostra
-  pubblicamente nome legale e paese, accettato dall'utente), verifica dell'identità in revisione.
+  pubblicamente nome legale e paese, accettato dall'utente), identità verificata (09/12/2026), app
+  creata nella Console con pacchetto `io.github.loller111.cantacard`, gratuita, lingua predefinita
+  italiano. **0.4.4 uscita** (09/12/2026, pre-release su GitHub, AAB come artifact del run).
   Varianti `github` e `play` (stesso `applicationId`, stessa firma; la `play` senza il controllo
   aggiornamenti, `BuildConfig.UPDATE_CHECK`), AAB dal workflow Release (artifact
   `CantaCard-<versione>-play`), privacy policy, testi della scheda e grafica in `play/` (procedura,
   risposte ai questionari e "Sicurezza dei dati: nessun dato raccolto" in `play/README.md`).
-  Mancano: verifica del telefono di contatto, creazione dell'app nella Console, primo caricamento con
+  Mancano: verifica del telefono di contatto, questionari della Console, primo caricamento con
   la chiave via PEPK, screenshot (negozi inventati), test chiuso con 12 tester per 14 giorni,
   richiesta di accesso alla produzione. Versione 0.4.4 (versionCode 15) preparata per il primo AAB.
   Build su Actions riuscita (08/12/2026): APK `github` 2.433.060 byte, `play` 2.432.228 byte, AAB
