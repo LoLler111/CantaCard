@@ -14,9 +14,9 @@ Le tessere fedeltà sul telefono, pronte in cassa anche senza connessione.
 
 ## Descrizione completa
 
-Alla cassa apri CantaCard, tocchi la tessera e il codice è già lì, grande e leggibile. Niente
-caricamenti, niente aggiornamenti obbligatori, niente account: le tessere sono sul tuo telefono e si
-aprono anche senza connessione.
+Con CantaCard, la carta canta.
+
+Alla cassa apri CantaCard, tocchi la tessera e il codice è già lì, grande e leggibile. Niente caricamenti, niente aggiornamenti obbligatori, niente account: le tessere sono sul tuo telefono e si aprono anche senza connessione.
 
 PRONTA IN CASSA
 • Codice a barre o QR a tutto schermo, con margini abbondanti per i lettori
@@ -52,8 +52,9 @@ LEGGERA E RISPETTOSA
 • La posizione, se attivi le tessere vicine, si usa solo sul telefono e mai in background
 • Software libero, licenza GPL-3.0: il codice è pubblico su GitHub
 
-I nomi dei negozi sono marchi dei rispettivi proprietari. CantaCard è un progetto indipendente, non
-affiliato ai negozi. Posizioni dei negozi © contributori di OpenStreetMap.
+Perché si chiama così? Perché in cassa basta mostrare il telefono: la carta canta, e il punto è tuo.
+
+I nomi dei negozi sono marchi dei rispettivi proprietari. CantaCard è un progetto indipendente, non affiliato ai negozi. Posizioni dei negozi © contributori di OpenStreetMap.
 
 ## Note sulla versione (prima release)
 

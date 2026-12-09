@@ -13,9 +13,7 @@ Your loyalty cards on your phone, ready at the till even offline.
 
 ## Full description
 
-At the till, open CantaCard, tap the card and the barcode is already there, big and readable. No
-loading, no forced updates, no account: your cards live on your phone and open even without a
-connection.
+At the till, open CantaCard, tap the card and the barcode is already there, big and readable. No loading, no forced updates, no account: your cards live on your phone and open even without a connection.
 
 READY AT THE TILL
 • Full-screen barcode or QR code, with generous margins for scanners
@@ -51,8 +49,7 @@ LIGHT AND RESPECTFUL
 • Location, if you turn on nearby cards, is used only on the phone and never in the background
 • Free software, GPL-3.0 licence: the source code is public on GitHub
 
-Store names are trademarks of their respective owners. CantaCard is an independent project, not
-affiliated with the stores. Store locations © OpenStreetMap contributors.
+Store names are trademarks of their respective owners. CantaCard is an independent project, not affiliated with the stores. Store locations © OpenStreetMap contributors.
 
 ## Release notes (first release)
 
