@@ -100,9 +100,10 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   aggiornamenti, `BuildConfig.UPDATE_CHECK`), AAB dal workflow Release (artifact
   `CantaCard-<versione>-play`), privacy policy, testi della scheda e grafica in `play/` (procedura,
   risposte ai questionari e "Sicurezza dei dati: nessun dato raccolto" in `play/README.md`).
-  Mancano: verifica del telefono di contatto, questionari della Console, primo caricamento con
-  la chiave via PEPK, test chiuso con 12 tester per 14 giorni,
-  richiesta di accesso alla produzione. Versione 0.4.4 (versionCode 15) preparata per il primo AAB.
+  Questionari della Console e scheda dello Store compilati (09/12/2026). **Chiave di firma caricata
+  con PEPK** (09/12/2026): nella Console firma e caricamento hanno lo SHA-256 della chiave vera
+  (`46:21:95:…:A6:E5`, verificato). Mancano: primo AAB nel test interno, verifica del telefono di
+  contatto, test chiuso con 12 tester per 14 giorni, richiesta di accesso alla produzione. Versione 0.4.4 (versionCode 15) preparata per il primo AAB.
   Build su Actions riuscita (08/12/2026): APK `github` 2.433.060 byte, `play` 2.432.228 byte, AAB
   5,9 MB; librerie native (CameraX e Compose) allineate a 16 KB. Screenshot della scheda fatti su
   emulatore da `.github/workflows/screenshots.yml` (`tools/screenshots`: tessere di negozi
