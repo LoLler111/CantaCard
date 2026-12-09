@@ -98,8 +98,13 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   aggiornamenti, `BuildConfig.UPDATE_CHECK`), AAB dal workflow Release (artifact
   `CantaCard-<versione>-play`), privacy policy, testi della scheda e grafica in `play/` (procedura,
   risposte ai questionari e "Sicurezza dei dati: nessun dato raccolto" in `play/README.md`).
-  Al 09/12/2026 (detto dall'utente): app creata nella Console e scheda completata, **in fase di test
-  chiuso** (12 tester per 14 giorni). Poi resta la richiesta di accesso alla produzione; solo dopo la
+  Al 09/12/2026 (detto dall'utente): app creata nella Console e scheda completata; 0.4.4 (15)
+  pubblicata nei **test interni** (che **non contano** per il requisito). **Test chiuso** (canale
+  "Alpha", solo la 0.4.6 (17), paesi: Italia, elenco email "Tester", scheda dello Store in it-IT,
+  classificazione, pubblico 13+, privacy e annunci) **inviato in revisione il 09/12/2026**
+  (pubblicazione gestita disattivata: esce da sola all'approvazione). Dopo: link di partecipazione
+  ai tester, almeno 12 iscritti; i 14 giorni partono da lì. Poi resta la richiesta di
+  accesso alla produzione; solo dopo la
   pubblicazione in produzione l'app si trova cercandola nel Play Store. Primo AAB preparato con la
   0.4.4 (versionCode 15); 0.4.5 (versionCode 16, 09/12/2026, pre-release su GitHub: catalogo
   versione 8 con Maury's), AAB `CantaCard-0.4.5.aab` (5.917.222 byte) nell'artifact
