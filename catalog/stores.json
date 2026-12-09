@@ -99,7 +99,7 @@
     {"id": "risparmiocasa", "name": "Risparmio Casa", "aliases": [], "domain": "risparmiocasa.com", "color": "#0E489A", "formerColors": ["#0990E6"], "format": "", "countries": ["IT"]},
     {"id": "action", "name": "Action", "aliases": ["My Action"], "domain": "action.com", "color": "#011589", "formerColors": ["#0071CE"], "format": "", "countries": ["IT"]},
     {"id": "casabalo", "name": "Casabalò", "aliases": ["Casabalo"], "domain": "casabalo.com", "color": "#E92D02", "formerColors": ["#012E6F"], "format": "", "countries": ["IT"]},
-    {"id": "maurys", "name": "Maury's", "aliases": ["Maurys", "Maury's Fidelity"], "domain": "maurys.it", "color": "#0D47A1", "format": "", "countries": ["IT"]},
+    {"id": "maurys", "name": "Maury's", "aliases": ["Maurys", "Maury's Fidelity"], "domain": "maurys.it", "color": "#093167", "format": "", "countries": ["IT"]},
     {"id": "bricoio", "name": "Brico io", "aliases": ["Bricoio"], "domain": "bricoio.it", "color": "#F23634", "format": "", "countries": ["IT"]},
 
     {"id": "arcaplanet", "name": "Arcaplanet", "aliases": [], "domain": "arcaplanet.it", "color": "#FFD500", "format": "", "countries": ["IT"]},

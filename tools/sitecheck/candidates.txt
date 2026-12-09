@@ -2,5 +2,4 @@
 # la pagina è il sito della catena e cita la tessera fedeltà (regole in CLAUDE.md).
 # Già verificate il 07/12/2026: Todis, Prix, Sisa e ARD Discount (aggiunte), Top Supermercati
 # (colore corretto), In's Mercato e Dpiù (senza tessera).
-# Da verificare (aggiunta nella versione 8 col dominio indicato dall'utente, colore blu scelto dall'utente):
-Maury's | maurys.it
+# Verificata il 09/12/2026: Maury's (aggiunta nella versione 8).

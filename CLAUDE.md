@@ -100,7 +100,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   risposte ai questionari e "Sicurezza dei dati: nessun dato raccolto" in `play/README.md`).
   Mancano: verifica del telefono di contatto, creazione dell'app nella Console, primo caricamento con
   la chiave via PEPK, screenshot (negozi inventati), test chiuso con 12 tester per 14 giorni,
-  richiesta di accesso alla produzione. Versione 0.4.4 (versionCode 15) preparata per il primo AAB.
+  richiesta di accesso alla produzione. Versione 0.4.4 (versionCode 15) preparata per il primo AAB; poi 0.4.5 (versionCode 16, 09/12/2026, pre-release: catalogo versione 8 con Maury's), AAB `CantaCard-0.4.5-play`.
   Build su Actions riuscita (08/12/2026): APK `github` 2.433.060 byte, `play` 2.432.228 byte, AAB
   5,9 MB; librerie native (CameraX e Compose) allineate a 16 KB.
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
@@ -299,11 +299,9 @@ CantaCard/
   sito con l'algoritmo dell'app. Scartate: In's Mercato e Dpiù (**non hanno una tessera fedeltà**,
   confermato dall'utente; il sito di Dpiù ha anche un certificato non verificabile).
 - Versione 8 (09/12/2026, richiesta dell'utente): Maury's (grandi magazzini non alimentari), dominio
-  `maurys.it` indicato dall'utente; la tessera è la "carta fidelity" dell'app Maury's Fidelity
-  (alias `Maury's Fidelity`, in `SKIP` di `tools/osm/match.py`). Sito non raggiungibile dalla
-  sessione cloud: colore blu `#0D47A1` scelto dall'utente (quello vero arriva comunque dall'icona
-  del sito); da verificare con `tools/sitecheck` (riga già in `candidates.txt`) e, se si cambia,
-  mettere il blu in `formerColors`. I punti vendita
+  `maurys.it` indicato dall'utente e verificato con `tools/sitecheck` ("sito ufficiale Maury's", cita
+  la "Maury's Fidelity App"; alias `Maury's Fidelity`, in `SKIP` di `tools/osm/match.py`). Colore
+  blu (scelta dell'utente) preso dall'icona del sito, `#093167`. I punti vendita
   arrivano da soli con il prossimo `places/places.txt` (workflow mensile `osm-places.yml`).
 - Stato attuale: `format` vuoto per tutti (nessuno certo; vale quello scansionato). `domain` vuoto per
   Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la
