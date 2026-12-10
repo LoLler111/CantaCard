@@ -1,0 +1,8 @@
+<it-IT>
+• Condividi le tessere: dal menu ⋮ di una tessera mandi un link o fai inquadrare un QR. Chi lo riceve la aggiunge con un tocco. Foto e note restano sul tuo telefono e i dati non passano da nessun server.
+• Novità: in cima alle Impostazioni trovi cosa cambia a ogni aggiornamento. Solo un pallino sul menu, mai finestre all'apertura: in cassa la tessera si apre subito come sempre.
+</it-IT>
+<en-US>
+• Share cards: from a card's ⋮ menu, send a link or let someone scan a QR code. They add it with one tap. Photos and notes stay on your phone and the data never goes through any server.
+• What's new: at the top of the Settings you'll find what changes with each update. Just a dot on the menu, never pop-ups at launch: at the checkout your card opens instantly as always.
+</en-US>
