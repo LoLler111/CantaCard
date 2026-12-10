@@ -24,7 +24,7 @@ SKIP = {'fidaty', 'carta insieme', 'socio coop', 'lidl plus', 'blucard', 'premia
 OSM_ALIASES = {'q8 easy': 'q8', 'tigre': 'oasitigre', 'tigre amico': 'oasitigre', 'coop fi': 'coop', 'incoop': 'coop', 'api ip': 'ip'}
 # Termini che valgono solo se uguali, mai come inizio ("Iper Tosano" non è Iper La grande i).
 EXACT_ONLY = {'iper', 'opportunity', 'mercato', 'thun', 'motivi', 'oltre', 'primadonna', 'calliope',
-              'shell', 'tedi', 'pepco', 'geox', 'ekom', 'coop', 'action', 'expert', 'ma', 'md', 'ip', 'pan', 'dok', 'eni', 'q8', 'dem', 'pim', 'cts', 'tigre'}
+              'shell', 'tedi', 'pepco', 'geox', 'ekom', 'pandora', 'bata', 'coop', 'action', 'expert', 'ma', 'md', 'ip', 'pan', 'dok', 'eni', 'q8', 'dem', 'pim', 'cts', 'tigre'}
 
 
 def norm(s):

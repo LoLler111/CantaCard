@@ -104,6 +104,16 @@
     {"id": "danjohn", "name": "Dan John", "aliases": [], "domain": "danjohn.com", "color": "#37474F", "format": "", "countries": ["IT"]},
     {"id": "calliope", "name": "Calliope", "aliases": [], "domain": "calliope.style", "color": "#37474F", "format": "", "countries": ["IT"]},
     {"id": "nkd", "name": "NKD", "aliases": [], "domain": "nkd.com", "color": "#DF282C", "format": "", "countries": ["IT"]},
+    {"id": "goldenpoint", "name": "Goldenpoint", "aliases": ["Golden Point"], "domain": "goldenpoint.com", "color": "#37474F", "format": "", "countries": ["IT"]},
+    {"id": "timberland", "name": "Timberland", "aliases": [], "domain": "timberland.it", "color": "#37474F", "format": "", "countries": ["IT"]},
+    {"id": "tallyweijl", "name": "Tally Weijl", "aliases": ["Tally-Weijl"], "domain": "tally-weijl.com", "color": "#37474F", "format": "", "countries": ["IT"]},
+    {"id": "guess", "name": "Guess", "aliases": [], "domain": "guess.eu", "color": "#37474F", "format": "", "countries": ["IT"]},
+    {"id": "bata", "name": "Bata", "aliases": [], "domain": "bata.com", "color": "#37474F", "format": "", "countries": ["IT"]},
+    {"id": "awlab", "name": "AW LAB", "aliases": ["AWLAB"], "domain": "aw-lab.com", "color": "#37474F", "format": "", "countries": ["IT"]},
+    {"id": "scarpescarpe", "name": "Scarpe&Scarpe", "aliases": ["Scarpe e Scarpe"], "domain": "scarpescarpe.it", "color": "#37474F", "format": "", "countries": ["IT"]},
+    {"id": "pandora", "name": "Pandora", "aliases": [], "domain": "pandora.net", "color": "#37474F", "format": "", "countries": ["IT"]},
+    {"id": "swarovski", "name": "Swarovski", "aliases": [], "domain": "swarovski.com", "color": "#37474F", "format": "", "countries": ["IT"]},
+    {"id": "bluespirit", "name": "Bluespirit", "aliases": ["Blue Spirit"], "domain": "bluespirit.com", "color": "#37474F", "format": "", "countries": ["IT"]},
 
     {"id": "feltrinelli", "name": "la Feltrinelli", "aliases": ["Feltrinelli", "laFeltrinelli"], "domain": "lafeltrinelli.it", "color": "#E20A16", "format": "", "countries": ["IT"]},
     {"id": "mondadori", "name": "Mondadori Store", "aliases": ["Mondadori"], "domain": "mondadoristore.it", "color": "#A8001D", "format": "", "countries": ["IT"]},
@@ -135,6 +145,7 @@
 
     {"id": "grandvision", "name": "GrandVision", "aliases": ["Grand Vision"], "domain": "grandvision.it", "color": "#045CBC", "format": "", "countries": ["IT"]},
     {"id": "nau", "name": "NAU!", "aliases": ["Nau"], "domain": "nau.it", "color": "#2A4A2B", "format": "", "countries": ["IT"]},
+    {"id": "salmoiraghi", "name": "Salmoiraghi & Viganò", "aliases": ["Salmoiraghi"], "domain": "salmoiraghievigano.it", "color": "#37474F", "format": "", "countries": ["IT"]},
     {"id": "jeanlouisdavid", "name": "Jean Louis David", "aliases": [], "domain": "jeanlouisdavid.it", "color": "#0777A4", "format": "", "countries": ["IT"]},
 
     {"id": "enilive", "name": "Enilive", "aliases": ["Eni", "Eni Live", "Agip"], "domain": "enilive.it", "color": "#0284AA", "formerColors": ["#FFD100"], "format": "", "countries": ["IT"]},
@@ -142,6 +153,7 @@
     {"id": "q8", "name": "Q8", "aliases": ["Kuwait"], "domain": "q8.it", "color": "#1E3C8C", "format": "", "countries": ["IT"]},
     {"id": "shell", "name": "Shell", "aliases": [], "domain": "shell.it", "color": "#FAC808", "format": "", "countries": ["IT"]},
     {"id": "europam", "name": "Europam", "aliases": [], "domain": "europam.it", "color": "#02457B", "format": "", "countries": ["IT"]},
+    {"id": "tamoil", "name": "Tamoil", "aliases": [], "domain": "tamoil.it", "color": "#37474F", "format": "", "countries": ["IT"]},
     {"id": "esso", "name": "Esso", "aliases": [], "domain": "", "color": "#DA291C", "format": "", "countries": ["IT"]}
   ]
 }

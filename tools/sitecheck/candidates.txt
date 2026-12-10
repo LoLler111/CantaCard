@@ -5,6 +5,5 @@
 # Verificata il 09/12/2026: Maury's (aggiunta nella versione 8).
 # Verificata il 10/12/2026: Opportunity (segnalata da un tester, aggiunta nella versione 9).
 # Verificate il 10/12/2026 (giro sui marchi OSM, richiesta dell'utente): 32 aggiunte nella versione 10.
-# Rimaste fuori perché il sito non risponde a un client generico: Goldenpoint, Salmoiraghi & Viganò,
-# Pandora, Swarovski, Timberland, Tally Weijl, Bluespirit, Guess (403), Bata, AW LAB, Repsol (nessuna
-# risposta), Tamoil, Scarpe&Scarpe (certificato non verificabile).
+# Gruppo C (sito che rifiuta un client generico) aggiunto per scelta dell'utente; Repsol no (rete
+# italiana venduta a Tamoil nel 2021).

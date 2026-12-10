@@ -21,7 +21,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 134 nella versione 10), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -360,7 +360,7 @@ CantaCard/
   dall'icona del sito, `#1B477E` (l'utente lo voleva "blu non troppo scuro"). In `tools/osm/match.py`
   "opportunity" è in `EXACT_ONLY`: a Napoli esiste anche "Opportunity Shop", che non è certo sia
   la stessa catena.
-- Versione 10 (10/12/2026, richiesta dell'utente): 32 catene dai marchi OSM più diffusi non ancora
+- Versione 10 (10/12/2026, richiesta dell'utente): 44 catene dai marchi OSM più diffusi non ancora
   nel catalogo (`tools/osm/report.md`), siti verificati con `tools/sitecheck` (su Actions e, con la
   rete completa dell'ambiente cloud, anche dalla sessione). Domini dalla ricerca web (Ekom
   `ekomdiscount.it`, Mercatò `mymercato.it`) o provati e confermati dal titolo della pagina.
@@ -375,10 +375,13 @@ CantaCard/
   Calliope, Carpisa, Geox, Foot Locker, Liu Jo, Flying Tiger, Luisa Spagnoli, Wycon; Motivi e Oltre
   hanno in `/favicon.ico` un'icona verde vecchia del gruppo, non il logo). Nuovi gruppi nel file:
   ottica e servizi (GrandVision, NAU!, Jean Louis David). In `tools/osm/match.py`: nomi di programmi
-  in `SKIP`, nomi brevi o generici in `EXACT_ONLY` (es. "mercato", "oltre", "shell"). **Rimaste
-  fuori** perché il sito rifiuta un client generico (lo farebbe anche l'app: niente icona):
-  Goldenpoint, Salmoiraghi & Viganò, Pandora, Swarovski, Timberland, Tally Weijl, Bluespirit, Guess
-  (403), Bata, AW LAB, Repsol (nessuna risposta), Tamoil e Scarpe&Scarpe (certificato).
+  in `SKIP`, nomi brevi o generici in `EXACT_ONLY` (es. "mercato", "oltre", "shell").
+  **C** (sito che rifiuta un client
+  generico, quindi tessera non verificata e niente icona nell'app; **aggiunte per scelta
+  dell'utente**, tutte in grigio neutro): Goldenpoint, Salmoiraghi & Viganò, Pandora, Swarovski,
+  Timberland, Tally Weijl, Bluespirit, Guess (403), Bata, AW LAB (nessuna risposta), Tamoil e
+  Scarpe&Scarpe (certificato non verificabile). Repsol esclusa: la rete italiana è stata venduta a
+  Tamoil nel 2021 (in OSM restano distributori col vecchio marchio).
 - Stato attuale: `format` vuoto per tutti (nessuno certo; vale quello scansionato). `domain` vuoto per
   Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la
   fedeltà passa da PAYBACK). Trony = `trony.it` dalla versione 2. I colori sono approssimati dal sito o
