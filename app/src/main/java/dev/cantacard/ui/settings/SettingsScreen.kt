@@ -92,7 +92,7 @@ fun SettingsScreen(
     onRestore: () -> Unit,
     onImport: () -> Unit,
     onReport: () -> Unit,
-    onSource: () -> Unit,
+    onSource: (() -> Unit)?,
     onPrivacy: () -> Unit,
     onNews: () -> Unit,
     onNearbyToggle: (NearbySource, Boolean) -> Unit,
@@ -202,7 +202,7 @@ fun SettingsScreen(
                     SettingRow(
                         icon = R.drawable.ic_code,
                         title = stringResource(R.string.settings_version, state.versionName),
-                        subtitle = stringResource(R.string.settings_source),
+                        subtitle = stringResource(if (onSource != null) R.string.settings_source else R.string.settings_license),
                         onClick = onSource,
                     )
                     SettingRow(
@@ -383,7 +383,8 @@ fun SettingsHeader(title: String, onBack: () -> Unit) {
 private fun SettingRow(
     icon: Int,
     title: String,
-    onClick: () -> Unit,
+    /** null = riga solo informativa, non toccabile. */
+    onClick: (() -> Unit)?,
     subtitle: String? = null,
     enabled: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
@@ -393,7 +394,7 @@ private fun SettingRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
             .padding(horizontal = 4.dp, vertical = 10.dp),
     ) {
         Icon(

@@ -305,6 +305,7 @@
     <string name="settings_report_body">Opens GitHub with app version and phone already filled in</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_source">Source code on GitHub · GPL-3.0</string>
+    <string name="settings_license">GPL-3.0 license</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_privacy_body">CantaCard collects no data</string>
     <string name="privacy_url">https://loller111.github.io/CantaCard/en/privacy.html</string>

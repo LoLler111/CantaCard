@@ -149,7 +149,13 @@ class SettingsActivity : ComponentActivity() {
                         onRestore = backup::restore,
                         onImport = backup::importFromApp,
                         onReport = ::reportProblem,
-                        onSource = { openLink(Uri.parse(REPO_URL)) },
+                        // Nella variante "play" niente link al repo GitHub, da cui si arriva agli APK
+                        // (scelta dell'utente del 10/12/2026): la riga mostra solo versione e licenza.
+                        onSource = if (BuildConfig.SOURCE_LINK) {
+                            { openLink(Uri.parse(REPO_URL)) }
+                        } else {
+                            null
+                        },
                         // Informativa sulla privacy nel sito (richiesta da Google Play anche dentro l'app),
                         // nella lingua dell'interfaccia.
                         onPrivacy = { openLink(Uri.parse(getString(R.string.privacy_url))) },

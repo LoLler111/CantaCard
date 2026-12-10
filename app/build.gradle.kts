@@ -49,10 +49,13 @@ android {
         create("github") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK", "true")
+            buildConfigField("boolean", "SOURCE_LINK", "true")
         }
         create("play") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK", "false")
+            // Nelle impostazioni la riga "Versione" non porta al repo GitHub (scelta dell'utente).
+            buildConfigField("boolean", "SOURCE_LINK", "false")
         }
     }
 
