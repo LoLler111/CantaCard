@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.cantacard.BuildConfig
 import dev.cantacard.R
+import dev.cantacard.ui.news.NewsDot
 import dev.cantacard.app
 import dev.cantacard.image.rememberCardImage
 import dev.cantacard.data.Card
@@ -117,6 +118,8 @@ fun CardListScreen(
     /** Tessere della riga presenti solo per un luogo imparato: tenendole premute, "Non mostrarla qui". */
     nearbyHideable: Set<String> = emptySet(),
     onHideNearby: (Card) -> Unit = {},
+    /** Novità non ancora lette: pallino sul ⋮ e accanto a "Impostazioni". */
+    newsUnseen: Boolean = false,
 ) {
     val cards by repository.cards.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
@@ -176,6 +179,7 @@ fun CardListScreen(
                 },
                 onSync = onSync,
                 onSettings = onSettings,
+                newsUnseen = newsUnseen,
             )
             // Fissa sotto l'intestazione, fuori dalla griglia: arriva dopo che la lista è già
             // mostrata, e come primo elemento della griglia finiva sopra la parte visibile.
@@ -288,6 +292,7 @@ private fun Header(
     onReorder: () -> Unit,
     onSync: () -> Unit,
     onSettings: () -> Unit,
+    newsUnseen: Boolean,
 ) {
     Box(
         Modifier
@@ -326,6 +331,14 @@ private fun Header(
                             tint = Color.White,
                         )
                     }
+                    // Solo un pallino, niente finestre: chi è in cassa non viene disturbato.
+                    if (newsUnseen) {
+                        NewsDot(
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(top = 10.dp, end = 10.dp),
+                        )
+                    }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.sort_menu)) },
@@ -350,6 +363,11 @@ private fun Header(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.settings_menu)) },
                             leadingIcon = { MenuIcon(R.drawable.ic_settings) },
+                            trailingIcon = if (newsUnseen) {
+                                { NewsDot() }
+                            } else {
+                                null
+                            },
                             onClick = {
                                 menu = false
                                 onSettings()

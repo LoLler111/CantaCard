@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
                 val sortOrder by app.listPrefs.sortOrder.collectAsState()
                 val favoritesOrder by app.listPrefs.favoritesOrder.collectAsState()
                 val nearby by app.nearbyCards.collectAsState()
+                val newsUnseen by app.news.unseen.collectAsState()
 
                 CardListScreen(
                     repository = repository,
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
                     nearbyIds = nearby.ids,
                     nearbyHideable = nearby.hideable,
                     onHideNearby = { card -> app.nearby.hideHere(card.id) },
+                    newsUnseen = newsUnseen,
                 )
 
                 if (showSync) SyncSettingsDialog(backup) { showSync = false }

@@ -1,0 +1,57 @@
+package dev.cantacard.news
+
+import androidx.annotation.ArrayRes
+import dev.cantacard.R
+
+/** Una versione nella pagina "Novità": i punti sono un `string-array` (italiano e inglese). */
+data class NewsEntry(
+    val versionCode: Int,
+    val versionName: String,
+    /** Data di uscita, ISO `yyyy-MM-dd`. */
+    val date: String,
+    @ArrayRes val items: Int,
+)
+
+/**
+ * Novità dell'app, scritte nell'APK (nessuna rete). Non compaiono mai da sole: dopo un aggiornamento
+ * c'è solo un pallino sul menu ⋮ della lista e sulla riga "Novità" delle impostazioni, finché non
+ * si apre la pagina. Mai nulla nella schermata della tessera, nei widget o nelle scorciatoie.
+ *
+ * **A ogni versione con qualcosa da raccontare**: aggiungere la voce in cima a [entries] (con la
+ * data di uscita) e il suo `string-array` in `values/` e `values-en/`. Ogni punto è
+ * "Titolo: descrizione" (il titolo si mostra in grassetto).
+ */
+object News {
+
+    val entries: List<NewsEntry> = listOf(
+        NewsEntry(18, "0.4.7", "2026-12-10", R.array.news_0_4_7),
+        NewsEntry(17, "0.4.6", "2026-12-09", R.array.news_0_4_6),
+        NewsEntry(16, "0.4.5", "2026-12-09", R.array.news_0_4_5),
+        NewsEntry(15, "0.4.4", "2026-12-08", R.array.news_0_4_4),
+        NewsEntry(14, "0.4.3", "2026-12-08", R.array.news_0_4_3),
+        NewsEntry(13, "0.4.2", "2026-12-08", R.array.news_0_4_2),
+        NewsEntry(12, "0.4.1", "2026-12-08", R.array.news_0_4_1),
+        NewsEntry(11, "0.4.0", "2026-12-07", R.array.news_0_4_0),
+    )
+
+    /** Versione dell'ultima voce. */
+    val latest: Int get() = entries.first().versionCode
+
+    /** "Condividi" è nuova dalla 0.4.7 (versionCode 18). */
+    const val SHARE_SINCE = 18
+
+    /** Per quante versioni dopo la sua uscita una funzione resta "Nuovo" (se non la si usa prima). */
+    private const val BADGE_VERSIONS = 2
+
+    /**
+     * Ultima voce già vista alla prima apertura di questa versione dell'app: chi installa da zero
+     * non ha niente di "nuovo" ([latest]); chi aggiorna da una versione senza Novità sì (0).
+     */
+    fun initialSeen(freshInstall: Boolean): Int = if (freshInstall) latest else 0
+
+    fun hasUnseen(seen: Int): Boolean = seen < latest
+
+    /** Etichetta "Nuovo" accanto a una funzione uscita in [since]: finché non la si usa, per due versioni. */
+    fun badgeVisible(since: Int, currentVersion: Int, used: Boolean): Boolean =
+        !used && currentVersion < since + BADGE_VERSIONS
+}

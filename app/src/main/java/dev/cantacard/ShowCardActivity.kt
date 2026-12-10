@@ -141,7 +141,14 @@ class ShowCardActivity : ComponentActivity() {
                         } else {
                             null
                         },
-                        shareLink = card.format?.let { format -> suspend { buildShareLink(card, format) } },
+                        shareLink = card.format?.let { format ->
+                            suspend {
+                                // Provata la condivisione: niente più "Nuovo" nel menu.
+                                app.news.markShareUsed()
+                                buildShareLink(card, format)
+                            }
+                        },
+                        isShareNew = { app.news.isShareNew() },
                     )
                 }
             }

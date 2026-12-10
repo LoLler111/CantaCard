@@ -100,6 +100,7 @@ class SettingsActivity : ComponentActivity() {
                 val storesEnabled by nearby.storesEnabled.collectAsState()
                 val learnedEnabled by nearby.learnedEnabled.collectAsState()
                 val storesStatus by nearby.stores.status.collectAsState()
+                val newsUnseen by app.news.unseen.collectAsState()
                 // Il file delle posizioni si legge solo qui (per il numero di negozi), non all'apertura.
                 LaunchedEffect(storesEnabled) { if (storesEnabled) nearby.stores.load() }
                 val active = remember(cards) { cards?.filterNot { it.archived }.orEmpty() }
@@ -138,6 +139,7 @@ class SettingsActivity : ComponentActivity() {
                                 stores = storesStatus,
                                 learnedPlaces = cards.orEmpty().sumOf { it.places.size },
                             ),
+                            newsUnseen = newsUnseen,
                         ),
                         onBack = ::finish,
                         onSort = { sortDialog = true },
@@ -151,6 +153,7 @@ class SettingsActivity : ComponentActivity() {
                         // Informativa sulla privacy nel sito (richiesta da Google Play anche dentro l'app),
                         // nella lingua dell'interfaccia.
                         onPrivacy = { openLink(Uri.parse(getString(R.string.privacy_url))) },
+                        onNews = { startActivity(Intent(this@SettingsActivity, NewsActivity::class.java)) },
                         onNearbyToggle = { source, on ->
                             when {
                                 !on -> nearby.setEnabled(source, false)

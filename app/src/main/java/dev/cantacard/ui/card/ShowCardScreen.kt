@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.cantacard.ui.edit.formatDate
+import dev.cantacard.ui.news.NewBadge
 import java.io.File
 import java.time.LocalDate
 
@@ -101,6 +102,8 @@ fun ShowCardScreen(
     onPin: (() -> Unit)? = null,
     /** Link per "Condividi", `null` se la tessera non si può condividere (formato sconosciuto). */
     shareLink: (suspend () -> String)? = null,
+    /** "Nuovo" accanto a "Condividi": letto solo quando si apre il menu. */
+    isShareNew: () -> Boolean = { false },
 ) {
     val format = card.format
     val matrix = remember(card.number, format) { format?.let { BarcodeEncoder.encode(card.number, it) } }
@@ -141,6 +144,7 @@ fun ShowCardScreen(
                 onArchive = onArchive,
                 onPin = onPin,
                 onShare = shareLink?.let { { sharing = true } },
+                isShareNew = isShareNew,
             )
             if (!landscape) {
                 Row(
@@ -350,6 +354,7 @@ private fun TopBar(
     onArchive: (Boolean) -> Unit,
     onPin: (() -> Unit)?,
     onShare: (() -> Unit)?,
+    isShareNew: () -> Boolean,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -394,9 +399,16 @@ private fun TopBar(
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 if (onShare != null) {
+                    // Il contenuto del menu si compone solo quando è aperto.
+                    val shareNew = remember { isShareNew() }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.share_card)) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_share), contentDescription = null) },
+                        trailingIcon = if (shareNew) {
+                            { NewBadge(stringResource(R.string.badge_new)) }
+                        } else {
+                            null
+                        },
                         onClick = {
                             menu = false
                             onShare()

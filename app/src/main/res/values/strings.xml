@@ -343,4 +343,39 @@
 
     <!-- Solo build di debug -->
     <string name="debug_add_samples">Aggiungi tessere di prova</string>
+
+    <!-- Novità (pagina dalle impostazioni, pallini, etichetta "Nuovo"). Ogni punto: "Titolo: descrizione". -->
+    <string name="news_title">Novità</string>
+    <string name="news_subtitle">Cosa c\'è di nuovo nella versione %1$s</string>
+    <string name="news_version">Versione %1$s</string>
+    <string name="news_latest">Nuova</string>
+    <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_4_7">
+        <item>Condividi le tessere: dal menu ⋮ di una tessera mandi un link o fai inquadrare un QR. Chi lo riceve la aggiunge con un tocco; foto e note restano sul tuo telefono.</item>
+        <item>Questa pagina: a ogni aggiornamento qui trovi cosa cambia, senza finestre all\'apertura dell\'app.</item>
+    </string-array>
+    <string-array name="news_0_4_6">
+        <item>«Qui vicino» scorre con la lista: la riga con le tessere del negozio in cui ti trovi scorre via insieme alle altre tessere.</item>
+    </string-array>
+    <string-array name="news_0_4_5">
+        <item>Maury\'s nel catalogo: lo trovi nella scelta del negozio, con l\'icona scaricata dal sito.</item>
+    </string-array>
+    <string-array name="news_0_4_4">
+        <item>Informativa sulla privacy: il link è nelle impostazioni. In breve, CantaCard non raccoglie, non invia e non vende dati personali.</item>
+    </string-array>
+    <string-array name="news_0_4_3">
+        <item>Icone sempre aggiornate: quando apri una tessera, l\'icona del negozio si riscarica dal sito al massimo una volta alla settimana. Foto e immagini scelte da te non si toccano.</item>
+    </string-array>
+    <string-array name="news_0_4_2">
+        <item>Logo grande: nella lista il logo del negozio è in alto al centro della tessera e molto più grande. Stesso disegno nei widget.</item>
+    </string-array>
+    <string-array name="news_0_4_1">
+        <item>«Qui vicino» più rapida: la riga compare appena il telefono sa dove sei, con tutte le tessere di quel negozio.</item>
+        <item>Meno errori: un luogo imparato conta solo dopo averci aperto la tessera in due giorni diversi.</item>
+        <item>Non mostrarla qui: tieni premuta una tessera comparsa nel posto sbagliato e lì non comparirà più.</item>
+    </string-array>
+    <string-array name="news_0_4_0">
+        <item>Tessere vicine: le tessere del negozio in cui ti trovi, in cima alla lista. Si attivano nelle impostazioni e la posizione non esce dal telefono.</item>
+        <item>Catalogo: arrivano Top Supermercati, Todis, Prix, Sisa e ARD Discount.</item>
+    </string-array>
 </resources>

@@ -10,6 +10,7 @@ import dev.cantacard.data.CatalogRepository
 import dev.cantacard.image.ImageStore
 import dev.cantacard.image.SiteIconCache
 import dev.cantacard.image.SiteIconRefresher
+import dev.cantacard.news.NewsPrefs
 import dev.cantacard.nearby.Nearby
 import dev.cantacard.nearby.NearbyRow
 import dev.cantacard.update.AppUpdater
@@ -44,6 +45,9 @@ class CantaCardApp : Application() {
 
     /** Ordine della lista (solo su questo telefono). */
     val listPrefs: ListPrefs by lazy { ListPrefs(this) }
+
+    /** Novità già viste e funzioni nuove già usate (pallini ed etichette "Nuovo"). */
+    val news: NewsPrefs by lazy { NewsPrefs(this) }
 
     /** Riga "Qui vicino" della lista, scritta da [nearby]. */
     val nearbyCards = MutableStateFlow(NearbyRow())

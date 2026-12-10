@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +41,8 @@ import dev.cantacard.data.Sync
 import dev.cantacard.nearby.NearbySource
 import dev.cantacard.nearby.StorePlacesRepository
 import dev.cantacard.ui.edit.FormSection
+import dev.cantacard.ui.edit.sectionColor
+import dev.cantacard.ui.news.NewsDot
 import dev.cantacard.ui.headerColor
 import dev.cantacard.ui.list.sortLabel
 import dev.cantacard.ui.list.whenText
@@ -70,6 +73,8 @@ data class SettingsState(
     val sync: Sync.State,
     val versionName: String,
     val nearby: NearbySettings,
+    /** Novità non ancora lette: pallino sulla riga "Novità". */
+    val newsUnseen: Boolean = false,
 )
 
 /**
@@ -89,6 +94,7 @@ fun SettingsScreen(
     onReport: () -> Unit,
     onSource: () -> Unit,
     onPrivacy: () -> Unit,
+    onNews: () -> Unit,
     onNearbyToggle: (NearbySource, Boolean) -> Unit,
     onNearbyPermission: () -> Unit,
     onNearbyRetry: () -> Unit,
@@ -109,6 +115,23 @@ fun SettingsScreen(
                 .navigationBarsPadding()
                 .padding(16.dp),
         ) {
+            // Novità in cima, da sole: il pallino si vede appena si aprono le impostazioni.
+            Surface(color = sectionColor(), shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth()) {
+                Box(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
+                    SettingRow(
+                        icon = R.drawable.ic_new,
+                        title = stringResource(R.string.news_title),
+                        subtitle = stringResource(R.string.news_subtitle, state.versionName),
+                        onClick = onNews,
+                        trailing = if (state.newsUnseen) {
+                            { NewsDot() }
+                        } else {
+                            null
+                        },
+                    )
+                }
+            }
+
             FormSection(icon = R.drawable.ic_sort, title = R.string.settings_section_list) {
                 Column {
                     SettingRow(
@@ -363,6 +386,7 @@ private fun SettingRow(
     onClick: () -> Unit,
     subtitle: String? = null,
     enabled: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -380,6 +404,10 @@ private fun SettingRow(
         )
         Spacer(Modifier.width(16.dp))
         RowTexts(title, subtitle, enabled, Modifier.weight(1f))
+        if (trailing != null) {
+            Spacer(Modifier.width(12.dp))
+            trailing()
+        }
     }
 }
 

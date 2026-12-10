@@ -339,4 +339,39 @@
 
     <!-- Debug builds only -->
     <string name="debug_add_samples">Add sample cards</string>
+
+    <!-- What's new (page from the settings, dots, "New" badge). Each item: "Title: description". -->
+    <string name="news_title">What\'s new</string>
+    <string name="news_subtitle">What\'s new in version %1$s</string>
+    <string name="news_version">Version %1$s</string>
+    <string name="news_latest">New</string>
+    <string name="badge_new">New</string>
+    <string-array name="news_0_4_7">
+        <item>Share cards: from a card\'s ⋮ menu, send a link or let someone scan a QR code. They add it with one tap; photos and notes stay on your phone.</item>
+        <item>This page: after every update you\'ll find what changed here, with no pop-ups when you open the app.</item>
+    </string-array>
+    <string-array name="news_0_4_6">
+        <item>“Nearby” scrolls with the list: the row with the cards of the store you\'re in now scrolls away with the other cards.</item>
+    </string-array>
+    <string-array name="news_0_4_5">
+        <item>Maury\'s in the catalogue: you\'ll find it when choosing a store, with the icon downloaded from its website.</item>
+    </string-array>
+    <string-array name="news_0_4_4">
+        <item>Privacy policy: the link is in the settings. In short, CantaCard doesn\'t collect, send or sell personal data.</item>
+    </string-array>
+    <string-array name="news_0_4_3">
+        <item>Up-to-date icons: when you open a card, the store icon is downloaded again from its website at most once a week. Photos and images you picked are never touched.</item>
+    </string-array>
+    <string-array name="news_0_4_2">
+        <item>Big logo: in the list, the store logo sits at the top centre of the card and is much bigger. Same design in the widgets.</item>
+    </string-array>
+    <string-array name="news_0_4_1">
+        <item>Faster “Nearby”: the row appears as soon as your phone knows where you are, with all the cards of that store.</item>
+        <item>Fewer mistakes: a learned place only counts after you\'ve opened the card there on two different days.</item>
+        <item>Don\'t show it here: long-press a card that appears in the wrong place and it won\'t show up there again.</item>
+    </string-array>
+    <string-array name="news_0_4_0">
+        <item>Nearby cards: the cards of the store you\'re in, at the top of the list. Turn them on in the settings; your location never leaves the phone.</item>
+        <item>Catalogue: Top Supermercati, Todis, Prix, Sisa and ARD Discount join.</item>
+    </string-array>
 </resources>
