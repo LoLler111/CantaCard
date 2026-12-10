@@ -4,3 +4,51 @@
 # (colore corretto), In's Mercato e Dpiù (senza tessera).
 # Verificata il 09/12/2026: Maury's (aggiunta nella versione 8).
 # Verificata il 10/12/2026: Opportunity (segnalata da un tester, aggiunta nella versione 9).
+# Giro del 10/12/2026 (richiesta dell'utente): marchi OSM più diffusi non nel catalogo
+# (tools/osm/report.md), esclusi auto, telefonia, scommesse e finanziarie. Domini dalla ricerca web
+# o da provare: entra solo chi risulta il sito della catena e cita la tessera.
+Ekom | ekomdiscount.it
+Mercatò | mymercato.it
+Original Marines | originalmarines.com
+Carpisa | carpisa.it
+Goldenpoint | goldenpointonline.com goldenpoint.com
+Giunti al Punto | giuntialpunto.it
+L'Isola dei Tesori | isoladeitesori.it
+Salmoiraghi & Viganò | salmoiraghievigano.it
+Bata | bata.com
+Geox | geox.com
+Caddy's | caddys.it
+Primadonna | primadonnacollection.com primadonna.it
+Foot Locker | footlocker.it
+Thun | thun.com
+Pandora | pandora.net
+Swarovski | swarovski.com
+GrandVision | grandvision.it
+Motivi | motivi.com
+Happy Casa | happycasastore.it
+NKD | nkd.com
+Wycon | wyconcosmetics.com
+AW LAB | aw-lab.com
+TEDi | tedi.com
+Flying Tiger Copenhagen | flyingtiger.com
+Timberland | timberland.it
+Tally Weijl | tally-weijl.com
+Bluespirit | bluespirit.com
+Calliope | calliope.style calliope.it
+L'Erbolario | erbolario.com
+Guess | guess.eu
+Luisa Spagnoli | luisaspagnoli.com
+Primigi | primigi.it
+Pepco | pepco.it
+Liu Jo | liujo.com
+Scarpe&Scarpe | scarpescarpe.it
+Jean Louis David | jeanlouisdavid.it
+Oltre | oltre.com
+Dan John | danjohn.com
+Brico OK | bricook.it
+Deichmann | deichmann.com
+NAU! | nau.it
+Tamoil | tamoil.it
+Shell | shell.it
+Repsol | repsol.it
+Europam | europam.it
