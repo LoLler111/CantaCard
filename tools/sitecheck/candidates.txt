@@ -3,5 +3,4 @@
 # Già verificate il 07/12/2026: Todis, Prix, Sisa e ARD Discount (aggiunte), Top Supermercati
 # (colore corretto), In's Mercato e Dpiù (senza tessera).
 # Verificata il 09/12/2026: Maury's (aggiunta nella versione 8).
-# Segnalata da un tester il 10/12/2026 (detersivi e casalinghi, tessera "OPPOPUNTI").
-Opportunity | opportunityitalia.it www.opportunityitalia.it
+# Verificata il 10/12/2026: Opportunity (segnalata da un tester, aggiunta nella versione 9).

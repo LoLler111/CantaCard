@@ -21,7 +21,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -353,6 +353,13 @@ CantaCard/
   la "Maury's Fidelity App"; alias `Maury's Fidelity`, in `SKIP` di `tools/osm/match.py`). Colore
   blu (scelta dell'utente) preso dall'icona del sito, `#093167`. I punti vendita
   arrivano da soli con il prossimo `places/places.txt` (workflow mensile `osm-places.yml`).
+- Versione 9 (10/12/2026, segnalata da un tester): Opportunity (detersivi e casalinghi, negozi in
+  Campania e Lazio, anche in franchising), dominio `opportunityitalia.it` (confermato dall'utente) e
+  verificato con `tools/sitecheck` (pagina "Fidelity card", punti "OPPOPUNTI"; nei negozi affiliati
+  punti e premi valgono solo dove è stata fatta la tessera). Alias `Opportunity Italia`. Colore
+  dall'icona del sito, `#1B477E` (l'utente lo voleva "blu non troppo scuro"). In `tools/osm/match.py`
+  "opportunity" è in `EXACT_ONLY`: a Napoli esiste anche "Opportunity Shop", che non è certo sia
+  la stessa catena.
 - Stato attuale: `format` vuoto per tutti (nessuno certo; vale quello scansionato). `domain` vuoto per
   Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la
   fedeltà passa da PAYBACK). Trony = `trony.it` dalla versione 2. I colori sono approssimati dal sito o

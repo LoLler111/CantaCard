@@ -22,7 +22,7 @@ SKIP = {'fidaty', 'carta insieme', 'socio coop', 'lidl plus', 'blucard', 'premia
 # Total Erg resta fuori: non è certo che la tessera IP valga nelle stazioni con quell'insegna.
 OSM_ALIASES = {'q8 easy': 'q8', 'tigre': 'oasitigre', 'tigre amico': 'oasitigre', 'coop fi': 'coop', 'incoop': 'coop', 'api ip': 'ip'}
 # Termini che valgono solo se uguali, mai come inizio ("Iper Tosano" non è Iper La grande i).
-EXACT_ONLY = {'iper', 'coop', 'action', 'expert', 'ma', 'md', 'ip', 'pan', 'dok', 'eni', 'q8', 'dem', 'pim', 'cts', 'tigre'}
+EXACT_ONLY = {'iper', 'opportunity', 'coop', 'action', 'expert', 'ma', 'md', 'ip', 'pan', 'dok', 'eni', 'q8', 'dem', 'pim', 'cts', 'tigre'}
 
 
 def norm(s):
