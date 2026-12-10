@@ -351,6 +351,10 @@
     <string name="news_version">Versione %1$s</string>
     <string name="news_latest">Nuova</string>
     <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_4_8">
+        <item>45 catene in più nel catalogo: ora sono 146, tra cui Opportunity, Giunti al Punto, Thun, Geox, Deichmann, Pepco, Pandora e Shell.</item>
+        <item>«Qui vicino» sempre in vista: se la posizione arriva quando la lista è già aperta, la riga compare in cima invece di restare nascosta sopra.</item>
+    </string-array>
     <string-array name="news_0_4_7">
         <item>Condividi le tessere: dal menu ⋮ di una tessera mandi un link o fai inquadrare un QR. Chi lo riceve la aggiunge con un tocco; foto e note restano sul tuo telefono.</item>
         <item>Questa pagina: a ogni aggiornamento qui trovi cosa cambia, senza finestre all\'apertura dell\'app.</item>

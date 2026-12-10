@@ -119,6 +119,10 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   `CantaCard-0.4.7.aab` (5.977.755 byte, certificato verificato) nell'artifact
   `CantaCard-0.4.7-play`; testo "Novità di questa versione" per la Console (it-IT, en-US, sotto i
   500 caratteri) in `play/release-notes/<versione>.txt`, da scrivere a ogni AAB.
+  0.4.8 (versionCode 19, 10/12/2026, richiesta dell'utente) solo come AAB per il test chiuso:
+  catalogo versioni 9 e 10 (146 catene), riga "Qui vicino" che non resta più nascosta sopra, nella
+  variante `play` riga "Versione" senza link a GitHub; testo per la Console in
+  `play/release-notes/0.4.8.txt`, note per GitHub pronte in `.github/release-notes/v0.4.8.md`.
   Build su Actions riuscita (08/12/2026): APK `github` 2.433.060 byte, `play` 2.432.228 byte, AAB
   5,9 MB; librerie native (CameraX e Compose) allineate a 16 KB.
 - Condivisione delle tessere (10/12/2026, richiesta dell'utente, **non ancora uscita né provata su

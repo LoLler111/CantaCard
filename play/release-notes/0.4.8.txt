@@ -1,0 +1,8 @@
+<it-IT>
+• 45 catene in più nel catalogo: ora sono 146, tra cui Opportunity, Giunti al Punto, Thun, Geox, Deichmann, Pepco, Pandora e Shell.
+• «Qui vicino» sempre in vista: se la posizione arriva quando la lista è già aperta, la riga compare in cima invece di restare nascosta sopra.
+</it-IT>
+<en-US>
+• 45 more chains in the catalogue: now 146, including Opportunity, Giunti al Punto, Thun, Geox, Deichmann, Pepco, Pandora and Shell.
+• "Nearby" always in view: if your location arrives when the list is already open, the row shows up at the top instead of staying hidden above it.
+</en-US>
