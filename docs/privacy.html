@@ -123,7 +123,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
     <li><strong>Catalogo dei negozi.</strong> Quando apri la scelta del negozio, l'app controlla su GitHub
     (raw.githubusercontent.com) se c'è un catalogo più recente.</li>
     <li><strong>Posizioni dei negozi.</strong> Solo se attivi "Negozi delle catene", l'app scarica da
-    GitHub l'elenco dei punti vendita (dati di OpenStreetMap) e lo ricontrolla al massimo una volta al
+    GitHub l'elenco dei punti vendita, delle farmacie e delle biblioteche (dati di OpenStreetMap) e lo ricontrolla al massimo una volta al
     mese. La tua posizione non viene inviata: il confronto avviene sul telefono.</li>
     <li><strong>Nuove versioni (solo la versione scaricata da GitHub).</strong> All'avvio l'app controlla
     su GitHub (api.github.com) se c'è una versione più recente. La versione di Google Play non lo fa:
@@ -146,7 +146,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
   l'email), oppure lo fai inquadrare: CantaCard non invia niente da sola e lo sviluppatore non riceve
   nulla. Il link punta alla pagina loller111.github.io/CantaCard/t/ e i dati della tessera stanno dopo il
   simbolo #: il browser non manda mai quella parte a GitHub, che vede solo la visita alla pagina. L'app o
-  il servizio con cui mandi il link lo trattano secondo la propria informativa.</p>
+  il servizio con cui mandi il link lo trattano secondo la propria informativa. Per le tessere con dati
+  personali nel codice, come la tessera sanitaria (che contiene il codice fiscale), l'app ti avvisa prima
+  di mandare il link.</p>
 
   <h2>Segnala un problema</h2>
   <p>"Segnala un problema" apre nel browser una nuova segnalazione su GitHub, con la versione dell'app, la

@@ -18,6 +18,10 @@ import kotlin.math.sqrt
  * ```
  * Prima riga: formato (1) e versione dei dati (data di generazione). Righe malformate o di catene
  * sconosciute si ignorano; un formato più recente di [FORMAT] non si legge (resta la copia vecchia).
+ *
+ * Oltre alle catene, categorie di luoghi in cui serve una tessera che non è di un negozio (es.
+ * `pharmacy 45.46421 9.18951` per la tessera sanitaria): una voce del catalogo le usa con il campo
+ * `places` ([withKeys]). Le versioni dell'app che non le conoscono ignorano quelle righe.
  */
 class StorePlaces private constructor(
     /** Versione dei dati (yyyyMMdd). */
@@ -26,13 +30,24 @@ class StorePlaces private constructor(
     val count: Int,
     /** Id della catena → coordinate in milionesimi di grado ×10 (5 decimali), lat e lon alternate. */
     private val points: Map<String, IntArray>,
+    /** Id del negozio → categoria di luoghi da cercare al posto dell'id ([withKeys]). */
+    private val keys: Map<String, String> = emptyMap(),
 ) {
+    /**
+     * Le stesse posizioni, cercando per i negozi in [keys] la loro categoria di luoghi (es. la
+     * tessera sanitaria nelle farmacie). [keys] viene dal catalogo (`Catalog.placeKeys`).
+     */
+    fun withKeys(keys: Map<String, String>): StorePlaces =
+        if (keys == this.keys) this else StorePlaces(version, count, points, keys)
+
+    private fun pointsOf(storeId: String): IntArray? = points[keys[storeId] ?: storeId]
+
     /**
      * Distanza in metri dal negozio di [storeId] più vicino (stessa approssimazione di
      * `LearnedPlaces.distance`); infinita se non ce n'è uno entro ~1 km, `null` se la catena non ha negozi.
      */
     fun nearest(storeId: String, lat: Double, lon: Double): Double? {
-        val coords = points[storeId] ?: return null
+        val coords = pointsOf(storeId) ?: return null
         val latE5 = lat * E5
         val lonE5 = lon * E5
         val lonScale = cos(Math.toRadians(lat))
@@ -51,7 +66,7 @@ class StorePlaces private constructor(
         return if (best == Double.MAX_VALUE) Double.POSITIVE_INFINITY else best
     }
 
-    fun hasStore(storeId: String): Boolean = storeId in points
+    fun hasStore(storeId: String): Boolean = pointsOf(storeId) != null
 
     companion object {
         const val FORMAT = 1

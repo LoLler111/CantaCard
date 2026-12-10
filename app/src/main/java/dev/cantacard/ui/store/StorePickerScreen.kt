@@ -140,23 +140,32 @@ fun StorePickerScreen(
                             )
                         }
                     } else {
-                        item(key = "section") {
-                            Text(
-                                text = stringResource(R.string.store_section).uppercase(),
-                                style = SectionLabelStyle,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
-                            )
-                        }
-                        items(stores, key = { it.id }) { store ->
-                            StoreRow(
-                                store = store,
-                                selected = showSelection && store.id == selectedId,
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    onPick(StoreChoice(storeId = store.id, name = store.name))
-                                },
-                            )
+                        // Prima le poche tessere che non sono di un negozio (tessera sanitaria,
+                        // biblioteca...), così si vedono anche senza cercarle; poi i negozi.
+                        val (generic, shops) = stores.partition { it.generic }
+                        listOf(
+                            Triple("section-generic", R.string.store_section_generic, generic),
+                            Triple("section", R.string.store_section, shops),
+                        ).forEach { (key, title, group) ->
+                            if (group.isEmpty()) return@forEach
+                            item(key = key) {
+                                Text(
+                                    text = stringResource(title).uppercase(),
+                                    style = SectionLabelStyle,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
+                                )
+                            }
+                            items(group, key = { it.id }) { store ->
+                                StoreRow(
+                                    store = store,
+                                    selected = showSelection && store.id == selectedId,
+                                    onClick = {
+                                        focusManager.clearFocus()
+                                        onPick(StoreChoice(storeId = store.id, name = store.name))
+                                    },
+                                )
+                            }
                         }
                     }
                 }

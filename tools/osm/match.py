@@ -4,6 +4,9 @@
 # - Punti della stessa catena a meno di ~50 m (es. nodo + edificio) contano una volta sola.
 # - places.txt: il file letto dall'app (nearby.StorePlaces): intestazione
 #   "# cantacard-places 1 <versione>", poi una riga per negozio "<id catalogo> <lat> <lon>", ordinata.
+# - Le voci "generic" del catalogo (tessera sanitaria, biblioteca...) non si abbinano per nome: quelle
+#   con "places" hanno righe "<categoria> <lat> <lon>" per tutti i luoghi OSM di quella categoria
+#   (CATEGORIES), una volta sola anche se più voci la usano (tessera sanitaria e ricetta: farmacie).
 import csv, collections, datetime, gzip, json, math, re, sys, unicodedata
 
 pois_path, stores_path, report_path, places_path = sys.argv[1:5]
@@ -33,8 +36,19 @@ def norm(s):
     return re.sub(r'[^a-z0-9]+', ' ', s).strip()
 
 
+# Categoria di luoghi ("places" nel catalogo) → tag OSM (estratti da extract.py).
+CATEGORIES = {'pharmacy': ('amenity', 'pharmacy'), 'library': ('amenity', 'library')}
+used_categories = sorted({st['places'] for st in STORES if st.get('places')})
+for c in used_categories:
+    if c not in CATEGORIES:
+        sys.exit(f'categoria "{c}" del catalogo sconosciuta: aggiungerla a CATEGORIES (e a extract.py)')
+    if c in {st['id'] for st in STORES}:
+        sys.exit(f'categoria "{c}" uguale all\'id di un negozio')
+
 terms = []
 for st in STORES:
+    if st.get('generic'):
+        continue  # "Farmacia", "Biblioteca", "AVIS"...: non sono insegne
     for t in [st['name']] + st.get('aliases', []):
         n = norm(t)
         if n and n not in SKIP:
@@ -60,7 +74,14 @@ rows = list(csv.DictReader(open(pois_path, encoding='utf-8'), delimiter='\t'))
 hits = collections.defaultdict(list)
 via = collections.defaultdict(collections.Counter)
 unmatched_brand = collections.Counter()
+category_hits = collections.defaultdict(list)
 for r in rows:
+    for c in used_categories:
+        key, value = CATEGORIES[c]
+        if r.get(key) == value:
+            category_hits[c].append(r)
+    if not (r['shop'] or r['amenity'] in ('fuel', 'cinema')):
+        continue  # farmacie e biblioteche: solo per le categorie
     sid, how = None, None
     if r['brand']:
         sid, how = match(r['brand']), 'brand'
@@ -101,6 +122,12 @@ for st in STORES:
     wd = collections.Counter(r['brand:wikidata'] for r in h if r['brand:wikidata']).most_common(1)
     names = collections.Counter(r['brand'] or r['name'] for r in h).most_common(3)
     table.append((st, len(pts), len(h), via[st['id']], wd, names))
+category_table = []
+for c in used_categories:
+    h = category_hits[c]
+    pts = dedupe([(float(r['@lat']), float(r['@lon'])) for r in h])
+    lines += [f"{c} {lat:.5f} {lon:.5f}" for lat, lon in pts]
+    category_table.append((c, len(pts), len(h)))
 lines.sort()
 data = (f'# cantacard-places 1 {version}\n' + '\n'.join(lines) + '\n').encode()
 open(places_path, 'wb').write(data)
@@ -108,15 +135,19 @@ gz = len(gzip.compress(data, 9))
 
 out = []
 out.append('# Punti vendita OSM per le catene del catalogo\n')
-out.append(f"Catalogo versione {CAT['version']} ({len(STORES)} catene). Oggetti OSM letti (negozi, distributori, cinema "
-           f"con nome o marchio): {len(rows)}.\n")
+out.append(f"Catalogo versione {CAT['version']} ({len(STORES)} voci). Oggetti OSM letti (negozi, distributori, cinema "
+           f"con nome o marchio, farmacie e biblioteche): {len(rows)}.\n")
 out.append(f'**Totale punti vendita abbinati: {total}** (prima di togliere i doppioni entro 50 m: {total_raw}).\n')
+for c, n, nraw in category_table:
+    users = ', '.join(st['name'] for st in STORES if st.get('places') == c)
+    out.append(f'Categoria `{c}` ({users}): {n} luoghi (prima di togliere i doppioni entro 50 m: {nraw}).\n')
 out.append(f'File di prova `places.txt` (una riga per negozio): {len(data) / 1024:.0f} KB, compresso gzip {gz / 1024:.0f} KB.\n')
-covered = sum(1 for t in table if t[1] > 0)
-out.append(f'Catene con almeno un punto: {covered} su {len(STORES)}.\n')
+shops_table = [t for t in table if not t[0].get('generic')]
+covered = sum(1 for t in shops_table if t[1] > 0)
+out.append(f'Catene con almeno un punto: {covered} su {len(shops_table)}.\n')
 out.append('| Catena | Punti | da brand | da nome | brand:wikidata più frequente | Nomi più frequenti |')
 out.append('|---|---:|---:|---:|---|---|')
-for st, n, nraw, v, wd, names in sorted(table, key=lambda t: -t[1]):
+for st, n, nraw, v, wd, names in sorted(shops_table, key=lambda t: -t[1]):
     wds = f"{wd[0][0]} ({wd[0][1]})" if wd else ''
     nm = ', '.join(f'{k} ({c})' for k, c in names)
     out.append(f"| {st['name']} | {n} | {v['brand']} | {v['nome']} | {wds} | {nm} |")

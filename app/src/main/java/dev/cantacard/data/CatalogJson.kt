@@ -9,7 +9,8 @@ import java.util.Locale
 
 /**
  * Lettura del catalogo negozi (`catalog/stores.json`):
- * `{"version": N, "stores": [{"id", "name", "aliases", "domain", "color", "format", "countries", "icon"?, "formerColors"?}]}`.
+ * `{"version": N, "stores": [{"id", "name", "aliases", "domain", "color", "format", "countries", "icon"?, "formerColors"?,
+ * "generic"?, "personal"?, "places"?}]}`.
  *
  * Tollerante come [CardJson]: campi sconosciuti ignorati, un negozio senza id o nome viene
  * scartato senza bloccare gli altri, id duplicati tengono il primo.
@@ -61,6 +62,9 @@ object CatalogJson {
                 countries = o.optJSONArray("countries").strings(),
                 icon = iconOrNull(o.string("icon"), domain),
                 formerColors = o.optJSONArray("formerColors").strings().mapNotNull(CardColors::parse),
+                generic = o.optBoolean("generic", false),
+                personal = o.optBoolean("personal", false),
+                placesKey = o.string("places")?.takeIf { it.matches(PLACES_KEY) },
             )
         }
     } catch (e: JSONException) {
@@ -83,6 +87,9 @@ object CatalogJson {
         val svg = uri.path.orEmpty().endsWith(".svg", ignoreCase = true)
         return url.takeIf { uri.scheme.equals("https", ignoreCase = true) && ownSite && !svg }
     }
+
+    /** Come gli id: la chiave è la prima parola di una riga di `places.txt`. */
+    private val PLACES_KEY = Regex("[a-z0-9_]+")
 
     private fun JSONArray?.strings(): List<String> {
         if (this == null) return emptyList()

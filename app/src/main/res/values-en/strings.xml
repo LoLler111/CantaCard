@@ -146,6 +146,7 @@
     <string name="store_other_hint">Any card: you type the name and the code</string>
     <string name="store_other_named">Use “%1$s” as the name</string>
     <string name="store_section">Stores</string>
+    <string name="store_section_generic">Other cards</string>
     <string name="store_no_results">No store in the catalog for “%1$s”</string>
     <string name="store_selected">Selected</string>
     <string name="field_store">Store</string>
@@ -180,6 +181,7 @@
     <!-- Sharing a card with another person (link and QR) -->
     <string name="share_card">Share</string>
     <string name="share_card_title">Share card</string>
+    <string name="share_card_personal">Careful: this card contains personal data, such as your tax code. Anyone who gets the link or scans the QR code can see it: only send it to people you trust.</string>
     <string name="share_card_hint">The other person scans the QR code with their camera, or with “Scan” while adding a card in CantaCard, or opens the link. Photos and notes stay on your phone only.</string>
     <string name="share_card_send">Send link</string>
     <string name="share_card_text">Here\'s my %1$s card: open the link with CantaCard to add it.\n%2$s</string>
@@ -315,7 +317,7 @@
     <string name="settings_section_nearby">Nearby cards</string>
     <string name="nearby_intro">Cards of the stores you are in, at the top of the list. Location is read only when you open the list or a card.</string>
     <string name="nearby_stores_title">Chain stores</string>
-    <string name="nearby_stores_body">Recognizes the stores of the catalog chains using OpenStreetMap locations (about 260 KB, downloaded once and checked monthly)</string>
+    <string name="nearby_stores_body">Recognizes the stores of the catalog chains, pharmacies (for the health card) and libraries using OpenStreetMap locations (under 500 KB, downloaded once and checked monthly)</string>
     <string name="nearby_learned_title">Learn where you use your cards</string>
     <string name="nearby_learned_body">Remembers the stores where you open a card on at least two different days, including those OpenStreetMap does not know. If it shows up in the wrong place, long-press it in \"Nearby\".</string>
     <string name="nearby_stores">Locations of %1$s stores, data from %2$s</string>

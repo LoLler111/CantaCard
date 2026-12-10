@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "stores": [
     {"id": "esselunga", "name": "Esselunga", "aliases": ["Fidaty"], "domain": "esselunga.it", "color": "#E22D33", "formerColors": ["#005CA9"], "format": "", "countries": ["IT"]},
     {"id": "conad", "name": "Conad", "aliases": ["Carta Insieme", "Conad Superstore", "Spazio Conad"], "domain": "conad.it", "color": "#E2001A", "format": "", "countries": ["IT"]},
@@ -154,6 +154,14 @@
     {"id": "shell", "name": "Shell", "aliases": [], "domain": "shell.it", "color": "#FAC808", "format": "", "countries": ["IT"]},
     {"id": "europam", "name": "Europam", "aliases": [], "domain": "europam.it", "color": "#02457B", "format": "", "countries": ["IT"]},
     {"id": "tamoil", "name": "Tamoil", "aliases": [], "domain": "tamoil.it", "color": "#37474F", "format": "", "countries": ["IT"]},
-    {"id": "esso", "name": "Esso", "aliases": [], "domain": "", "color": "#DA291C", "format": "", "countries": ["IT"]}
+    {"id": "esso", "name": "Esso", "aliases": [], "domain": "", "color": "#DA291C", "format": "", "countries": ["IT"]},
+    {"id": "tesserasanitaria", "name": "Tessera sanitaria", "aliases": ["Codice fiscale", "TS-CNS", "Carta nazionale dei servizi", "Farmacia", "Health card"], "domain": "", "color": "#2E7D32", "format": "CODE_39", "countries": ["IT"], "generic": true, "personal": true, "places": "pharmacy"},
+    {"id": "ricetta", "name": "Ricetta elettronica", "aliases": ["Promemoria della ricetta", "NRE", "Ricetta medica", "Ricetta dematerializzata", "Prescription"], "domain": "", "color": "#558B2F", "format": "", "countries": ["IT"], "generic": true, "personal": true, "places": "pharmacy"},
+    {"id": "biblioteca", "name": "Biblioteca", "aliases": ["Tessera della biblioteca", "Biblioteca civica", "Sistema bibliotecario", "Library"], "domain": "", "color": "#6D4C41", "format": "", "countries": ["IT"], "generic": true, "places": "library"},
+    {"id": "palestra", "name": "Palestra e piscina", "aliases": ["Palestra", "Piscina", "Centro sportivo", "Fitness", "Gym"], "domain": "", "color": "#E65100", "format": "", "countries": ["IT"], "generic": true},
+    {"id": "musei", "name": "Musei", "aliases": ["Abbonamento Musei", "Card dei musei", "Museo", "Museum"], "domain": "", "color": "#8E24AA", "format": "", "countries": ["IT"], "generic": true},
+    {"id": "universita", "name": "Tessera universitaria", "aliases": ["Badge dello studente", "Università", "Mensa universitaria", "Student card"], "domain": "", "color": "#283593", "format": "", "countries": ["IT"], "generic": true, "personal": true},
+    {"id": "donatore", "name": "Tessera del donatore", "aliases": ["Donatori di sangue", "AVIS", "FIDAS", "Blood donor"], "domain": "", "color": "#C62828", "format": "", "countries": ["IT"], "generic": true, "personal": true},
+    {"id": "associazione", "name": "Tessera associativa", "aliases": ["Associazione", "Circolo", "Tessera socio", "ARCI", "ACLI", "CAI", "Membership card"], "domain": "", "color": "#455A64", "format": "", "countries": ["IT"], "generic": true}
   ]
 }

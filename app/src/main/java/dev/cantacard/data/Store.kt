@@ -23,6 +23,18 @@ data class Store(
      * di questi ha ancora il colore automatico (non scelto dall'utente) e segue quello nuovo.
      */
     val formerColors: List<Int> = emptyList(),
+    /**
+     * Tessera che non è di un negozio (tessera sanitaria, biblioteca, palestra...): nella scelta del
+     * negozio sta nella sezione "Altre tessere". Nessun dominio, quindi nessuna icona dal sito.
+     */
+    val generic: Boolean = false,
+    /** Il codice contiene dati personali (es. il codice fiscale): "Condividi" mostra un avviso. */
+    val personal: Boolean = false,
+    /**
+     * Categoria di luoghi di OpenStreetMap in cui la tessera serve (es. `"pharmacy"` per la tessera
+     * sanitaria), cercata in `places.txt` al posto dell'id: righe uniche per più voci del catalogo.
+     */
+    val placesKey: String? = null,
 ) {
     val initial: String get() = Card.initialOf(name)
 
@@ -34,6 +46,9 @@ data class Store(
 class Catalog(val version: Int, val stores: List<Store>) {
 
     private val byId: Map<String, Store> = stores.associateBy { it.id }
+
+    /** Id del negozio → categoria di luoghi da cercare in `places.txt` (solo dove è diversa dall'id). */
+    val placeKeys: Map<String, String> = stores.mapNotNull { s -> s.placesKey?.let { s.id to it } }.toMap()
 
     fun find(id: String?): Store? = id?.let(byId::get)
 

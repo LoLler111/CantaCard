@@ -53,7 +53,7 @@ class CantaCardApp : Application() {
     val nearbyCards = MutableStateFlow(NearbyRow())
 
     /** Tessere vicine (facoltative): creato fuori dal thread principale, all'apertura della lista. */
-    val nearby: Nearby by lazy { Nearby(this, cards, nearbyCards, appScope) }
+    val nearby: Nearby by lazy { Nearby(this, cards, nearbyCards, appScope) { catalog } }
 
     /** Icone dei negozi riscaricate all'apertura delle tessere (al massimo una volta alla settimana). */
     val siteIconRefresher: SiteIconRefresher by lazy {

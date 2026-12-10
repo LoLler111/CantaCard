@@ -3,6 +3,7 @@ package dev.cantacard.nearby
 import android.content.Context
 import android.os.SystemClock
 import dev.cantacard.data.CardRepository
+import dev.cantacard.data.CatalogRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,6 +50,11 @@ class Nearby(
      */
     private val row: MutableStateFlow<NearbyRow>,
     private val scope: CoroutineScope,
+    /**
+     * Catalogo, letto solo con i punti vendita accesi: dice quali voci si cercano per categoria di
+     * luoghi (la tessera sanitaria nelle farmacie, la biblioteca nelle biblioteche).
+     */
+    private val catalog: () -> CatalogRepository,
 ) {
     private val prefs = context.getSharedPreferences("nearby", Context.MODE_PRIVATE)
     private val _stores = MutableStateFlow(prefs.getBoolean(KEY_STORES, false))
@@ -128,7 +134,7 @@ class Nearby(
             // Punti vendita riletti a ogni posizione (sono in memoria): al primo uso il file può
             // arrivare mentre si aspetta il GPS.
             suspend fun show(fix: Fix) {
-                val places = if (useStores) stores.load() else null
+                val places = if (useStores) loadStores() else null
                 val ids = NearbyQuery.near(all, fix, places, today, useLearned)
                 val hideable = all.filter { it.id in ids && !NearbyQuery.nearStore(it, fix, places) }.map { it.id }.toSet()
                 rowFix = fix
@@ -151,6 +157,13 @@ class Nearby(
         val current = row.value
         row.value = current.copy(ids = current.ids - cardId, hideable = current.hideable - cardId)
         cards.hidePlace(cardId, fix.lat, fix.lon, NearbyQuery.radius(fix).toDouble(), LocalDate.now().toEpochDay())
+    }
+
+    /** Punti vendita scaricati, con le categorie di luoghi delle voci del catalogo che le usano. */
+    private suspend fun loadStores(): StorePlaces? {
+        val places = stores.load() ?: return null
+        val keys = catalog().catalog.filterNotNull().first().placeKeys
+        return places.withKeys(keys)
     }
 
     /** Lista chiusa o nascosta: niente richieste di posizione in sospeso (mai in background). */
@@ -181,7 +194,7 @@ class Nearby(
             keep(fix)
             val card = cards.find(cardId) ?: return@launch
             // Senza i punti vendita OSM si impara ogni luogo: nient'altro spiega la tessera aperta qui.
-            if (!NearbyQuery.shouldLearn(card, fix, if (useStores) stores.load() else null)) return@launch
+            if (!NearbyQuery.shouldLearn(card, fix, if (useStores) loadStores() else null)) return@launch
             cards.recordPlace(cardId, fix.lat, fix.lon, LocalDate.now().toEpochDay())
         }
     }

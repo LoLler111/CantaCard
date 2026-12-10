@@ -1,9 +1,12 @@
-# Estrae da un .osm.pbf negozi, distributori e cinema con nome o marchio.
+# Estrae da un .osm.pbf negozi, distributori e cinema con nome o marchio, più farmacie e biblioteche
+# (anche senza nome: servono alle voci del catalogo con "places", es. la tessera sanitaria).
 # Due passate: 1) oggetti con i tag giusti (per le aree solo il primo nodo), 2) coordinate di quei nodi.
 import sys, csv, osmium
 src, out = sys.argv[1], sys.argv[2]
 FIELDS = ['brand', 'brand:wikidata', 'name', 'shop', 'amenity']
+CATEGORIES = ('pharmacy', 'library')
 def wanted(tags):
+    if tags.get('amenity') in CATEGORIES: return True
     if not ('brand' in tags or 'name' in tags): return False
     return 'shop' in tags or tags.get('amenity') in ('fuel', 'cinema')
 rows, need = [], {}
