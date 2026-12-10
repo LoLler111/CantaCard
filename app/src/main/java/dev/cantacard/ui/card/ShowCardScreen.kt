@@ -99,12 +99,15 @@ fun ShowCardScreen(
     isSynced: () -> Boolean = { false },
     /** "Aggiungi alla schermata Home", `null` se il launcher non lo permette. */
     onPin: (() -> Unit)? = null,
+    /** Link per "Condividi", `null` se la tessera non si può condividere (formato sconosciuto). */
+    shareLink: (suspend () -> String)? = null,
 ) {
     val format = card.format
     val matrix = remember(card.number, format) { format?.let { BarcodeEncoder.encode(card.number, it) } }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var rotated by rememberSaveable(card.id) { mutableStateOf(false) }
     var showBack by rememberSaveable(card.id) { mutableStateOf(false) }
+    var sharing by rememberSaveable(card.id) { mutableStateOf(false) }
     val color = Color(card.color)
     val onColor = contentColorOn(color)
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -137,6 +140,7 @@ fun ShowCardScreen(
                 onDelete = { confirmDelete = true },
                 onArchive = onArchive,
                 onPin = onPin,
+                onShare = shareLink?.let { { sharing = true } },
             )
             if (!landscape) {
                 Row(
@@ -282,6 +286,10 @@ fun ShowCardScreen(
         }
     }
 
+    if (sharing && shareLink != null) {
+        ShareCardDialog(cardName = card.name, link = shareLink, onDismiss = { sharing = false })
+    }
+
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
@@ -341,6 +349,7 @@ private fun TopBar(
     onDelete: () -> Unit,
     onArchive: (Boolean) -> Unit,
     onPin: (() -> Unit)?,
+    onShare: (() -> Unit)?,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -384,6 +393,16 @@ private fun TopBar(
                 Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.more_options), tint = tint)
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                if (onShare != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.share_card)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_share), contentDescription = null) },
+                        onClick = {
+                            menu = false
+                            onShare()
+                        },
+                    )
+                }
                 if (onPin != null) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.pin_home)) },

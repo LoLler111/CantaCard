@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import dev.cantacard.barcode.ScannedCode
 import dev.cantacard.data.CodeFormat
+import dev.cantacard.data.SharedCard
 import dev.cantacard.image.ImageLoader
 import dev.cantacard.ui.CantaCardTheme
 import dev.cantacard.ui.edit.EditCardScreen
@@ -39,6 +40,7 @@ class EditCardActivity : ComponentActivity() {
         val initialCode = intent.getStringExtra(EXTRA_CODE_TEXT)?.let { text ->
             CodeFormat.fromName(intent.getStringExtra(EXTRA_CODE_FORMAT))?.let { ScannedCode(text, it) }
         }
+        val initialColor = if (intent.hasExtra(EXTRA_COLOR)) intent.getIntExtra(EXTRA_COLOR, 0) else null
         val hasCamera = packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
         // Nuovo modulo: via i file provvisori lasciati da modifiche annullate (non quello condiviso).
         if (savedInstanceState == null) images.clearTemp(except = initialCrop)
@@ -63,6 +65,7 @@ class EditCardActivity : ComponentActivity() {
                     initialName = initialName,
                     initialCrop = initialCrop,
                     initialCode = initialCode,
+                    initialColor = initialColor,
                     images = images,
                     hasCamera = hasCamera,
                     onSave = { card, changes ->
@@ -111,6 +114,7 @@ class EditCardActivity : ComponentActivity() {
         private const val EXTRA_CROP = "dev.cantacard.extra.EDIT_CROP"
         private const val EXTRA_CODE_TEXT = "dev.cantacard.extra.EDIT_CODE_TEXT"
         private const val EXTRA_CODE_FORMAT = "dev.cantacard.extra.EDIT_CODE_FORMAT"
+        private const val EXTRA_COLOR = "dev.cantacard.extra.EDIT_COLOR"
 
         /** Nuova tessera, con il negozio scelto dal catalogo (`null` = "Altro negozio"). */
         fun add(context: Context, storeId: String? = null, name: String? = null): Intent =
@@ -124,6 +128,15 @@ class EditCardActivity : ComponentActivity() {
                 .putExtra(EXTRA_CROP, cropPath)
                 .putExtra(EXTRA_CODE_TEXT, code?.text)
                 .putExtra(EXTRA_CODE_FORMAT, code?.format?.name)
+
+        /** Nuova tessera ricevuta da un'altra persona (link o QR di "Condividi"). */
+        fun addShared(context: Context, shared: SharedCard): Intent =
+            Intent(context, EditCardActivity::class.java)
+                .putExtra(EXTRA_STORE_ID, shared.storeId)
+                .putExtra(EXTRA_NAME, shared.name)
+                .putExtra(EXTRA_CODE_TEXT, shared.number)
+                .putExtra(EXTRA_CODE_FORMAT, shared.format.name)
+                .apply { shared.color?.let { putExtra(EXTRA_COLOR, it) } }
 
         fun edit(context: Context, cardId: String): Intent =
             Intent(context, EditCardActivity::class.java).putExtra(EXTRA_CARD_ID, cardId)

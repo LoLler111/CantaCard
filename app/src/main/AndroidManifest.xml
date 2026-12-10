@@ -76,6 +76,27 @@
             </intent-filter>
         </activity>
 
+        <!-- Link di una tessera condivisa: modulo di aggiunta già compilato. Nessuna interfaccia.
+             Senza autoVerify (servirebbe assetlinks.json nella radice di loller111.github.io): ci si
+             arriva dal pulsante della pagina del sito (link intent: col pacchetto) o abilitando i
+             link supportati nelle impostazioni di Android. -->
+        <activity
+            android:name=".OpenLinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="loller111.github.io"
+                    android:pathPrefix="/CantaCard/t" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".scan.PhotoActivity"
             android:exported="false"

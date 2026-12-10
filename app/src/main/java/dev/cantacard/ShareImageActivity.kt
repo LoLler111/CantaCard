@@ -9,16 +9,20 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import dev.cantacard.barcode.BarcodeDecoder
 import dev.cantacard.barcode.ScannedCode
+import dev.cantacard.data.CodeFormat
+import dev.cantacard.data.SharedCard
 import dev.cantacard.image.Bitmaps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 
 /**
  * Riceve un'immagine condivisa da un'altra app (`ACTION_SEND image/...`), senza interfaccia:
  * la copia tra i file provvisori, prova a leggerci un codice e apre il modulo di una nuova
- * tessera con l'immagine da ritagliare.
+ * tessera con l'immagine da ritagliare. Se il codice è il QR di una tessera condivisa da un'altra
+ * persona, apre invece il modulo con quella tessera.
  */
 class ShareImageActivity : ComponentActivity() {
 
@@ -32,8 +36,13 @@ class ShareImageActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) { prepare(uri) }
+            // Screenshot del QR di una tessera condivisa: si aggiunge quella tessera, senza immagine.
+            val shared = result?.second?.takeIf { it.format == CodeFormat.QR_CODE }?.let { SharedCard.parse(it.text) }
             if (result == null) {
                 Toast.makeText(this@ShareImageActivity, R.string.share_unreadable, Toast.LENGTH_SHORT).show()
+            } else if (shared != null) {
+                File(result.first).delete()
+                startActivity(EditCardActivity.addShared(this@ShareImageActivity, shared))
             } else {
                 startActivity(EditCardActivity.addFromImage(this@ShareImageActivity, result.first, result.second))
             }

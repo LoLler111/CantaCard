@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Pagina dei link di "Condividi" dell'app: i dati della tessera sono dopo il # e non arrivano mai
+     al server. Italiano e inglese nella stessa pagina (il link è uguale per tutti): lingua dal browser. -->
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Tessera condivisa · CantaCard</title>
+<meta name="theme-color" content="#0F766E">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<style>
+:root {
+  --teal: #0F766E;
+  --coral: #FF7A59;
+  --bg: #F6FAF9;
+  --surface: #FFFFFF;
+  --text: #13201F;
+  --muted: #52615F;
+  --line: #DCE7E5;
+  --radius: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1716;
+    --surface: #16211F;
+    --text: #E6EFED;
+    --muted: #9CB0AC;
+    --line: #26332F;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--teal); }
+@media (prefers-color-scheme: dark) { a { color: #5EC4B8; } }
+.wrap { max-width: 520px; margin: 0 auto; padding: 0 24px; }
+.top { background: var(--teal); color: #fff; padding-bottom: 72px; }
+.top nav { display: flex; align-items: center; padding: 16px 0; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 20px; }
+.brand img { width: 40px; height: 40px; }
+.top h1 { margin: 8px 0 0; font-size: 26px; line-height: 1.2; }
+.card {
+  margin: -56px auto 0;
+  aspect-ratio: 1.586;
+  max-width: 340px;
+  border-radius: 18px;
+  background: var(--teal);
+  color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px; text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18);
+}
+.card .initial { font-size: 54px; font-weight: 800; line-height: 1; }
+.card .name { margin-top: 12px; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin-top: 24px; }
+.number { font-family: ui-monospace, "Roboto Mono", Menlo, Consolas, monospace; font-size: 20px; overflow-wrap: anywhere; }
+.label { color: var(--muted); font-size: 14px; }
+.button {
+  display: block; width: 100%; margin-top: 24px; padding: 16px; border-radius: 999px;
+  background: var(--coral); color: #fff; text-decoration: none; text-align: center;
+  font-weight: 800; font-size: 18px;
+}
+.note { color: var(--muted); font-size: 15px; margin-top: 16px; }
+.hidden { display: none; }
+footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <nav><a class="brand" id="home" href="../"><img src="../logo.svg" alt="">CantaCard</a></nav>
+    <h1 id="title"></h1>
+  </div>
+</header>
+<main class="wrap">
+  <div id="ok" class="hidden">
+    <div class="card" id="card"><div class="initial" id="initial"></div><div class="name" id="name"></div></div>
+    <div class="box">
+      <div class="number" id="number"></div>
+      <div class="label" id="format"></div>
+    </div>
+    <a class="button hidden" id="open" href="#"></a>
+    <p class="note" id="how"></p>
+    <p class="note" id="install"></p>
+  </div>
+  <div id="bad" class="box hidden"><p id="badtext" style="margin:0"></p></div>
+  <p class="note" id="privacy"></p>
+</main>
+<footer><div class="wrap" id="footer"></div></footer>
+<script>
+(function () {
+  var it = (navigator.language || "it").toLowerCase().indexOf("it") === 0;
+  var T = it ? {
+    title: "Ti hanno condiviso una tessera",
+    open: "Apri in CantaCard",
+    howAndroid: "Si apre il modulo di una nuova tessera già compilato: controlla e tocca «Salva».",
+    howOther: "Apri questo link su un telefono Android con CantaCard installata.",
+    install: "Non hai ancora CantaCard? <a href=\"../#installa\">È in prova su Google Play: diventa un tester</a>.",
+    bad: "Questo link non contiene una tessera valida. Chiedi di condividerla di nuovo.",
+    privacy: "I dati della tessera sono nel link, dopo il simbolo #: restano nel tuo browser e non vengono inviati a nessun server.",
+    footer: "CantaCard · le tessere fedeltà senza pubblicità, account o tracciamento.",
+    home: "../",
+    fallback: "https://loller111.github.io/CantaCard/#installa"
+  } : {
+    title: "Someone shared a card with you",
+    open: "Open in CantaCard",
+    howAndroid: "A new card form opens already filled in: check it and tap “Save”.",
+    howOther: "Open this link on an Android phone with CantaCard installed.",
+    install: "Don't have CantaCard yet? <a href=\"../en/#install\">It's in testing on Google Play: become a tester</a>.",
+    bad: "This link doesn't contain a valid card. Ask for it to be shared again.",
+    privacy: "The card details are in the link, after the # sign: they stay in your browser and are never sent to any server.",
+    footer: "CantaCard · loyalty cards without ads, accounts or tracking.",
+    home: "../en/",
+    fallback: "https://loller111.github.io/CantaCard/en/#install"
+  };
+  var FORMATS = {
+    EAN_13: "EAN-13", EAN_8: "EAN-8", UPC_A: "UPC-A", UPC_E: "UPC-E", CODE_128: "Code 128",
+    CODE_39: "Code 39", CODE_93: "Code 93", CODABAR: "Codabar", ITF: "ITF", QR_CODE: "QR Code",
+    DATA_MATRIX: "Data Matrix", AZTEC: "Aztec", PDF_417: "PDF417"
+  };
+  function $(id) { return document.getElementById(id); }
+  if (!it) {
+    document.documentElement.lang = "en";
+    document.title = "Shared card · CantaCard";
+  }
+  $("home").href = T.home;
+  $("title").textContent = T.title;
+  $("privacy").textContent = T.privacy;
+  $("footer").textContent = T.footer;
+
+  // Stesse regole di SharedCard.parse nell'app.
+  var raw = location.hash.slice(1);
+  var p;
+  try { p = new URLSearchParams(raw); } catch (e) { p = new URLSearchParams(""); }
+  var number = p.get("n") || "";
+  var format = p.get("f") || "";
+  var store = (p.get("s") || "").trim();
+  var name = (p.get("t") || "").replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").trim().slice(0, 100);
+  var valid = number.length > 0 && number.length <= 512 && FORMATS.hasOwnProperty(format) && (store || name);
+  if (!valid) {
+    $("bad").classList.remove("hidden");
+    $("badtext").textContent = T.bad;
+    return;
+  }
+  $("ok").classList.remove("hidden");
+  var shown = name || store;
+  $("name").textContent = shown;
+  var initial = (shown.match(/[\p{L}\p{N}]/u) || ["?"])[0].toUpperCase();
+  $("initial").textContent = initial;
+  $("number").textContent = number;
+  $("format").textContent = FORMATS[format];
+  var c = p.get("c") || "";
+  if (/^[0-9a-fA-F]{6}$/.test(c)) {
+    var r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+    $("card").style.background = "#" + c;
+    if (0.299 * r + 0.587 * g + 0.114 * b > 170) $("card").style.color = "#13201F";
+  }
+  $("install").innerHTML = T.install;
+  if (/android/i.test(navigator.userAgent)) {
+    // Link intent: col pacchetto dell'app (i dati nella query: il # serve alla sintassi di intent:).
+    // Senza l'app installata il browser apre la sezione per diventare tester.
+    var open = $("open");
+    open.textContent = T.open;
+    open.href = "intent://loller111.github.io/CantaCard/t/?" + p.toString() +
+      "#Intent;scheme=https;package=io.github.loller111.cantacard;S.browser_fallback_url=" +
+      encodeURIComponent(T.fallback) + ";end";
+    open.classList.remove("hidden");
+    $("how").textContent = T.howAndroid;
+  } else {
+    $("how").textContent = T.howOther;
+  }
+})();
+</script>
+</body>
+</html>

@@ -97,6 +97,7 @@ import dev.cantacard.data.CardColors
 import dev.cantacard.data.CardInput
 import dev.cantacard.data.CardQuery
 import dev.cantacard.data.CodeFormat
+import dev.cantacard.data.SharedCard
 import dev.cantacard.scan.ImageBarcodeReader
 import dev.cantacard.scan.ScanActivity
 import kotlinx.coroutines.Dispatchers
@@ -119,8 +120,10 @@ fun EditCardScreen(
     initialName: String?,
     /** Immagine condivisa da un'altra app, da ritagliare subito (file provvisorio). */
     initialCrop: String?,
-    /** Codice letto dall'immagine condivisa. */
+    /** Codice letto dall'immagine condivisa, o ricevuto con una tessera condivisa. */
     initialCode: ScannedCode?,
+    /** Colore scelto a mano da chi ha condiviso la tessera (`null` = automatico). */
+    initialColor: Int? = null,
     images: ImageStore,
     hasCamera: Boolean,
     /** Tessera da salvare e immagini (fronte e retro) nuove o da togliere. */
@@ -182,7 +185,7 @@ fun EditCardScreen(
     val iconColor = remember(cardImage, store?.color) { IconColors.of(cardImage, store?.color) }
     val automaticColor = iconColor ?: store?.color ?: CardColors.forName(name.trim())
     // Colore scelto a mano dall'utente; `null` = automatico.
-    var colorChoice by rememberSaveable { mutableStateOf<Int?>(null) }
+    var colorChoice by rememberSaveable { mutableStateOf(initialColor) }
     var colorPicked by rememberSaveable { mutableStateOf(false) }
     // Se il colore di una tessera salvata era automatico (anche un colore del catalogo di una
     // versione precedente). Con un'icona salvata serve leggerla: fino ad allora resta il suo colore.
@@ -303,6 +306,28 @@ fun EditCardScreen(
             if (changed && domain != null && cardImage?.isPhoto != true) fetchIcon(domain, newStore?.icon)
         }
     }
+    /**
+     * Codice letto con la fotocamera o da una foto. Se è il QR di una tessera condivisa da un'altra
+     * persona se ne prendono tutti i dati; in modifica solo il codice (nome e negozio restano).
+     */
+    fun applyScanned(code: ScannedCode) {
+        val shared = if (code.format == CodeFormat.QR_CODE) SharedCard.parse(code.text) else null
+        if (shared == null) {
+            apply(code)
+            return
+        }
+        number = shared.number
+        formatName = shared.format.name
+        if (original != null) return
+        val newStore = catalog.find(shared.storeId)
+        val changed = shared.storeId != storeId
+        storeId = shared.storeId
+        (shared.name ?: newStore?.name)?.let { name = it }
+        colorChoice = shared.color
+        val domain = newStore?.domain
+        if (changed && domain != null && cardImage?.isPhoto != true) fetchIcon(domain, newStore?.icon)
+    }
+
     val cameraLauncher = rememberLauncherForActivityResult(PhotoActivity.Contract()) { path ->
         if (path != null) cropSource = path
     }
@@ -335,14 +360,14 @@ fun EditCardScreen(
         }
     }
     val scanLauncher = rememberLauncherForActivityResult(ScanActivity.Contract()) { code ->
-        code?.let(::apply)
+        code?.let(::applyScanned)
     }
     val photoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             scope.launch {
                 val result = withContext(Dispatchers.Default) { ImageBarcodeReader.read(context, uri) }
                 when (result) {
-                    is ImageBarcodeReader.Result.Found -> apply(result.code)
+                    is ImageBarcodeReader.Result.Found -> applyScanned(result.code)
                     ImageBarcodeReader.Result.NotFound -> snackbar.showSnackbar(noCodeMessage)
                     ImageBarcodeReader.Result.Unreadable -> snackbar.showSnackbar(unreadableMessage)
                 }

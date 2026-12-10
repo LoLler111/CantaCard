@@ -179,6 +179,14 @@
     <string name="share_label">Nuova tessera CantaCard</string>
     <string name="share_unreadable">Immagine non leggibile</string>
 
+    <!-- Condivisione di una tessera con un'altra persona (link e QR) -->
+    <string name="share_card">Condividi</string>
+    <string name="share_card_title">Condividi la tessera</string>
+    <string name="share_card_hint">Chi la riceve inquadra il QR con la fotocamera, o con «Scansiona» mentre aggiunge una tessera in CantaCard, oppure apre il link. Foto e note restano solo sul tuo telefono.</string>
+    <string name="share_card_send">Invia il link</string>
+    <string name="share_card_text">Ti mando la tessera %1$s: apri il link con CantaCard per aggiungerla.\n%2$s</string>
+    <string name="shared_link_invalid">Link della tessera non valido o incompleto</string>
+
     <!-- Backup e ripristino -->
     <string name="backup_export">Esporta backup</string>
     <string name="backup_restore">Ripristina backup</string>
