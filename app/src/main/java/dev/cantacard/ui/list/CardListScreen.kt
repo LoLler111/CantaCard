@@ -41,13 +41,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -463,14 +463,20 @@ private fun CardGrid(
     val haptic = LocalHapticFeedback.current
     // La riga "Qui vicino" compare appena arriva la posizione, anche a lista già mostrata (vedi
     // Nearby.onListStart). La griglia resta ancorata alla tessera che era in cima, quindi la riga
-    // finirebbe sopra la parte visibile: se si era in cima, si torna in cima per mostrarla. In cima =
-    // primo elemento a filo, che sia ancora la vecchia misura (indice 0) o già quella con la riga
-    // davanti (indice 1).
+    // finirebbe sopra la parte visibile: se si era in cima, si resta in cima e la riga si vede.
+    // Deciso qui, nella composizione in cui la riga arriva: lo stato della griglia è ancora quello
+    // della misura precedente (senza la riga), e requestScrollToItem vale per la prossima misura,
+    // quella che la aggiunge. Con un LaunchedEffect lo scorrimento arrivava dopo e dipendeva da
+    // quando girava rispetto alla misura: la riga restava nascosta sopra.
     val hasNearby = nearby.isNotEmpty()
-    LaunchedEffect(hasNearby) {
-        if (hasNearby && gridState.firstVisibleItemIndex <= 1 && gridState.firstVisibleItemScrollOffset == 0) {
-            gridState.scrollToItem(0)
+    val shownNearby = remember { booleanArrayOf(hasNearby) }
+    if (hasNearby != shownNearby[0]) {
+        shownNearby[0] = hasNearby
+        // Senza registrare la lettura: CardGrid non deve ricomporsi a ogni scorrimento.
+        val atTop = Snapshot.withoutReadObservation {
+            gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0
         }
+        if (hasNearby && atTop) gridState.requestScrollToItem(0)
     }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
