@@ -1,4 +1,4 @@
-# Ogni mese rigenera places/places.txt (punti vendita OSM delle catene del catalogo, letti dall'app
+# Ogni due settimane rigenera places/places.txt (punti vendita OSM delle catene del catalogo, letti dall'app
 # con le tessere vicine attive) e apre una pull request con il riepilogo delle differenze: il file
 # arriva agli utenti solo dopo il merge (scelta dell'utente). Non apre la PR se il calo è sospetto.
 # Serve "Allow GitHub Actions to create and approve pull requests" nelle impostazioni del repo.
@@ -7,7 +7,7 @@ name: Posizioni dei negozi (OSM)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 3 2 * *' # il 2 di ogni mese alle 03:17 UTC
+    - cron: '17 3 2,16 * *' # il 2 e il 16 di ogni mese alle 03:17 UTC
 
 permissions:
   contents: write
@@ -58,7 +58,7 @@ jobs:
             echo "Nessuna differenza"; exit 0
           fi
           cp tools/osm/report.md "$RUNNER_TEMP/report.md"
-          branch="places/$(date -u +%Y-%m)"
+          branch="places/update"  # sempre lo stesso: una PR ancora aperta si aggiorna invece di aggiungerne un'altra
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git checkout -f -B "$branch" "origin/$BASE"  # il report rigenerato è già copiato in RUNNER_TEMP
@@ -66,12 +66,12 @@ jobs:
           cp "$RUNNER_TEMP/places.txt" places/places.txt
           cp "$RUNNER_TEMP/report.md" tools/osm/report.md
           git add places/places.txt tools/osm/report.md
-          git commit -m "Posizioni dei negozi OSM $(date -u +%Y-%m)"
+          git commit -m "Posizioni dei negozi OSM $(date -u +%Y-%m-%d)"
           git push --force -u origin "$branch"
           body="$(cat "$RUNNER_TEMP/summary.md")
 
           Generato da OpenStreetMap (© contributori di OpenStreetMap, ODbL) con tools/osm. Il file arriva agli utenti dopo il merge."
-          if ! out="$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Posizioni dei negozi OSM $(date -u +%Y-%m)" \
+          if ! out="$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Posizioni dei negozi OSM $(date -u +%Y-%m-%d)" \
               -f head="$branch" -f base="$BASE" -f body="$body" 2>&1)"; then
             echo "$out"
             if echo "$out" | grep -qi "already exists"; then
