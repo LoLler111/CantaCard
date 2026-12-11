@@ -353,6 +353,11 @@
     <string name="news_version">Versione %1$s</string>
     <string name="news_latest">Nuova</string>
     <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_4_9">
+        <item>Altre tessere: nella scelta del negozio, sopra i negozi, trovi tessera sanitaria, ricetta elettronica, biblioteca, palestra e piscina, musei, tessera universitaria, del donatore e associativa.</item>
+        <item>Tessera sanitaria: celeste, con il suo simbolo e il formato del codice a barre già impostato. Con le Tessere vicine compare quando sei in farmacia, come la ricetta; la tessera della biblioteca quando sei in biblioteca.</item>
+        <item>Dati personali: se una tessera contiene il codice fiscale, «Condividi» ti avvisa prima di mandarla a qualcuno.</item>
+    </string-array>
     <string-array name="news_0_4_8">
         <item>45 catene in più nel catalogo: ora sono 146, tra cui Opportunity, Giunti al Punto, Thun, Geox, Deichmann, Pepco, Pandora e Shell.</item>
         <item>«Qui vicino» sempre in vista: se la posizione arriva quando la lista è già aperta, la riga compare in cima invece di restare nascosta sopra.</item>
