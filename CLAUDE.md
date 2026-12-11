@@ -481,3 +481,7 @@ per installare gli aggiornamenti, Play Protect segnalava l'app come dannosa (tol
   dell'utente del 08/12/2026, con `pepk.jar`, vedi `play/README.md`) e fa anche da chiave di
   caricamento: APK di GitHub e app del Play hanno la stessa firma.
 - Le build di debug mostrano nella lista vuota il pulsante "Aggiungi tessere di prova".
+- Azioni dei workflow (aggiornate l'11/12/2026, richiesta dell'utente, tutte su Node 24): checkout v7,
+  setup-java v6, setup-python v7, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5.
+  **`gradle/actions/setup-gradle` resta alla v5**: dalla v6 la cache è un componente proprietario
+  con termini d'uso commerciali da accettare (non MIT); passare alla v6 solo se l'utente lo decide.
