@@ -159,8 +159,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   novità**: voce in cima a `News.entries` con la data di uscita e `string-array` in italiano e
   inglese (il test `NewsTest` controlla ordine, date e che la voce più nuova non superi
   `versionCode`); compilare anche "Novità di questa versione" nella Play Console.
-- Altre tessere (10/12/2026, idea di un collega dell'utente, **non ancora uscita né provata su
-  emulatore o telefono**, versione non ancora alzata e voce in `News.entries` ancora da scrivere):
+- Altre tessere (10/12/2026, idea di un collega dell'utente, **non ancora uscita**, provata solo
+  sull'emulatore, versione non ancora alzata e voce in `News.entries` ancora da scrivere):
   catalogo versione 11 con 8 voci che non sono negozi (`"generic": true`): Tessera sanitaria,
   Ricetta elettronica, Biblioteca, Palestra e piscina, Musei, Tessera universitaria, Tessera del
   donatore, Tessera associativa (vedi "Catalogo negozi"). Nella scelta del negozio sono nella
@@ -176,7 +176,10 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   `osm-places.yml` (Geofabrik non è raggiungibile dalla sessione cloud): stimati ~23.000 luoghi in
   più, meno di 500 KB compressi; le versioni precedenti dell'app ignorano quelle righe. Informativa
   sulla privacy aggiornata (farmacie e biblioteche nel file delle posizioni, avviso su "Condividi").
-  **Logo della tessera sanitaria**: quello ufficiale no (vedi la nota sotto "Catalogo negozi").
+  **Logo della tessera sanitaria**: quello ufficiale no; c'è un simbolo disegnato da noi e la
+  tessera è celeste (vedi "Versione 11" sotto "Catalogo negozi"). Provato sull'emulatore
+  l'11/12/2026: sezione "Altre tessere", ricerca per alias, Code 39, simbolo, avviso su "Condividi".
+  Non ancora provata la riga "Qui vicino" con le farmacie (serve `places.txt` nuovo su `main`).
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
@@ -422,7 +425,16 @@ CantaCard/
   `extract.py`). In `tools/osm/match.py` le voci `generic` non si abbinano per nome ("Farmacia",
   "AVIS" non sono insegne). **Nessun logo ufficiale** per la tessera sanitaria: oltre alla regola
   "nessun logo nell'APK", l'emblema della Repubblica e i marchi del Ministero/Sistema TS non sono
-  usabili da un'app privata; al massimo un simbolo disegnato da noi (da decidere con l'utente).
+  usabili da un'app privata. Al loro posto (11/12/2026, richiesta dell'utente) un **simbolo disegnato
+  da noi**: campo `symbol` (`[a-z0-9_]+`), oggi solo `"health"` = cuore celeste con croce bianca
+  arrotondata (`res/drawable/symbol_health.xml`; non la croce rossa, emblema protetto).
+  `image.StoreSymbols` lo disegna a 256 px e il modulo lo salva come icona della tessera quando si
+  sceglie la voce (come l'icona dal sito, `siteIcon`), così compare anche in widget, scorciatoie,
+  backup, sincronizzazione e nelle versioni dell'app che non conoscono il campo; nella scelta del
+  negozio è su un tondo chiaro del colore della voce. Un simbolo sconosciuto all'app resta
+  l'iniziale; `bundledCatalogIsValid` controlla che quelli del catalogo siano inclusi. Colore della
+  tessera sanitaria **celeste `#3591D5`** (scelta dell'utente, come la tessera vera; verde
+  `#2E7D32` in `formerColors`).
 - Stato attuale: `format` vuoto per tutti i negozi (nessuno certo; vale quello scansionato); solo la
   tessera sanitaria ha `CODE_39`. `domain` vuoto per
   Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la

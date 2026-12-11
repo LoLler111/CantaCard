@@ -35,6 +35,11 @@ data class Store(
      * sanitaria), cercata in `places.txt` al posto dell'id: righe uniche per più voci del catalogo.
      */
     val placesKey: String? = null,
+    /**
+     * Simbolo disegnato da noi e incluso nell'app (es. `"health"` per la tessera sanitaria), usato
+     * come icona delle voci senza sito ([dev.cantacard.image.StoreSymbols]). Mai un logo di un marchio.
+     */
+    val symbol: String? = null,
 ) {
     val initial: String get() = Card.initialOf(name)
 

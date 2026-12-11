@@ -10,7 +10,7 @@ import java.util.Locale
 /**
  * Lettura del catalogo negozi (`catalog/stores.json`):
  * `{"version": N, "stores": [{"id", "name", "aliases", "domain", "color", "format", "countries", "icon"?, "formerColors"?,
- * "generic"?, "personal"?, "places"?}]}`.
+ * "generic"?, "personal"?, "places"?, "symbol"?}]}`.
  *
  * Tollerante come [CardJson]: campi sconosciuti ignorati, un negozio senza id o nome viene
  * scartato senza bloccare gli altri, id duplicati tengono il primo.
@@ -65,6 +65,7 @@ object CatalogJson {
                 generic = o.optBoolean("generic", false),
                 personal = o.optBoolean("personal", false),
                 placesKey = o.string("places")?.takeIf { it.matches(PLACES_KEY) },
+                symbol = o.string("symbol")?.takeIf { it.matches(PLACES_KEY) },
             )
         }
     } catch (e: JSONException) {
@@ -88,7 +89,7 @@ object CatalogJson {
         return url.takeIf { uri.scheme.equals("https", ignoreCase = true) && ownSite && !svg }
     }
 
-    /** Come gli id: la chiave è la prima parola di una riga di `places.txt`. */
+    /** Come gli id: la chiave è la prima parola di una riga di `places.txt` (vale anche per `symbol`). */
     private val PLACES_KEY = Regex("[a-z0-9_]+")
 
     private fun JSONArray?.strings(): List<String> {

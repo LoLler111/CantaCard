@@ -1,7 +1,9 @@
 package dev.cantacard.data
 
 import org.junit.Assert.assertEquals
+import dev.cantacard.image.StoreSymbols
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -104,6 +106,11 @@ class CatalogJsonTest {
         assertTrue(health.generic && health.personal)
         assertEquals("pharmacy", health.placesKey)
         assertEquals(CodeFormat.CODE_39, health.format)
+        assertEquals("health", health.symbol)
+        // Simboli: solo quelli disegnati e inclusi in questa versione dell'app.
+        catalog.stores.forEach { s ->
+            if (s.symbol != null) assertTrue("${s.id}: simbolo \"${s.symbol}\" incluso nell'app", StoreSymbols.isKnown(s.symbol))
+        }
         // Colori precedenti: tutti validi e mai uguali a quello attuale.
         for (i in 0 until raw.length()) {
             val o = raw.getJSONObject(i)
@@ -133,6 +140,23 @@ class CatalogJsonTest {
         assertNull(conad.placesKey)
         assertFalse(catalog.find("lidl")!!.generic)
         assertEquals(mapOf("ts" to "pharmacy", "ricetta" to "pharmacy"), catalog.placeKeys)
+    }
+
+    @Test
+    fun symbolIsReadAndUnknownOnesHaveNoDrawable() {
+        val catalog = CatalogJson.decode(
+            """{"version": 11, "stores": [
+                {"id": "ts", "name": "Tessera sanitaria", "symbol": "health"},
+                {"id": "futuro", "name": "Voce futura", "symbol": "library"},
+                {"id": "storto", "name": "Scritto male", "symbol": "Non Valido!"}
+            ]}""",
+        )
+        assertEquals("health", catalog.find("ts")!!.symbol)
+        assertNotNull(StoreSymbols.drawable("health"))
+        // Simbolo di un catalogo più nuovo dell'app: letto, ma senza disegno (resta l'iniziale).
+        assertEquals("library", catalog.find("futuro")!!.symbol)
+        assertNull(StoreSymbols.drawable("library"))
+        assertNull(catalog.find("storto")!!.symbol)
     }
 
     @Test
