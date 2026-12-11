@@ -102,6 +102,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   inviare in Search Console: **aggiungere lì ogni nuova pagina pubblica**. `docs/t/` resta `noindex`
   e fuori dalla sitemap. Niente `robots.txt`: Google lo legge solo nella radice di
   `loller111.github.io`, che non è questo repo.
+  Proprietà verificata e sitemap inviata l'11/12/2026 (detto dall'utente).
 - Google Play (08/12/2026, richiesta dell'utente, **in corso**): account sviluppatore personale
   `LoLler111` (non commerciante, email pubblica `cantacard.app@gmail.com`; Google mostra
   pubblicamente nome legale e paese, accettato dall'utente), identità verificata (confermato dall'utente il 09/12/2026).
