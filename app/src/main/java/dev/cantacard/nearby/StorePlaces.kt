@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 
 /**
  * Punti vendita delle catene del catalogo, da OpenStreetMap (© contributori di OpenStreetMap,
- * licenza ODbL), generati ogni mese da `tools/osm` in `places/places.txt` e scaricati dall'app
+ * licenza ODbL), generati due volte al mese da `tools/osm` in `places/places.txt` e scaricati dall'app
  * solo con le tessere vicine attive.
  *
  * Formato (testo, una riga per negozio, ordinato):

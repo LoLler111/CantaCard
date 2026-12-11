@@ -20,7 +20,7 @@ import java.net.URL
 
 /**
  * File dei punti vendita OSM ([StorePlaces]) scaricato da GitHub, solo con le tessere vicine attive
- * (scelta dell'utente: l'APK non lo contiene). Poi si ricontrolla al massimo una volta al mese; senza
+ * (scelta dell'utente: l'APK non lo contiene). Poi si ricontrolla al massimo ogni 14 giorni (il file esce il 2 e il 16 del mese); senza
  * rete si usa sempre la copia salvata. Mostrare una tessera non dipende mai da questo file.
  */
 class StorePlacesRepository(context: Context) {
@@ -53,7 +53,7 @@ class StorePlacesRepository(context: Context) {
     }
 
     /**
-     * Scarica il file se manca, se è più vecchio di un mese o se [force]. `true` se c'è un file
+     * Scarica il file se manca, se è più vecchio di 14 giorni o se [force]. `true` se c'è un file
      * utilizzabile dopo il controllo.
      */
     suspend fun refresh(force: Boolean): Boolean = lock.withLock {
@@ -155,7 +155,7 @@ class StorePlacesRepository(context: Context) {
         const val TAG = "StorePlaces"
         const val URL_PLACES = "https://raw.githubusercontent.com/LoLler111/CantaCard/main/places/places.txt"
         const val KEY_LAST_CHECK = "lastCheck"
-        const val CHECK_INTERVAL_MS = 30L * 24 * 60 * 60 * 1000
+        const val CHECK_INTERVAL_MS = 14L * 24 * 60 * 60 * 1000
         const val MAX_BYTES = 8 * 1024 * 1024
 
         /** Meno negozi di così: file troncato o sbagliato, si tiene quello vecchio. */
