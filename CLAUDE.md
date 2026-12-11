@@ -95,6 +95,13 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   `docs/en/privacy.html`, linkate dal piè di pagina del sito e dalla riga "Informativa sulla privacy"
   delle impostazioni dell'app (`R.string.privacy_url`, diverso per lingua). **Va aggiornata a ogni
   nuova connessione di rete, permesso o dato salvato** (e così il modulo "Sicurezza dei dati" del Play).
+  Indicizzazione su Google (11/12/2026, richiesta dell'utente): proprietà "Prefisso URL"
+  `https://loller111.github.io/CantaCard/` in Search Console, verificata col meta
+  `google-site-verification` in `docs/index.html` (**non toglierlo**, altrimenti la proprietà
+  decade); `link rel="canonical"` in home e privacy (IT/EN) e `docs/sitemap.xml` (con `hreflang`) da
+  inviare in Search Console: **aggiungere lì ogni nuova pagina pubblica**. `docs/t/` resta `noindex`
+  e fuori dalla sitemap. Niente `robots.txt`: Google lo legge solo nella radice di
+  `loller111.github.io`, che non è questo repo.
 - Google Play (08/12/2026, richiesta dell'utente, **in corso**): account sviluppatore personale
   `LoLler111` (non commerciante, email pubblica `cantacard.app@gmail.com`; Google mostra
   pubblicamente nome legale e paese, accettato dall'utente), identità verificata (confermato dall'utente il 09/12/2026).

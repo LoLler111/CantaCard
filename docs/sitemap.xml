@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://loller111.github.io/CantaCard/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://loller111.github.io/CantaCard/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loller111.github.io/CantaCard/en/"/>
+  </url>
+  <url>
+    <loc>https://loller111.github.io/CantaCard/en/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://loller111.github.io/CantaCard/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loller111.github.io/CantaCard/en/"/>
+  </url>
+  <url>
+    <loc>https://loller111.github.io/CantaCard/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://loller111.github.io/CantaCard/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loller111.github.io/CantaCard/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://loller111.github.io/CantaCard/en/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://loller111.github.io/CantaCard/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loller111.github.io/CantaCard/en/privacy.html"/>
+  </url>
+</urlset>
