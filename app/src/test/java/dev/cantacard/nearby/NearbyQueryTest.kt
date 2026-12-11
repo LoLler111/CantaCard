@@ -129,4 +129,26 @@ class NearbyQueryTest {
         assertTrue(NearbyQuery.shouldLearn(card("tigota", "tigota"), Fix(45.0, 7.0, 10f), stores))
         assertTrue(NearbyQuery.shouldLearn(card("conad", "conad"), here, null))
     }
+
+    @Test
+    fun catalogEntriesWithPlacesKeyUseTheirCategory() {
+        val places = StorePlaces.parse(
+            """
+            # cantacard-places 1 20261210
+            conad 45.46421 9.18951
+            pharmacy 45.46430 9.18960
+            library 41.90000 12.50000
+            """.trimIndent().reader().buffered(),
+        )!!.withKeys(mapOf("tesserasanitaria" to "pharmacy", "ricetta" to "pharmacy", "biblioteca" to "library"))
+        val here = Fix(45.46425, 9.18955, accuracy = 20f)
+        val cards = listOf(card("ts", "tesserasanitaria"), card("ricetta", "ricetta"), card("biblio", "biblioteca"), card("conad", "conad"))
+        assertEquals(setOf("ts", "ricetta", "conad"), NearbyQuery.near(cards, here, places, today = 100).toSet())
+        assertTrue(places.hasStore("tesserasanitaria"))
+        assertTrue(NearbyQuery.nearStore(card("ts", "tesserasanitaria"), here, places))
+        // In farmacia la tessera sanitaria è già spiegata: il luogo non si impara.
+        assertFalse(NearbyQuery.shouldLearn(card("ts", "tesserasanitaria"), here, places))
+        // Senza la mappa del catalogo la categoria non vale per nessuna tessera.
+        val plain = StorePlaces.parse("# cantacard-places 1 1\npharmacy 45.46430 9.18960".reader().buffered())!!
+        assertNull(plain.nearest("tesserasanitaria", 45.46425, 9.18955))
+    }
 }

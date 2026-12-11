@@ -1,5 +1,6 @@
 package dev.cantacard.ui.store
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,11 +57,13 @@ import dev.cantacard.data.Catalog
 import dev.cantacard.data.CatalogRepository.UpdateResult
 import dev.cantacard.data.Store
 import dev.cantacard.data.StoreQuery
+import dev.cantacard.image.StoreSymbols
 import dev.cantacard.ui.Brand
 import dev.cantacard.ui.SectionLabelStyle
 import dev.cantacard.ui.components.SearchField
 import dev.cantacard.ui.contentColorOn
 import dev.cantacard.ui.headerColor
+import dev.cantacard.ui.lighten
 import kotlinx.coroutines.launch
 
 /** Scelta fatta: un negozio del catalogo, oppure "Altro negozio" ([storeId] `null`). */
@@ -140,23 +143,32 @@ fun StorePickerScreen(
                             )
                         }
                     } else {
-                        item(key = "section") {
-                            Text(
-                                text = stringResource(R.string.store_section).uppercase(),
-                                style = SectionLabelStyle,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
-                            )
-                        }
-                        items(stores, key = { it.id }) { store ->
-                            StoreRow(
-                                store = store,
-                                selected = showSelection && store.id == selectedId,
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    onPick(StoreChoice(storeId = store.id, name = store.name))
-                                },
-                            )
+                        // Prima le poche tessere che non sono di un negozio (tessera sanitaria,
+                        // biblioteca...), così si vedono anche senza cercarle; poi i negozi.
+                        val (generic, shops) = stores.partition { it.generic }
+                        listOf(
+                            Triple("section-generic", R.string.store_section_generic, generic),
+                            Triple("section", R.string.store_section, shops),
+                        ).forEach { (key, title, group) ->
+                            if (group.isEmpty()) return@forEach
+                            item(key = key) {
+                                Text(
+                                    text = stringResource(title).uppercase(),
+                                    style = SectionLabelStyle,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
+                                )
+                            }
+                            items(group, key = { it.id }) { store ->
+                                StoreRow(
+                                    store = store,
+                                    selected = showSelection && store.id == selectedId,
+                                    onClick = {
+                                        focusManager.clearFocus()
+                                        onPick(StoreChoice(storeId = store.id, name = store.name))
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -299,9 +311,30 @@ private fun PickerRow(onClick: () -> Unit, selected: Boolean, content: @Composab
     }
 }
 
-/** Tondo pieno col colore del negozio e la sua iniziale (nessun logo incluso nell'APK). */
+/**
+ * Tondo pieno col colore del negozio e la sua iniziale (nessun logo incluso nell'APK); per le voci
+ * con un simbolo disegnato da noi ([StoreSymbols], es. la tessera sanitaria), il simbolo su un tondo
+ * chiaro del loro colore (su bianco sparirebbe nelle righe bianche).
+ */
 @Composable
 fun StoreBadge(store: Store, size: Dp, modifier: Modifier = Modifier) {
+    val symbol = StoreSymbols.drawable(store.symbol)
+    if (symbol != null) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(Color(store.color ?: CardColors.forName(store.name)).lighten(0.85f)),
+        ) {
+            Image(
+                painter = painterResource(symbol),
+                contentDescription = null,
+                modifier = Modifier.padding(size * 0.14f).fillMaxSize(),
+            )
+        }
+        return
+    }
     val background = Color(store.color ?: CardColors.forName(store.name))
     Box(
         contentAlignment = Alignment.Center,

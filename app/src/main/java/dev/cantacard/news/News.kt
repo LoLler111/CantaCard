@@ -24,6 +24,7 @@ data class NewsEntry(
 object News {
 
     val entries: List<NewsEntry> = listOf(
+        NewsEntry(20, "0.4.9", "2026-12-11", R.array.news_0_4_9),
         NewsEntry(19, "0.4.8", "2026-12-10", R.array.news_0_4_8),
         NewsEntry(18, "0.4.7", "2026-12-10", R.array.news_0_4_7),
         NewsEntry(17, "0.4.6", "2026-12-09", R.array.news_0_4_6),

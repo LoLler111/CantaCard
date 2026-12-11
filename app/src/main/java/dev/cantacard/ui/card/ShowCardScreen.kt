@@ -101,7 +101,7 @@ fun ShowCardScreen(
     /** "Aggiungi alla schermata Home", `null` se il launcher non lo permette. */
     onPin: (() -> Unit)? = null,
     /** Link per "Condividi", `null` se la tessera non si può condividere (formato sconosciuto). */
-    shareLink: (suspend () -> String)? = null,
+    shareLink: (suspend () -> ShareLink)? = null,
     /** "Nuovo" accanto a "Condividi": letto solo quando si apre il menu. */
     isShareNew: () -> Boolean = { false },
 ) {

@@ -17,6 +17,7 @@ import dev.cantacard.image.ImageStore
 import dev.cantacard.image.Bitmaps
 import dev.cantacard.image.IconColors
 import dev.cantacard.image.ImageLoader
+import dev.cantacard.image.StoreSymbols
 import java.io.IOException
 import java.io.File
 import android.graphics.Bitmap
@@ -283,12 +284,29 @@ fun EditCardScreen(
         }
     }
 
+    /** Il simbolo incluso nell'app (voci senza sito, es. la tessera sanitaria) come icona. */
+    fun useSymbol(symbol: String) {
+        val bitmap = StoreSymbols.render(context, symbol) ?: return
+        scope.launch {
+            if (usePending(bitmap)) pendingSiteIcon = true // automatica come quella dal sito
+            iconStatus = IconStatus.IDLE
+        }
+    }
+
+    /** Icona del negozio scelto: dal sito, o il simbolo incluso nell'app per le voci senza sito. */
+    fun storeIcon(newStore: Store?) {
+        val domain = newStore?.domain
+        when {
+            domain != null -> fetchIcon(domain, newStore.icon)
+            StoreSymbols.isKnown(newStore?.symbol) -> useSymbol(newStore!!.symbol!!)
+        }
+    }
+
     // Negozio scelto dal catalogo prima di aprire il modulo: icona scaricata da sola, una volta.
     LaunchedEffect(Unit) {
-        val domain = store?.domain
-        if (original == null && !autoIconDone && domain != null && cropSource == null) {
+        if (original == null && !autoIconDone && cropSource == null) {
             autoIconDone = true
-            fetchIcon(domain, store?.icon)
+            storeIcon(store)
         }
     }
 
@@ -302,8 +320,7 @@ fun EditCardScreen(
             if (newName != null && (name.isBlank() || name.trim() == oldName)) name = newName
             newStore?.format?.let { if (number.isBlank()) formatName = it.name }
             // Cambio negozio: nuova icona, ma senza mai sostituire una foto della tessera.
-            val domain = newStore?.domain
-            if (changed && domain != null && cardImage?.isPhoto != true) fetchIcon(domain, newStore?.icon)
+            if (changed && cardImage?.isPhoto != true) storeIcon(newStore)
         }
     }
     /**
@@ -324,8 +341,7 @@ fun EditCardScreen(
         storeId = shared.storeId
         (shared.name ?: newStore?.name)?.let { name = it }
         colorChoice = shared.color
-        val domain = newStore?.domain
-        if (changed && domain != null && cardImage?.isPhoto != true) fetchIcon(domain, newStore?.icon)
+        if (changed && cardImage?.isPhoto != true) storeIcon(newStore)
     }
 
     val cameraLauncher = rememberLauncherForActivityResult(PhotoActivity.Contract()) { path ->

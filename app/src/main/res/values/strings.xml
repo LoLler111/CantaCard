@@ -148,6 +148,7 @@
     <string name="store_other_hint">Qualsiasi tessera: nome e codice li inserisci tu</string>
     <string name="store_other_named">Usa «%1$s» come nome</string>
     <string name="store_section">Negozi</string>
+    <string name="store_section_generic">Altre tessere</string>
     <string name="store_no_results">Nessun negozio in catalogo per «%1$s»</string>
     <string name="store_selected">Selezionato</string>
     <string name="field_store">Negozio</string>
@@ -182,6 +183,7 @@
     <!-- Condivisione di una tessera con un'altra persona (link e QR) -->
     <string name="share_card">Condividi</string>
     <string name="share_card_title">Condividi la tessera</string>
+    <string name="share_card_personal">Attenzione: questa tessera contiene dati personali, come il codice fiscale. Chi riceve il link o inquadra il QR li vede: mandala solo a persone di cui ti fidi.</string>
     <string name="share_card_hint">Chi la riceve inquadra il QR con la fotocamera, o con «Scansiona» mentre aggiunge una tessera in CantaCard, oppure apre il link. Foto e note restano solo sul tuo telefono.</string>
     <string name="share_card_send">Invia il link</string>
     <string name="share_card_text">Ti mando la tessera %1$s: apri il link con CantaCard per aggiungerla.\n%2$s</string>
@@ -319,7 +321,7 @@
     <string name="settings_section_nearby">Tessere vicine</string>
     <string name="nearby_intro">In cima alla lista le tessere dei negozi in cui ti trovi. La posizione si legge solo quando apri la lista o una tessera.</string>
     <string name="nearby_stores_title">Negozi delle catene</string>
-    <string name="nearby_stores_body">Riconosce i punti vendita delle catene del catalogo con le posizioni di OpenStreetMap (circa 260 KB, scaricate una volta e ricontrollate ogni mese)</string>
+    <string name="nearby_stores_body">Riconosce i punti vendita delle catene del catalogo, le farmacie (per la tessera sanitaria) e le biblioteche con le posizioni di OpenStreetMap (meno di 500 KB, scaricate una volta e ricontrollate ogni mese)</string>
     <string name="nearby_learned_title">Impara dove usi le tessere</string>
     <string name="nearby_learned_body">Ricorda i negozi in cui apri una tessera in almeno due giorni diversi, anche quelli che OpenStreetMap non conosce. Se compare nel posto sbagliato, tienila premuta in \"Qui vicino\".</string>
     <string name="nearby_stores">Posizioni di %1$s negozi, dati del %2$s</string>
@@ -351,6 +353,11 @@
     <string name="news_version">Versione %1$s</string>
     <string name="news_latest">Nuova</string>
     <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_4_9">
+        <item>Altre tessere: nella scelta del negozio, sopra i negozi, trovi tessera sanitaria, ricetta elettronica, biblioteca, palestra e piscina, musei, tessera universitaria, del donatore e associativa.</item>
+        <item>Tessera sanitaria: celeste, con il suo simbolo e il formato del codice a barre già impostato. Con le Tessere vicine compare quando sei in farmacia, come la ricetta; la tessera della biblioteca quando sei in biblioteca.</item>
+        <item>Dati personali: se una tessera contiene il codice fiscale, «Condividi» ti avvisa prima di mandarla a qualcuno.</item>
+    </string-array>
     <string-array name="news_0_4_8">
         <item>45 catene in più nel catalogo: ora sono 146, tra cui Opportunity, Giunti al Punto, Thun, Geox, Deichmann, Pepco, Pandora e Shell.</item>
         <item>«Qui vicino» sempre in vista: se la posizione arriva quando la lista è già aperta, la riga compare in cima invece di restare nascosta sopra.</item>

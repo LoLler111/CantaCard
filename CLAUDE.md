@@ -21,7 +21,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10; 154 voci nella versione 11, con 8 "Altre tessere"), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -159,6 +159,30 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   novità**: voce in cima a `News.entries` con la data di uscita e `string-array` in italiano e
   inglese (il test `NewsTest` controlla ordine, date e che la voce più nuova non superi
   `versionCode`); compilare anche "Novità di questa versione" nella Play Console.
+- Altre tessere (10/12/2026, idea di un collega dell'utente, **non ancora uscita**, provata solo
+  sull'emulatore; versione portata a **0.4.9** (versionCode 20) con la voce in `News.entries` del
+  11/12/2026, da correggere con la data vera all'uscita; note per GitHub e testo per la Play Console
+  ancora da scrivere; sito aggiornato: tessera sanitaria nel telefono disegnato, "Non solo negozi",
+  farmacie e biblioteche nelle Tessere vicine e nei permessi, domanda sulla tessera sanitaria):
+  catalogo versione 11 con 8 voci che non sono negozi (`"generic": true`): Tessera sanitaria,
+  Ricetta elettronica, Biblioteca, Palestra e piscina, Musei, Tessera universitaria, Tessera del
+  donatore, Tessera associativa (vedi "Catalogo negozi"). Nella scelta del negozio sono nella
+  sezione **"Altre tessere"**, sopra "Negozi" (anche durante la ricerca). **Avviso su "Condividi"**
+  (`ui.card.ShareLink`, `data.PersonalData`) per le voci `"personal": true` (tessera sanitaria,
+  ricetta, universitaria, donatore) e per ogni codice che contiene un **codice fiscale** (anche
+  aggiunto come "Altro negozio"): riquadro rosso nel dialogo, la condivisione resta possibile.
+  **Tessere vicine**: le voci con `"places"` si cercano in `places/places.txt` per categoria
+  (`pharmacy` = farmacie OSM per tessera sanitaria e ricetta, `library` = biblioteche) invece che per
+  id (`StorePlaces.withKeys`, `Catalog.placeKeys`, letti da `Nearby` solo con i punti vendita
+  accesi); `tools/osm` estrae `amenity=pharmacy`/`library` anche senza nome e scrive le righe una
+  volta sola per categoria. Il file con farmacie e biblioteche arriva col prossimo
+  `osm-places.yml` (Geofabrik non è raggiungibile dalla sessione cloud): stimati ~23.000 luoghi in
+  più, meno di 500 KB compressi; le versioni precedenti dell'app ignorano quelle righe. Informativa
+  sulla privacy aggiornata (farmacie e biblioteche nel file delle posizioni, avviso su "Condividi").
+  **Logo della tessera sanitaria**: quello ufficiale no; c'è un simbolo disegnato da noi e la
+  tessera è celeste (vedi "Versione 11" sotto "Catalogo negozi"). Provato sull'emulatore
+  l'11/12/2026: sezione "Altre tessere", ricerca per alias, Code 39, simbolo, avviso su "Condividi".
+  Non ancora provata la riga "Qui vicino" con le farmacie (serve `places.txt` nuovo su `main`).
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
@@ -237,7 +261,8 @@ CantaCard/
 │   └── stores.json            # sorgente unica del catalogo: inclusa negli asset dell'APK
 │                              # (srcDir Gradle) e servita raw da GitHub per l'aggiornamento
 ├── places/
-│   └── places.txt             # punti vendita OSM (tessere vicine): solo servito raw, MAI nell'APK
+│   └── places.txt             # punti vendita OSM, farmacie e biblioteche (tessere vicine): solo
+│                              # servito raw, MAI nell'APK
 ├── tools/
 │   ├── osm/                   # estrazione dei punti vendita da OSM (extract, match, check_places)
 │   └── sitecheck/             # verifica dei siti delle catene candidate per il catalogo
@@ -390,7 +415,31 @@ CantaCard/
   Timberland, Tally Weijl, Bluespirit, Guess (403), Bata, AW LAB (nessuna risposta), Tamoil e
   Scarpe&Scarpe (certificato non verificabile). Repsol esclusa: la rete italiana è stata venduta a
   Tamoil nel 2021 (in OSM restano distributori col vecchio marchio).
-- Stato attuale: `format` vuoto per tutti (nessuno certo; vale quello scansionato). `domain` vuoto per
+- Versione 11 (10/12/2026, richiesta dell'utente): **"Altre tessere"**, voci che non sono negozi
+  (`"generic": true`, dominio vuoto, quindi nessuna icona dal sito; colore scelto da noi; alias anche
+  in inglese per la ricerca): `tesserasanitaria` (formato `CODE_39`: il codice a barre sul retro
+  della tessera sanitaria è il codice fiscale in Code 39; `personal`, `places: pharmacy`),
+  `ricetta` (promemoria della ricetta elettronica; `personal`, `places: pharmacy`), `biblioteca`
+  (`places: library`), `palestra`, `musei`, `universita` (`personal`), `donatore` (`personal`),
+  `associazione`. Campi nuovi, ignorati dalle versioni precedenti dell'app (che mostrano queste voci
+  in mezzo ai negozi): `generic` (sezione "Altre tessere"), `personal` (avviso su "Condividi"),
+  `places` (categoria di luoghi in `places.txt`, `[a-z0-9_]+`, mai uguale a un id: lo controllano
+  `bundledCatalogIsValid` e `match.py`; categorie note in `CATEGORIES` di `tools/osm/match.py` ed
+  `extract.py`). In `tools/osm/match.py` le voci `generic` non si abbinano per nome ("Farmacia",
+  "AVIS" non sono insegne). **Nessun logo ufficiale** per la tessera sanitaria: oltre alla regola
+  "nessun logo nell'APK", l'emblema della Repubblica e i marchi del Ministero/Sistema TS non sono
+  usabili da un'app privata. Al loro posto (11/12/2026, richiesta dell'utente) un **simbolo disegnato
+  da noi**: campo `symbol` (`[a-z0-9_]+`), oggi solo `"health"` = cuore celeste con croce bianca
+  arrotondata (`res/drawable/symbol_health.xml`; non la croce rossa, emblema protetto).
+  `image.StoreSymbols` lo disegna a 256 px e il modulo lo salva come icona della tessera quando si
+  sceglie la voce (come l'icona dal sito, `siteIcon`), così compare anche in widget, scorciatoie,
+  backup, sincronizzazione e nelle versioni dell'app che non conoscono il campo; nella scelta del
+  negozio è su un tondo chiaro del colore della voce. Un simbolo sconosciuto all'app resta
+  l'iniziale; `bundledCatalogIsValid` controlla che quelli del catalogo siano inclusi. Colore della
+  tessera sanitaria **celeste `#3591D5`** (scelta dell'utente, come la tessera vera; verde
+  `#2E7D32` in `formerColors`).
+- Stato attuale: `format` vuoto per tutti i negozi (nessuno certo; vale quello scansionato); solo la
+  tessera sanitaria ha `CODE_39`. `domain` vuoto per
   Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la
   fedeltà passa da PAYBACK). Trony = `trony.it` dalla versione 2. I colori sono approssimati dal sito o
   dal marchio. Chi aggiorna il catalogo deve alzare `version`; il test `bundledCatalogIsValid` lo valida.
