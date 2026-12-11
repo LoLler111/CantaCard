@@ -161,8 +161,9 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   `versionCode`); compilare anche "Novità di questa versione" nella Play Console.
 - Altre tessere (10/12/2026, idea di un collega dell'utente, **non ancora uscita**, provata solo
   sull'emulatore; versione portata a **0.4.9** (versionCode 20) con la voce in `News.entries` del
-  11/12/2026, da correggere con la data vera all'uscita; note per GitHub e testo per la Play Console
-  ancora da scrivere; sito aggiornato: tessera sanitaria nel telefono disegnato, "Non solo negozi",
+  11/12/2026; **uscita l'11/12/2026** su GitHub (pre-release, scelta dell'utente: prima release su
+  GitHub dalla 0.4.5, le note riassumono anche 0.4.6–0.4.8) e come AAB per il test chiuso; note in
+  `.github/release-notes/v0.4.9.md` e `play/release-notes/0.4.9.txt`; sito aggiornato: tessera sanitaria nel telefono disegnato, "Non solo negozi",
   farmacie e biblioteche nelle Tessere vicine e nei permessi, domanda sulla tessera sanitaria):
   catalogo versione 11 con 8 voci che non sono negozi (`"generic": true`): Tessera sanitaria,
   Ricetta elettronica, Biblioteca, Palestra e piscina, Musei, Tessera universitaria, Tessera del

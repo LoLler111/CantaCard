@@ -1,0 +1,12 @@
+<it-IT>
+• Altre tessere: tessera sanitaria, ricetta elettronica, biblioteca, palestra, musei e altre, sopra i negozi nella scelta.
+• Tessera sanitaria celeste, col suo simbolo e il formato del codice già impostato.
+• Tessere vicine anche in farmacia e in biblioteca.
+• «Condividi» ti avvisa se la tessera contiene il codice fiscale.
+</it-IT>
+<en-US>
+• Other cards: Italian health card, e-prescription, library, gym, museums and more, above the stores when choosing.
+• Light blue health card with its own symbol and the barcode format already set.
+• Nearby cards at pharmacies and libraries too.
+• "Share" warns you if a card contains a tax code.
+</en-US>
