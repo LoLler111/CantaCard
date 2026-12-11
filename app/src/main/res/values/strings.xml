@@ -343,6 +343,11 @@
     <string name="nearby_osm">Posizioni dei negozi © contributori di OpenStreetMap (ODbL)</string>
     <string name="nearby_precise_needed">Serve la posizione precisa: quella approssimativa non distingue un negozio dall\'altro</string>
     <string name="nearby_permission_denied">Senza il permesso di posizione le tessere vicine restano spente. Puoi concederlo nelle impostazioni di Android.</string>
+    <string name="nearby_invite_title">Le tessere dei negozi qui vicino</string>
+    <string name="nearby_invite_body">Quando sei in un negozio, la sua tessera compare qui in cima. Usa la posizione precisa, che non esce dal telefono, e le posizioni dei negozi di OpenStreetMap (meno di 500 KB).</string>
+    <string name="nearby_invite_enable">Attiva</string>
+    <string name="nearby_invite_dismiss">Non mi interessa</string>
+    <string name="nearby_invite_off">Tessere vicine spente: puoi attivarle quando vuoi dalle impostazioni</string>
 
     <!-- Solo build di debug -->
     <string name="debug_add_samples">Aggiungi tessere di prova</string>

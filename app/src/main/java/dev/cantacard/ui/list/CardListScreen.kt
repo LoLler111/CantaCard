@@ -118,6 +118,10 @@ fun CardListScreen(
     /** Tessere della riga presenti solo per un luogo imparato: tenendole premute, "Non mostrarla qui". */
     nearbyHideable: Set<String> = emptySet(),
     onHideNearby: (Card) -> Unit = {},
+    /** Invito ad attivare le tessere vicine (permesso di posizione non ancora concesso). */
+    nearbyInvite: Boolean = false,
+    onNearbyEnable: () -> Unit = {},
+    onNearbyDismiss: () -> Unit = {},
     /** Novità non ancora lette: pallino sul ⋮ e accanto a "Impostazioni". */
     newsUnseen: Boolean = false,
 ) {
@@ -240,6 +244,10 @@ fun CardListScreen(
                         nearby = if (unfiltered) nearby else emptyList(),
                         nearbyHideable = nearbyHideable,
                         onHideNearby = onHideNearby,
+                        // L'invito sta dove comparirà la riga, con le stesse regole (niente ricerca né filtri).
+                        nearbyInvite = unfiltered && nearbyInvite && nearby.isEmpty(),
+                        onNearbyEnable = onNearbyEnable,
+                        onNearbyDismiss = onNearbyDismiss,
                         grouped = grouped,
                         dragFavorites = unfiltered && favoritesManual,
                         dragOthers = unfiltered && othersManual,
@@ -450,6 +458,9 @@ private fun CardGrid(
     nearby: List<Card>,
     nearbyHideable: Set<String>,
     onHideNearby: (Card) -> Unit,
+    nearbyInvite: Boolean,
+    onNearbyEnable: () -> Unit,
+    onNearbyDismiss: () -> Unit,
     grouped: Boolean,
     dragFavorites: Boolean,
     dragOthers: Boolean,
@@ -468,7 +479,8 @@ private fun CardGrid(
     // della misura precedente (senza la riga), e requestScrollToItem vale per la prossima misura,
     // quella che la aggiunge. Con un LaunchedEffect lo scorrimento arrivava dopo e dipendeva da
     // quando girava rispetto alla misura: la riga restava nascosta sopra.
-    val hasNearby = nearby.isNotEmpty()
+    // Lo stesso per l'invito ad attivarle, che arriva anche lui dopo (serve leggere il catalogo).
+    val hasNearby = nearby.isNotEmpty() || nearbyInvite
     val shownNearby = remember { booleanArrayOf(hasNearby) }
     if (hasNearby != shownNearby[0]) {
         shownNearby[0] = hasNearby
@@ -489,7 +501,11 @@ private fun CardGrid(
             .navigationBarsPadding()
             .then(if (dragFavorites || dragOthers) Modifier.gridReorder(drag, haptic) else Modifier),
     ) {
-        if (hasNearby) {
+        if (nearbyInvite) {
+            item(key = NEARBY_INVITE_KEY, span = { GridItemSpan(maxLineSpan) }) {
+                NearbyInvite(onNearbyEnable, onNearbyDismiss, Modifier.animateItem())
+            }
+        } else if (nearby.isNotEmpty()) {
             // Chiave che non è l'id di una tessera: il trascinamento non la prende, e la pressione
             // prolungata resta a "Non mostrarla qui".
             item(key = NEARBY_KEY, span = { GridItemSpan(maxLineSpan) }) {
@@ -623,6 +639,7 @@ private fun NearbyCardsRow(
 private val NEARBY_CARD_WIDTH = 136.dp
 private val GRID_SIDE_PADDING = 16.dp
 private const val NEARBY_KEY = "nearby-row"
+private const val NEARBY_INVITE_KEY = "nearby-invite"
 
 /** Filtri sotto l'intestazione: tutte, ogni etichetta, le archiviate. */
 @Composable

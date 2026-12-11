@@ -103,7 +103,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
   <p>Used only to scan a card's barcode or take a photo of it, when you ask. Images are processed on the
   phone; only the cropped photo you decide to keep is saved.</p>
   <h3>Precise location</h3>
-  <p>Used only for "Nearby cards", which stays off until you turn it on in the settings. The location is
+  <p>Used only for "Nearby cards". The permission is requested only when you turn them on, by tapping
+  "Turn on" in the invitation at the top of the list or in the settings; without it the feature does nothing. The location is
   read only when you open the list or a card, never in the background, and is compared on the phone with
   store locations: it is never sent to anyone. With "Learn where you use your cards" the app remembers, on
   the phone, the approximate places (about 50 metres) where you open each card; you can delete them at any
@@ -121,7 +122,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
     or has no image, the app downloads the icon directly from that store's website.</li>
     <li><strong>Store catalogue.</strong> When you open the store picker, the app checks GitHub
     (raw.githubusercontent.com) for a newer catalogue.</li>
-    <li><strong>Store locations.</strong> Only if you turn on "Chain stores", the app downloads the list
+    <li><strong>Store locations.</strong> Only with "Chain stores" on (it is at first; you can turn it off in the settings) and after you
+    have granted the location permission, the app downloads the list
     of shops, pharmacies and libraries (OpenStreetMap data) from GitHub and checks it again at most every two weeks. Your location is
     not sent: the comparison happens on the phone.</li>
     <li><strong>New versions (only the version downloaded from GitHub).</strong> At start-up the app checks

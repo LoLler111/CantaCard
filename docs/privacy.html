@@ -103,7 +103,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
   <p>Serve solo a leggere il codice di una tessera o a fotografarla, quando lo chiedi tu. Le immagini
   vengono elaborate sul telefono; si salva solo la foto ritagliata che decidi di tenere.</p>
   <h3>Posizione precisa</h3>
-  <p>Serve solo per "Tessere vicine", che è spenta finché non la attivi nelle impostazioni. La posizione
+  <p>Serve solo per "Tessere vicine". Il permesso si chiede solo quando la attivi, toccando "Attiva"
+  nell'invito in cima alla lista o dalle impostazioni; senza permesso la funzione non fa nulla. La posizione
   si legge solo quando apri la lista o una tessera, mai in background, e si confronta sul telefono con
   le posizioni dei negozi: non viene inviata a nessuno. Con "Impara dove usi le tessere" l'app ricorda,
   sul telefono, i luoghi approssimati (circa 50 metri) in cui apri ogni tessera; li cancelli quando vuoi
@@ -123,7 +124,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
     negozio.</li>
     <li><strong>Catalogo dei negozi.</strong> Quando apri la scelta del negozio, l'app controlla su GitHub
     (raw.githubusercontent.com) se c'è un catalogo più recente.</li>
-    <li><strong>Posizioni dei negozi.</strong> Solo se attivi "Negozi delle catene", l'app scarica da
+    <li><strong>Posizioni dei negozi.</strong> Solo con "Negozi delle catene" acceso (lo è all'inizio, si spegne nelle impostazioni) e dopo che hai
+    concesso il permesso di posizione, l'app scarica da
     GitHub l'elenco dei punti vendita, delle farmacie e delle biblioteche (dati di OpenStreetMap) e lo ricontrolla al massimo ogni due
     settimane. La tua posizione non viene inviata: il confronto avviene sul telefono.</li>
     <li><strong>Nuove versioni (solo la versione scaricata da GitHub).</strong> All'avvio l'app controlla

@@ -2,6 +2,8 @@ package dev.cantacard.nearby
 
 import dev.cantacard.data.Card
 import dev.cantacard.data.CardPlace
+import dev.cantacard.data.Catalog
+import dev.cantacard.data.Store
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -150,5 +152,27 @@ class NearbyQueryTest {
         // Senza la mappa del catalogo la categoria non vale per nessuna tessera.
         val plain = StorePlaces.parse("# cantacard-places 1 1\npharmacy 45.46430 9.18960".reader().buffered())!!
         assertNull(plain.nearest("tesserasanitaria", 45.46425, 9.18955))
+    }
+
+    @Test
+    fun storesCanHelpOnlyWithCardsTheyRecognize() {
+        val catalog = Catalog(
+            1,
+            listOf(
+                Store("conad", "Conad"),
+                Store("tesserasanitaria", "Tessera sanitaria", generic = true, placesKey = "pharmacy"),
+                Store("palestra", "Palestra e piscina", generic = true),
+            ),
+        )
+        assertFalse(NearbyQuery.storesCanHelp(emptyList(), catalog))
+        // "Altro negozio", voce generica senza luoghi, negozio sparito dal catalogo, archiviata.
+        assertFalse(
+            NearbyQuery.storesCanHelp(
+                listOf(card("a"), card("b", "palestra"), card("c", "vecchio"), card("d", "conad", archived = true)),
+                catalog,
+            ),
+        )
+        assertTrue(NearbyQuery.storesCanHelp(listOf(card("a"), card("b", "conad")), catalog))
+        assertTrue(NearbyQuery.storesCanHelp(listOf(card("a", "tesserasanitaria")), catalog))
     }
 }

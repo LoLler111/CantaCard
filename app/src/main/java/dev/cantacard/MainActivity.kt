@@ -1,5 +1,6 @@
 package dev.cantacard
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
@@ -9,6 +10,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,12 +18,33 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.cantacard.nearby.Nearby
+import dev.cantacard.nearby.NearbySource
 import dev.cantacard.ui.CantaCardTheme
 import dev.cantacard.ui.list.CardListScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+
+    /**
+     * Permesso di posizione precisa chiesto dall'invito "Qui vicino" (mai all'avvio). Concesso: la
+     * riga si calcola subito. Negato, o solo approssimativo: "Negozi delle catene" si spegne, così
+     * l'invito non torna a ogni apertura (si riaccende dalle impostazioni).
+     */
+    private val locationRequest = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val app = app
+        if (app.nearby.locator.hasPermission()) {
+            app.appScope.launch(Dispatchers.IO) { app.nearby.onListStart() }
+        } else {
+            app.nearby.setEnabled(NearbySource.STORES, false)
+            val message = if (result[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
+                R.string.nearby_precise_needed
+            } else {
+                R.string.nearby_invite_off
+            }
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Finita la schermata di avvio verde (Theme.CantaCard.Launch), torna lo sfondo normale.
@@ -59,6 +82,14 @@ class MainActivity : ComponentActivity() {
                     nearbyIds = nearby.ids,
                     nearbyHideable = nearby.hideable,
                     onHideNearby = { card -> app.nearby.hideHere(card.id) },
+                    nearbyInvite = nearby.invite,
+                    // Android 12+: la posizione precisa si chiede sempre insieme a quella approssimativa.
+                    onNearbyEnable = {
+                        locationRequest.launch(
+                            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                        )
+                    },
+                    onNearbyDismiss = { app.nearby.setEnabled(NearbySource.STORES, false) },
                     newsUnseen = newsUnseen,
                 )
 

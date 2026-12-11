@@ -1,6 +1,7 @@
 package dev.cantacard.nearby
 
 import dev.cantacard.data.Card
+import dev.cantacard.data.Catalog
 import dev.cantacard.data.LearnedPlaces
 
 /** Posizione del telefono: coordinate e precisione in metri. */
@@ -75,6 +76,16 @@ object NearbyQuery {
     fun shouldLearn(card: Card, fix: Fix, stores: StorePlaces?): Boolean {
         val store = card.storeId?.let { stores?.nearest(it, fix.lat, fix.lon) } ?: return true
         return store > MIN_RADIUS_M
+    }
+
+    /**
+     * I punti vendita OSM possono riconoscere almeno una tessera attiva? Sì per i negozi del catalogo
+     * e per le "Altre tessere" con una categoria di luoghi (tessera sanitaria, biblioteca); no per
+     * "Altro negozio" e per le altre voci generiche (palestra, musei...). Senza tessere così l'invito
+     * ad attivare le tessere vicine non compare.
+     */
+    fun storesCanHelp(cards: List<Card>, catalog: Catalog): Boolean = cards.any { card ->
+        !card.archived && catalog.find(card.storeId)?.let { !it.generic || it.placesKey != null } == true
     }
 
     /** Distanze entro la stessa fascia (es. lo stesso centro commerciale) contano uguali. */

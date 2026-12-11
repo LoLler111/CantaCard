@@ -18,9 +18,16 @@ import java.time.LocalDate
 
 /**
  * Riga "Qui vicino": id delle tessere, quando è stata calcolata (`elapsedRealtime`) e quali sono
- * nella riga solo per un luogo imparato ([hideable]: per loro c'è "Non mostrarla qui").
+ * nella riga solo per un luogo imparato ([hideable]: per loro c'è "Non mostrarla qui"). Con
+ * [invite] al suo posto c'è l'invito ad attivarla: "Negozi delle catene" è acceso di default, ma
+ * manca ancora il permesso di posizione.
  */
-data class NearbyRow(val ids: List<String> = emptyList(), val at: Long = 0L, val hideable: Set<String> = emptySet())
+data class NearbyRow(
+    val ids: List<String> = emptyList(),
+    val at: Long = 0L,
+    val hideable: Set<String> = emptySet(),
+    val invite: Boolean = false,
+)
 
 /** Le due fonti delle tessere vicine, ognuna col suo interruttore nelle impostazioni (scelta dell'utente). */
 enum class NearbySource {
@@ -32,8 +39,11 @@ enum class NearbySource {
 }
 
 /**
- * Tessere vicine (facoltative: due fonti, [NearbySource], spente finché l'utente non le attiva
- * dalle impostazioni; la riga c'è se ne è accesa almeno una):
+ * Tessere vicine (facoltative: due fonti, [NearbySource], ognuna col suo interruttore nelle
+ * impostazioni; la riga c'è se ne è accesa almeno una). "Negozi delle catene" è acceso di default
+ * (scelta dell'utente dell'11/12/2026), ma senza il permesso di posizione non fa niente: niente
+ * download, niente posizione; la lista mostra solo l'invito ad attivarla ([NearbyRow.invite]), che
+ * chiede il permesso. "Impara dove usi le tessere" resta spento finché l'utente non lo accende.
  * - all'apertura della lista, le tessere dei negozi vicini nella riga "Qui vicino" (`CantaCardApp.nearbyCards`);
  * - all'apertura di una tessera, il luogo viene annotato ([onCardShown]) se i punti vendita OSM non
  *   lo spiegano già (catene regionali, "Altro negozio").
@@ -57,7 +67,7 @@ class Nearby(
     private val catalog: () -> CatalogRepository,
 ) {
     private val prefs = context.getSharedPreferences("nearby", Context.MODE_PRIVATE)
-    private val _stores = MutableStateFlow(prefs.getBoolean(KEY_STORES, false))
+    private val _stores = MutableStateFlow(prefs.getBoolean(KEY_STORES, DEFAULT_STORES))
     private val _learned = MutableStateFlow(prefs.getBoolean(KEY_LEARNED, false))
 
     val locator = Locator(context)
@@ -115,14 +125,32 @@ class Nearby(
      */
     fun onListStart() {
         listJob?.cancel()
-        if (!anyEnabled || !locator.hasPermission()) {
+        if (!anyEnabled) {
             row.value = NearbyRow()
             return
         }
         val useStores = _stores.value
+        if (!locator.hasPermission()) {
+            // Senza permesso niente posizione né download: al massimo l'invito ad attivarla, solo a chi
+            // ha tessere che i punti vendita possono riconoscere. Un invito già mostrato resta fino
+            // alla risposta (non sparisce e ricompare a ogni apertura della lista).
+            if (!row.value.invite) row.value = NearbyRow()
+            if (useStores) {
+                listJob = scope.launch(Dispatchers.Default) {
+                    val all = cards.cards.filterNotNull().first()
+                    val catalog = catalog().catalog.filterNotNull().first()
+                    row.value = NearbyRow(invite = NearbyQuery.storesCanHelp(all, catalog))
+                }
+            } else {
+                row.value = NearbyRow()
+            }
+            return
+        }
+        // Permesso appena concesso dall'invito: l'invito sparisce subito, la riga arriva con la posizione.
+        if (row.value.invite) row.value = NearbyRow()
         val useLearned = _learned.value
         listJob = scope.launch(Dispatchers.Default) {
-            if (useStores) launch { stores.refresh(force = false) }
+            val download = if (useStores) async { stores.refresh(force = false) } else null
             val quick = recentFix(LIST_MAX_AGE_MS) ?: locator.lastKnown(LIST_MAX_AGE_MS, LIST_MAX_ACCURACY)
             val fresh = if (quick == null || quick.accuracy > GOOD_ACCURACY) {
                 async { locator.current(LIST_TIMEOUT_MS) }
@@ -134,7 +162,12 @@ class Nearby(
             // Punti vendita riletti a ogni posizione (sono in memoria): al primo uso il file può
             // arrivare mentre si aspetta il GPS.
             suspend fun show(fix: Fix) {
-                val places = if (useStores) loadStores() else null
+                var places = if (useStores) loadStores() else null
+                // Primo uso (appena attivata dall'invito): il file non c'è ancora, si aspetta il download.
+                if (useStores && places == null && download != null) {
+                    download.await()
+                    places = loadStores()
+                }
                 val ids = NearbyQuery.near(all, fix, places, today, useLearned)
                 val hideable = all.filter { it.id in ids && !NearbyQuery.nearStore(it, fix, places) }.map { it.id }.toSet()
                 rowFix = fix
@@ -210,6 +243,9 @@ class Nearby(
         }
 
         private const val KEY_STORES = "stores"
+
+        /** "Negozi delle catene" acceso finché l'utente non lo spegne (scelta dell'utente dell'11/12/2026). */
+        private const val DEFAULT_STORES = true
         private const val KEY_LEARNED = "learned"
 
         /** Attesa massima di una posizione nuova per la riga (il GPS a freddo ci mette qualche secondo). */
