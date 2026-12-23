@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.view.KeyEvent
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -120,8 +120,15 @@ class MultiAddTest {
 
     private fun waitFor(text: String) = compose.waitUntil(TIMEOUT) { compose.onAllNodesWithTextExists(text) }
 
+    /**
+     * Indietro nella schermata aperta. Non come tasto fisico: mandato appena il modulo compare può
+     * perdersi (finestra ancora senza focus) o chiudere solo la tastiera, e il test fallisce ogni tanto.
+     */
     private fun pressBack() {
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val open = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).single()
+            (open as ComponentActivity).onBackPressedDispatcher.onBackPressed()
+        }
         compose.waitForIdle()
     }
 
