@@ -269,7 +269,7 @@ private fun Header(
 }
 
 @Composable
-private fun OtherStoreRow(query: String, selected: Boolean, onClick: () -> Unit) {
+internal fun OtherStoreRow(query: String, selected: Boolean, onClick: () -> Unit) {
     PickerRow(onClick = onClick, selected = selected) {
         Box(
             contentAlignment = Alignment.Center,
@@ -326,8 +326,12 @@ private fun MultiPhotoRow(onClick: () -> Unit) {
 }
 
 @Composable
-private fun StoreRow(store: Store, selected: Boolean, onClick: () -> Unit) {
-    val logo = rememberStoreLogo(store)
+internal fun StoreRow(
+    store: Store,
+    selected: Boolean,
+    onClick: () -> Unit,
+    logo: ImageBitmap? = rememberStoreLogo(store),
+) {
     val background = remember(store, logo) { Color(storeRowColor(store, logo)) }
     PickerRow(onClick = onClick, selected = selected, background = background) {
         StoreBadge(store, 44.dp, logo = logo, onColor = true)
@@ -353,7 +357,7 @@ private fun storeRowColor(store: Store, logo: ImageBitmap?): Int =
  * colore e, se scelta, ha un bordo spesso; senza, i colori del tema.
  */
 @Composable
-private fun PickerRow(
+internal fun PickerRow(
     onClick: () -> Unit,
     selected: Boolean,
     background: Color? = null,

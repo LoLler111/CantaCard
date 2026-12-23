@@ -107,6 +107,7 @@ import dev.cantacard.ui.components.SearchField
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import dev.cantacard.ui.headerColor
+import dev.cantacard.ui.store.StoreChoice
 import dev.cantacard.ui.snowflakes
 import dev.cantacard.ui.TitleFont
 import dev.cantacard.ui.FestiveHats
@@ -125,6 +126,8 @@ fun CardListScreen(
     onFavoritesOrderChange: (SortOrder) -> Unit,
     onOpen: (Card) -> Unit,
     onAdd: () -> Unit,
+    /** Da una ricerca senza risultati: aggiunta con il negozio (o il nome) già scelto. */
+    onAddStore: (StoreChoice) -> Unit,
     onRestore: () -> Unit,
     onImport: () -> Unit,
     /** Dal sottotitolo: ultimo salvataggio o invito al backup. */
@@ -283,7 +286,7 @@ fun CardListScreen(
                         onMove = { group, from, to -> repository.setRanks(CardQuery.reorder(group, from, to)) },
                     )
                 }
-                visible.isEmpty() && query.isNotBlank() -> NoResults(query)
+                visible.isEmpty() && query.isNotBlank() -> SearchMissList(query, all, onOpen = onOpen, onAdd = onAddStore)
                 visible.isEmpty() -> NoCardsHere()
                 else -> {
                     // Trascinamento nella griglia solo con tutte le tessere in vista (niente ricerca né filtri).
@@ -961,28 +964,5 @@ private fun CardStackIllustration() {
                     .aspectRatio(CARD_RATIO),
             )
         }
-    }
-}
-
-@Composable
-private fun NoResults(query: String) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 64.dp, start = 32.dp, end = 32.dp),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_search),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(48.dp),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.list_no_results, query.trim()),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-        )
     }
 }

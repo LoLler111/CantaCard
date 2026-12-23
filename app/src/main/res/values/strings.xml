@@ -17,6 +17,10 @@
     <string name="list_empty_body">Aggiungi le tue tessere fedeltà: le mostri alla cassa in un attimo, anche senza connessione.</string>
     <string name="list_empty_cta">Aggiungi la prima tessera</string>
     <string name="list_no_results">Nessuna tessera per «%1$s»</string>
+    <string name="search_add_title">Vuoi aggiungerla?</string>
+    <string name="search_add_another_title">Vuoi aggiungerne un\'altra?</string>
+    <string name="search_owned_archived">Archiviata</string>
+    <string name="search_owned_open">Apri la tessera</string>
     <plurals name="list_header_count">
         <item quantity="one">%d tessera</item>
         <item quantity="other">%d tessere</item>

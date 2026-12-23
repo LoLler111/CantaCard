@@ -17,16 +17,18 @@ import kotlinx.coroutines.withContext
  * Logo di [store] per la scelta del negozio: subito la copia in cache (anche vecchia), poi, se manca
  * o ha più di 30 giorni, quella scaricata dal sito ([dev.cantacard.image.StoreLogos]). Il download
  * parte solo per le righe che restano sullo schermo per un attimo: scorrendo veloce si annulla.
+ * Con [download] spento, solo la copia in cache (nessuna rete).
  * `null` = nessun logo (si mostra l'iniziale).
  */
 @Composable
-fun rememberStoreLogo(store: Store): ImageBitmap? {
+fun rememberStoreLogo(store: Store, download: Boolean = true): ImageBitmap? {
     val logos = LocalContext.current.app.storeLogos
     val file = remember(store.id, store.domain) { logos.file(store) }
     val logo by produceState(initialValue = file?.let(ImageLoader::cached)?.bitmap, store.id, file) {
         if (file == null) return@produceState
         val loadedAt = withContext(Dispatchers.IO) { file.takeIf { it.isFile }?.lastModified() }
         if (loadedAt != null) value = ImageLoader.load(file)?.bitmap
+        if (!download) return@produceState
         delay(FETCH_DELAY_MS)
         val fresh = logos.fetch(store) ?: return@produceState
         val modified = withContext(Dispatchers.IO) { fresh.lastModified() }

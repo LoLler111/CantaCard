@@ -16,6 +16,10 @@
     <string name="list_empty_body">Add your loyalty cards: show them at the checkout in a moment, even offline.</string>
     <string name="list_empty_cta">Add your first card</string>
     <string name="list_no_results">No cards for “%1$s”</string>
+    <string name="search_add_title">Add it?</string>
+    <string name="search_add_another_title">Add another one?</string>
+    <string name="search_owned_archived">Archived</string>
+    <string name="search_owned_open">Open the card</string>
     <plurals name="list_header_count">
         <item quantity="one">%d card</item>
         <item quantity="other">%d cards</item>

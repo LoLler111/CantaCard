@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
                     onImport = backup::importFromApp,
                     onOpen = { card -> startActivity(ShowCardActivity.intent(this, card.id, fromList = true)) },
                     onAdd = { startActivity(StorePickerActivity.add(this)) },
+                    onAddStore = { choice -> startActivity(EditCardActivity.add(this, choice.storeId, choice.name)) },
                     onRestore = backup::restore,
                     onSync = { showSync = true },
                     onSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
