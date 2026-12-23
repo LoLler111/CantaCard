@@ -1,0 +1,8 @@
+<it-IT>
+• Tessere OVS: il codice ora è completo anche se il numero è stato scritto a mano. Vale anche per le tessere già salvate, non devi fare niente.
+• Durante le feste la neve scende anche sulla tessera aperta, sempre dietro il codice.
+</it-IT>
+<en-US>
+• OVS cards: the code is now complete even if the number was typed in. This includes cards you have already saved, with nothing to do.
+• During the holidays snow also falls on the open card, always behind the code.
+</en-US>

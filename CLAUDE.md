@@ -252,7 +252,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   (impostazioni e Novità, scelta del negozio, modulo) hanno fiocchi fermi (`Modifier.snowflakes`).
   Vedi "Grafica delle feste" nelle decisioni.
   **Neve anche sulla tessera aperta** (23/12/2026, richiesta dell'utente: il cassiere la vede e chiede che
-  app è; **non ancora uscita**, mai provata su emulatore o telefono): in `ShowCardScreen` neve bianca e stelle
+  app è; nella **0.5.1**, mai provata sul telefono): in `ShowCardScreen` neve bianca e stelle
   ferme sulla parte colorata, neve celeste con stelle (`Snowfall(onWhite = true)`) sul foglio bianco, sempre
   **dietro** il codice, che ha il suo fondo bianco pieno (`BarcodeView`); `Modifier.snowShield` fa
   svanire i fiocchi attorno a codice e numero (solo aspetto). Vale anche sopra il blocco
@@ -466,6 +466,9 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   2.633.698 byte, firmato con la chiave vera. Pubblicata dal workflow Release (pre-release su GitHub e
   AAB nell'artifact `CantaCard-0.5.0-play`). Sito aggiornato lo stesso giorno (funzione e domanda «Ho tante
   tessere», IT/EN).
+- Versione **0.5.1** (versionCode 34, 23/12/2026, richiesta dell'utente: un'unica pubblicazione per le modifiche
+  di due sessioni): prefisso del codice delle tessere OVS (catalogo versione 27) e neve sulla tessera aperta;
+  voce in `News.entries`, note in `.github/release-notes/v0.5.1.md` e `play/release-notes/0.5.1.txt`.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
@@ -940,7 +943,7 @@ CantaCard/
   Equivalenza, KiK, …) e i distributori con sole carte carburante per aziende (Retitalia, Beyfin, San
   Marco Petroli). In `tools/osm/match.py` i nomi dei programmi in `SKIP`.
 - Versione 27 (23/12/2026, segnalazione di un utente: la tessera OVS con il solo numero stampato non si
-  leggeva in cassa, quella nell'app di Klarna sì; **non ancora uscita**): campi `codePrefix` (cifre) e
+  leggeva in cassa, quella nell'app di Klarna sì; nella **0.5.1**): campi `codePrefix` (cifre) e
   `codeDigits` (quante cifre ha il numero stampato), oggi solo OVS = `99999` + 9 cifre (14 in tutto). Il
   codice a barre di Klarna (decodificato dalla foto, cifra di controllo verificata) contiene `99999` + il
   numero, ma sotto si legge solo il numero. Scelta dell'utente: **come Klarna**, in chiaro il numero senza
