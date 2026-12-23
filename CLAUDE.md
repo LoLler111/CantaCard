@@ -469,6 +469,19 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Versione **0.5.1** (versionCode 34, 23/12/2026, richiesta dell'utente: un'unica pubblicazione per le modifiche
   di due sessioni): prefisso del codice delle tessere OVS (catalogo versione 27) e neve sulla tessera aperta;
   voce in `News.entries`, note in `.github/release-notes/v0.5.1.md` e `play/release-notes/0.5.1.txt`.
+- Ricerca senza risultati (23/12/2026, idea di un utente, mockup visto dall'utente; nella **0.5.2**, mai provata
+  sul telefono): al posto della sola scritta "Nessuna tessera per «…»" la lista propone di aggiungerla
+  (`ui.list.SearchMissList`, regole in `data.SearchMiss`): i negozi del catalogo trovati per nome o alias e "Altro
+  negozio" col testo cercato come nome (non se è un numero di tessera: almeno 6 cifre e nessuna lettera); un tocco
+  apre il modulo già compilato. Prima però mostra in "Le tue tessere" quelle che ci sono già ma non si vedevano
+  (archiviate, sotto un'altra etichetta, o del negozio trovato con un altro nome, es. "bricoman" → Tecnomat); lo stesso
+  negozio resta tra le proposte, per aggiungerne una seconda (scelta dell'utente). Solo quando la ricerca non trova niente.
+  **Nessuna rete**: catalogo locale e solo loghi già in cache (`rememberStoreLogo(download = false)`), quindi
+  informativa invariata. Test `SearchMissTest` (JVM) e `SearchAddTest` (3 sull'emulatore). Le schermate sono state
+  provate nella sessione cloud con Robolectric (fuori dal repo), che non apre da solo la schermata successiva.
+- Versione **0.5.2** (versionCode 35, 24/12/2026, richiesta dell'utente): ricerca senza risultati che propone di
+  aggiungere la tessera; voce in `News.entries`, note in `.github/release-notes/v0.5.2.md` e
+  `play/release-notes/0.5.2.txt`.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`

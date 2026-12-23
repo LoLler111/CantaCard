@@ -30,6 +30,7 @@ class TestCards {
         storeId: String? = null,
         places: List<CardPlace> = emptyList(),
         lastUsed: Long = 0L,
+        archived: Boolean = false,
         /** Nel cestino da questo momento (come dopo Elimina), 0 = no. */
         trashedAt: Long = 0L,
     ): Card {
@@ -45,7 +46,7 @@ class TestCards {
             createdAt = System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis(),
             places = places,
-            archived = trashedAt > 0,
+            archived = archived || trashedAt > 0,
             trashedAt = trashedAt,
         )
         runBlocking {
