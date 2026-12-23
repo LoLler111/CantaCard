@@ -6,7 +6,8 @@
 # anche la chiave di caricamento del Play), e lo lascia come artifact del workflow da caricare nella
 # Play Console. Con "Crea anche la release su GitHub" spento fa solo l'AAB.
 # Prima di tutto fa girare i test sull'emulatore (emulator.yml, Android 8.0 e 16): se ne fallisce
-# uno, non firma e non pubblica niente.
+# uno, non firma e non pubblica niente. Li salta solo se il workflow "Test sull'emulatore" è già
+# riuscito su questo stesso commit (anche da un altro branch); nel dubbio li rifà.
 #
 # Segreti (Settings → Secrets and variables → Actions), messi solo dall'utente:
 #   CANTACARD_KEYSTORE_BASE64  il file cantacard-release.jks in base64
@@ -30,15 +31,44 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency: release
 
 jobs:
+  tested:
+    name: Test già riusciti?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      passed: ${{ steps.runs.outputs.passed }}
+    steps:
+      - name: Cerca i test riusciti su questo commit
+        id: runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/emulator.yml/runs?head_sha=$GITHUB_SHA&status=success&event=workflow_dispatch&per_page=1" \
+            --jq '.workflow_runs[0] | select(.conclusion == "success") | .html_url')" || url=""
+          if [ -n "$url" ]; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            echo "Test sull'emulatore già riusciti su $GITHUB_SHA: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            echo "Nessun test sull'emulatore riuscito su $GITHUB_SHA: si fanno ora" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
   emulator:
+    needs: tested
+    if: needs.tested.outputs.passed != 'true'
     uses: ./.github/workflows/emulator.yml
 
   release:
-    needs: emulator
+    needs: [tested, emulator]
+    # Con i test saltati serve una condizione esplicita: solo se riusciti ora o già riusciti prima.
+    if: >-
+      !cancelled() && (needs.emulator.result == 'success' ||
+      (needs.emulator.result == 'skipped' && needs.tested.outputs.passed == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
