@@ -434,6 +434,10 @@
     <string name="news_version">Versione %1$s</string>
     <string name="news_latest">Nuova</string>
     <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_5_2">
+        <item>Cerchi una tessera che non hai: la lista ora ti propone di aggiungerla. Tocca il negozio e il modulo si apre già compilato; se il negozio non è in elenco, trovi già scritto il nome che hai cercato.</item>
+        <item>Ricerca più attenta: se la tessera c\'è ma è archiviata, o la cerchi con un altro nome del negozio, ora te la mostra.</item>
+    </string-array>
     <string-array name="news_0_5_1">
         <item>Tessere OVS: se avevi scritto il numero a mano, in cassa il codice poteva non essere letto. Ora è completo, anche per le tessere che hai già salvato: non devi fare niente.</item>
         <item>Neve sulla tessera: durante le feste i fiocchi scendono anche sulla tessera aperta, sempre dietro il codice, che resta su fondo bianco.</item>

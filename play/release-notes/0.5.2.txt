@@ -1,0 +1,8 @@
+<it-IT>
+• Cerchi una tessera che non hai? Ora la lista ti propone di aggiungerla, con il negozio o il nome già scritto.
+• Se la tessera c'è ma è archiviata, o la cerchi con un altro nome del negozio, ora te la mostra.
+</it-IT>
+<en-US>
+• Searching for a card you don’t have? The list now offers to add it, with the store or the name already filled in.
+• If you do have the card but it is archived, or you search for another name of the store, it now shows up.
+</en-US>

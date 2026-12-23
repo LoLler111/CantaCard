@@ -430,6 +430,10 @@
     <string name="news_version">Version %1$s</string>
     <string name="news_latest">New</string>
     <string name="badge_new">New</string>
+    <string-array name="news_0_5_2">
+        <item>Searching for a card you don’t have: the list now offers to add it. Tap the store and the form opens already filled in; if the store isn’t listed, the name you searched for is already there.</item>
+        <item>Smarter search: if you do have the card but it is archived, or you search for another name of the store, it now shows up.</item>
+    </string-array>
     <string-array name="news_0_5_1">
         <item>OVS cards: if you had typed the number in, the checkout might not read the code. It is now complete, including for cards you have already saved: there is nothing you need to do.</item>
         <item>Snow on the card: during the holidays snowflakes also fall on the open card, always behind the code, which stays on a white background.</item>
