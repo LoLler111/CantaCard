@@ -57,7 +57,7 @@ class ReceiveCardsActivity : ComponentActivity() {
                     PickRow(
                         key = i.toString(),
                         name = item.name,
-                        number = item.shared.number,
+                        number = item.store?.codePrefix?.visible(item.shared.number, item.shared.format) ?: item.shared.number,
                         color = item.color,
                         note = already.takeIf { item.duplicate },
                     )

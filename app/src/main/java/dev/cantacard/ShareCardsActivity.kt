@@ -50,7 +50,7 @@ class ShareCardsActivity : ComponentActivity() {
                     PickRow(
                         key = card.id,
                         name = card.name,
-                        number = card.number,
+                        number = catalog?.find(card.storeId)?.codePrefix?.visible(card.number, card.format) ?: card.number,
                         color = card.color,
                         image = card.image?.let(app.images::file),
                         note = personal.takeIf { PersonalData.isPersonal(card.number, catalog?.find(card.storeId)) },

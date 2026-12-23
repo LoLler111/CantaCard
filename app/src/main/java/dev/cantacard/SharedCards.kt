@@ -37,7 +37,8 @@ suspend fun CantaCardApp.outgoing(card: Card): Outgoing? = withContext(Dispatche
         SharedCard(
             storeId = card.storeId,
             name = card.name,
-            number = card.number,
+            // Il contenuto vero del codice: chi riceve può avere un'app che non conosce il prefisso del negozio.
+            number = store?.codePrefix?.content(card.number, format) ?: card.number,
             format = format,
             color = card.color.takeUnless { automatic },
         ),
@@ -58,7 +59,8 @@ suspend fun CantaCardApp.incoming(shared: List<SharedCard>): List<Incoming> {
     return shared.map { card ->
         val store = catalog.find(card.storeId)
         val name = card.name ?: store?.name ?: card.storeId.orEmpty()
-        Incoming(card, store, name, CardQuery.findDuplicate(saved, card.number, card.format, card.storeId, name) != null)
+        val duplicate = CardQuery.findDuplicate(saved, card.number, card.format, card.storeId, name, codePrefix = store?.codePrefix)
+        Incoming(card, store, name, duplicate != null)
     }
 }
 

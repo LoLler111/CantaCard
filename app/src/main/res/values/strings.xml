@@ -157,6 +157,7 @@
     <string name="scan_photo_hint">Foto o screenshot</string>
     <string name="edit_or_manual">oppure inseriscilo a mano</string>
     <string name="number_invalid">Numero non valido per il formato %1$s</string>
+    <string name="number_prefix">Nel codice a barre l\'app aggiunge %1$s davanti, come richiede il negozio</string>
     <string name="photo_no_code">Nessun codice trovato nell\'immagine</string>
     <string name="photo_error">Impossibile aprire l\'immagine</string>
     <string name="discard_title">Scartare le modifiche?</string>

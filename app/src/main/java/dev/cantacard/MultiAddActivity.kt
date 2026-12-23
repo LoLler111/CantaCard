@@ -168,7 +168,14 @@ class MultiAddActivity : ComponentActivity() {
         }
         // Codici già tra le tessere (qualsiasi negozio): sono le stesse tessere, si saltano.
         val cards = app.cards.cards.filterNotNull().first()
-        val existing = cards.mapTo(HashSet()) { CardQuery.numberKey(it.number, it.format) }
+        // Il catalogo serve per i negozi col prefisso nel codice (es. OVS): la tessera può avere il numero senza.
+        val catalog = app.catalog.catalog.filterNotNull().first()
+        val existing = cards.flatMapTo(HashSet()) {
+            listOf(
+                CardQuery.numberKey(it.number, it.format),
+                CardQuery.numberKey(it.number, it.format, catalog.find(it.storeId)?.codePrefix),
+            )
+        }
         val fresh = found.filter { CardQuery.numberKey(it.text, it.format) !in existing }
         skippedExisting = found.size - fresh.size
         when {

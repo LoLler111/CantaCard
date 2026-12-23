@@ -54,6 +54,7 @@ import dev.cantacard.barcode.BarcodeEncoder
 import dev.cantacard.barcode.BarcodeLayout
 import dev.cantacard.barcode.BarcodeView
 import dev.cantacard.data.Card
+import dev.cantacard.data.CodePrefix
 import dev.cantacard.ui.components.CARD_RATIO
 import dev.cantacard.ui.components.StoreMark
 import dev.cantacard.app
@@ -94,6 +95,10 @@ fun ShowCardScreen(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onArchive: (Boolean) -> Unit,
+    /** Cifre da mettere nel codice a barre davanti al numero, che in chiaro si vede senza (es. OVS). */
+    codePrefix: CodePrefix? = null,
+    /** `false` finché non si sa se il negozio ha un [codePrefix]: il codice aspetta, il resto si vede già. */
+    codeReady: Boolean = true,
     /** Pagina visibile (con lo scorrimento tra tessere ne sono composte due alla volta). */
     isCurrent: Boolean = true,
     /** Sopra il blocco dello schermo: solo il codice, niente preferita, modifica né menu. */
@@ -108,7 +113,11 @@ fun ShowCardScreen(
     isShareNew: () -> Boolean = { false },
 ) {
     val format = card.format
-    val matrix = remember(card.number, format) { format?.let { BarcodeEncoder.encode(card.number, it) } }
+    val content = codePrefix?.content(card.number, format) ?: card.number
+    val visibleNumber = codePrefix?.visible(card.number, format) ?: card.number
+    val matrix = remember(content, format, codeReady) {
+        if (codeReady) format?.let { BarcodeEncoder.encode(content, it) } else null
+    }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var rotated by rememberSaveable(card.id) { mutableStateOf(false) }
     var showBack by rememberSaveable(card.id) { mutableStateOf(false) }
@@ -222,6 +231,8 @@ fun ShowCardScreen(
                                     .weight(1f, fill = false)
                                     .aspectRatio(BarcodeLayout.aspectRatio(matrix)),
                             )
+                        } else if (!codeReady) {
+                            Spacer(Modifier.weight(1f))
                         } else {
                             Text(
                                 text = if (format == null) {
@@ -238,10 +249,10 @@ fun ShowCardScreen(
                         Spacer(Modifier.height(12.dp))
                         SelectionContainer {
                             Text(
-                                text = card.number,
+                                text = visibleNumber,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.SemiBold,
-                                fontSize = if (matrix == null) 34.sp else 26.sp,
+                                fontSize = if (matrix == null && codeReady) 34.sp else 26.sp,
                                 letterSpacing = 2.sp,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = 16.dp),

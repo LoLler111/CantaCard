@@ -22,7 +22,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10; 154 voci nella versione 11, con 8 "Altre tessere"; versione 12 con il dominio di Sisa corretto; versione 13 con 11 loghi più grandi; versione 14 con 5 loghi da siti Shopify; 156 voci nella versione 15, con Giorgelle e Sorelle Ramonda; 157 nella versione 16, con Nuna Lie; versione 17 con 19 loghi più nitidi, 8 in SVG; 158 nella versione 18, con Dpiù; versione 19 con il sito di Dpiù; versione 20 con Dpiù blu; 240 nella versione 21, con 82 catene dalla lista di Klarna; versione 22 con 7 loghi più grandi; 239 nella versione 23, con Limoni alias di Douglas; versione 24 con 20 colori dal logo; 240 nella versione 25, con Rinascimento; 268 nella versione 26, con 28 catene dai marchi OSM, NSI e Wikidata), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10; 154 voci nella versione 11, con 8 "Altre tessere"; versione 12 con il dominio di Sisa corretto; versione 13 con 11 loghi più grandi; versione 14 con 5 loghi da siti Shopify; 156 voci nella versione 15, con Giorgelle e Sorelle Ramonda; 157 nella versione 16, con Nuna Lie; versione 17 con 19 loghi più nitidi, 8 in SVG; 158 nella versione 18, con Dpiù; versione 19 con il sito di Dpiù; versione 20 con Dpiù blu; 240 nella versione 21, con 82 catene dalla lista di Klarna; versione 22 con 7 loghi più grandi; 239 nella versione 23, con Limoni alias di Douglas; versione 24 con 20 colori dal logo; 240 nella versione 25, con Rinascimento; 268 nella versione 26, con 28 catene dai marchi OSM, NSI e Wikidata; versione 27 con il prefisso del codice di OVS), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -931,6 +931,20 @@ CantaCard/
   Scartate per ora: le catene **D** (tessera non trovata: Poltronesofà, Buffetti, dm, Alcott, Globo,
   Equivalenza, KiK, …) e i distributori con sole carte carburante per aziende (Retitalia, Beyfin, San
   Marco Petroli). In `tools/osm/match.py` i nomi dei programmi in `SKIP`.
+- Versione 27 (23/12/2026, segnalazione di un utente: la tessera OVS con il solo numero stampato non si
+  leggeva in cassa, quella nell'app di Klarna sì; **non ancora uscita**): campi `codePrefix` (cifre) e
+  `codeDigits` (quante cifre ha il numero stampato), oggi solo OVS = `99999` + 9 cifre (14 in tutto). Il
+  codice a barre di Klarna (decodificato dalla foto, cifra di controllo verificata) contiene `99999` + il
+  numero, ma sotto si legge solo il numero. Scelta dell'utente: **come Klarna**, in chiaro il numero senza
+  prefisso, nel codice sempre col prefisso (`data.CodePrefix`, solo Code 128 e solo se le cifre sono quelle
+  attese). Il numero salvato nella tessera **non si riscrive mai**: il prefisso si aggiunge disegnando il
+  codice, così le tessere già salvate si correggono da sole e un errore si corregge col catalogo.
+  `ShowCardActivity` legge quindi sempre il catalogo locale (in parallelo alle tessere) e, per le tessere
+  di un negozio, il codice aspetta che sia letto. Doppioni e «Più tessere da una foto» confrontano il
+  contenuto del codice; "Condividi" manda il numero col prefisso, perché funzioni anche con le versioni
+  precedenti dell'app. Queste ignorano i due campi: lì il numero OVS va scritto con `99999` davanti o
+  scansionato. Regola dedotta da **una sola tessera**: da confermare con altre. Test `CodePrefixTest`
+  (JVM) e `CodePrefixScreenTest` (emulatore).
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**

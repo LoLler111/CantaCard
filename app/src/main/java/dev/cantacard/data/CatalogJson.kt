@@ -10,7 +10,7 @@ import java.util.Locale
 /**
  * Lettura del catalogo negozi (`catalog/stores.json`):
  * `{"version": N, "stores": [{"id", "name", "aliases", "domain", "color", "format", "countries", "icon"?, "formerColors"?,
- * "generic"?, "personal"?, "places"?, "symbol"?}]}`.
+ * "generic"?, "personal"?, "places"?, "symbol"?, "codePrefix"?, "codeDigits"?}]}`.
  *
  * Tollerante come [CardJson]: campi sconosciuti ignorati, un negozio senza id o nome viene
  * scartato senza bloccare gli altri, id duplicati tengono il primo.
@@ -66,6 +66,7 @@ object CatalogJson {
                 personal = o.optBoolean("personal", false),
                 placesKey = o.string("places")?.takeIf { it.matches(PLACES_KEY) },
                 symbol = o.string("symbol")?.takeIf { it.matches(PLACES_KEY) },
+                codePrefix = CodePrefix.of(o.string("codePrefix"), o.optInt("codeDigits", 0)),
             )
         }
     } catch (e: JSONException) {

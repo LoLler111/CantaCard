@@ -1,5 +1,5 @@
 {
-  "version": 26,
+  "version": 27,
   "stores": [
     {"id": "esselunga", "name": "Esselunga", "aliases": ["Fidaty"], "domain": "esselunga.it", "color": "#00205B", "formerColors": ["#005CA9", "#E22D33"], "format": "", "countries": ["IT"], "icon": "https://www.esselunga.it/media/icons/LOGO%20ESSE.svg"},
     {"id": "conad", "name": "Conad", "aliases": ["Carta Insieme", "Conad Superstore", "Spazio Conad"], "domain": "conad.it", "color": "#E2001A", "format": "", "countries": ["IT"]},
@@ -69,7 +69,7 @@
     {"id": "expert", "name": "Expert", "aliases": [], "domain": "expert.it", "color": "#EA5B0C", "format": "", "countries": ["IT"]},
     {"id": "trony", "name": "Trony", "aliases": [], "domain": "trony.it", "color": "#052C5A", "formerColors": ["#E30613"], "format": "", "countries": ["IT"]},
 
-    {"id": "ovs", "name": "OVS", "aliases": [], "domain": "ovs.it", "color": "#111111", "formerColors": ["#3A2AFF"], "format": "", "countries": ["IT"]},
+    {"id": "ovs", "name": "OVS", "aliases": [], "domain": "ovs.it", "color": "#111111", "formerColors": ["#3A2AFF"], "format": "", "countries": ["IT"], "codePrefix": "99999", "codeDigits": 9},
     {"id": "coin", "name": "Coin", "aliases": [], "domain": "coin.it", "color": "#1A1A1A", "format": "", "countries": ["IT"]},
     {"id": "upim", "name": "Upim", "aliases": [], "domain": "upim.com", "color": "#DD2E39", "formerColors": ["#FF7B33"], "format": "", "countries": ["IT"]},
     {"id": "sorelleramonda", "name": "Sorelle Ramonda", "aliases": ["Ramonda"], "domain": "sorelleramonda.com", "color": "#E30713", "format": "", "countries": ["IT"]},

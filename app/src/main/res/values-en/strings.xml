@@ -155,6 +155,7 @@
     <string name="scan_photo_hint">Photo or screenshot</string>
     <string name="edit_or_manual">or type it in</string>
     <string name="number_invalid">Number not valid for the %1$s format</string>
+    <string name="number_prefix">In the barcode the app adds %1$s in front, as the store requires</string>
     <string name="photo_no_code">No code found in the image</string>
     <string name="photo_error">Unable to open the image</string>
     <string name="discard_title">Discard changes?</string>

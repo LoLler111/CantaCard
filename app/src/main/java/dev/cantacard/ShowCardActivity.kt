@@ -89,15 +89,16 @@ open class ShowCardActivity : ComponentActivity() {
             return
         }
         val repository = app.cards
-        // Sopra il blocco serve il catalogo per riconoscere le tessere personali (letto in un attimo).
-        val catalogs = if (locked) app.catalog.catalog else null
+        // Copia locale, letta in un attimo in parallelo alle tessere: serve per il prefisso del codice di
+        // alcuni negozi (es. OVS) e, sopra il blocco, per riconoscere le tessere personali.
+        val catalogs = app.catalog.catalog
         val sortOrder = app.listPrefs.sortOrder.value
         val favoritesOrder = app.listPrefs.favoritesOrder.value
         val canPin = CardShortcuts.canPin(this)
 
         setContent {
             val cards by repository.cards.collectAsState()
-            val catalog = catalogs?.collectAsState()?.value
+            val catalog by catalogs.collectAsState()
             // Ordine delle pagine, deciso una volta sola (resiste alla rotazione).
             var pages by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
             // Tessere già contate come usate in questa apertura.
@@ -153,6 +154,9 @@ open class ShowCardActivity : ComponentActivity() {
                     val card = loaded?.firstOrNull { it.id == ids[page] } ?: return@HorizontalPager
                     ShowCardScreen(
                         card = card,
+                        codePrefix = catalog?.find(card.storeId)?.codePrefix,
+                        // Mai un codice senza il suo prefisso, nemmeno per un attimo.
+                        codeReady = card.storeId == null || catalog != null,
                         isCurrent = page == pager.currentPage,
                         readOnly = locked,
                         onBack = ::finish,

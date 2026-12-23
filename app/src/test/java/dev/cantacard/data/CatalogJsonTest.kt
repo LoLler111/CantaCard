@@ -90,6 +90,14 @@ class CatalogJsonTest {
             }
         }
         assertTrue("CTS ha l'icona", catalog.find("cts")?.icon != null)
+        // Un prefisso scritto male sarebbe ignorato in silenzio e il codice in cassa non si leggerebbe.
+        for (i in 0 until raw.length()) {
+            val o = raw.getJSONObject(i)
+            if (o.has("codePrefix") || o.has("codeDigits")) {
+                assertNotNull("${o.getString("id")}: prefisso valido", catalog.find(o.getString("id"))!!.codePrefix)
+            }
+        }
+        assertEquals(CodePrefix("99999", 9), catalog.find("ovs")?.codePrefix)
         // Categorie di luoghi: scritte bene, mai uguali all'id di un negozio (sono chiavi di places.txt).
         val ids = catalog.stores.map { it.id }.toSet()
         for (i in 0 until raw.length()) {

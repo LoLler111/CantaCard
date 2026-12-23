@@ -173,13 +173,15 @@ fun EditCardScreen(
     val format: CodeFormat? = formatName?.let(CodeFormat::fromName)
         ?: if (formatName == null) CardInput.guessFormat(number) else null
     val cleanNumber = CardInput.normalizeNumber(number, format)
-    val matrix = remember(cleanNumber, format) {
-        format?.let { BarcodeEncoder.encode(cleanNumber, it) }
+    val store = catalog.find(storeId)
+    // Contenuto del codice: per alcuni negozi (es. OVS) il numero con delle cifre davanti.
+    val codeContent = store?.codePrefix?.content(cleanNumber, format) ?: cleanNumber
+    val matrix = remember(codeContent, format) {
+        format?.let { BarcodeEncoder.encode(codeContent, it) }
     }
     // Formato sconosciuto (da un backup più recente): si conserva com'è.
     val codeOk = cleanNumber.isNotEmpty() && (matrix != null || (format == null && formatName != null))
     val canSave = name.isNotBlank() && codeOk
-    val store = catalog.find(storeId)
 
     val imageFile: File? = pendingImage?.let(::File)
         ?: original?.image?.takeUnless { imageRemoved }?.let(images::file)
@@ -417,11 +419,14 @@ fun EditCardScreen(
         // solo se è la modifica a crearlo (un doppione già esistente non viene richiesto ogni volta).
         if (!force) {
             val wasDuplicate = original != null &&
-                CardQuery.findDuplicate(cards, original.number, original.format, original.storeId, original.name, original.id) != null
+                CardQuery.findDuplicate(
+                    cards, original.number, original.format, original.storeId, original.name, original.id,
+                    catalog.find(original.storeId)?.codePrefix,
+                ) != null
             val duplicate = if (wasDuplicate) {
                 null
             } else {
-                CardQuery.findDuplicate(cards, cleanNumber, format, storeId, trimmedName, original?.id)
+                CardQuery.findDuplicate(cards, cleanNumber, format, storeId, trimmedName, original?.id, store?.codePrefix)
             }
             if (duplicate != null) {
                 duplicateOf = duplicate.name
@@ -569,7 +574,11 @@ fun EditCardScreen(
                             onValueChange = { number = it },
                             label = R.string.field_number,
                             isError = showError,
-                            supportingText = if (showError) stringResource(R.string.number_invalid, format.label) else null,
+                            supportingText = when {
+                                showError -> stringResource(R.string.number_invalid, format.label)
+                                codeContent != cleanNumber -> stringResource(R.string.number_prefix, store?.codePrefix?.prefix.orEmpty())
+                                else -> null
+                            },
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Ascii,
                                 autoCorrectEnabled = false,

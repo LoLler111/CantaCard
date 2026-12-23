@@ -40,6 +40,8 @@ data class Store(
      * come icona delle voci senza sito ([dev.cantacard.image.StoreSymbols]). Mai un logo di un marchio.
      */
     val symbol: String? = null,
+    /** Cifre che il codice a barre ha davanti al numero stampato sulla tessera (es. OVS). */
+    val codePrefix: CodePrefix? = null,
 ) {
     val initial: String get() = Card.initialOf(name)
 
