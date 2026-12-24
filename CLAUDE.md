@@ -484,7 +484,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   (archiviate, sotto un'altra etichetta, o del negozio trovato con un altro nome, es. "bricoman" → Tecnomat); lo stesso
   negozio resta tra le proposte, per aggiungerne una seconda (scelta dell'utente).
   **Anche quando la ricerca trova la tessera** (chiesto dall'utente, corretto il 24/12/2026: la 0.5.2 lo faceva solo senza
-  risultati; **non ancora uscito**): sotto le tessere trovate, nella stessa griglia, "Vuoi aggiungerne un'altra?" con
+  risultati; nella **0.5.3**): sotto le tessere trovate, nella stessa griglia, "Vuoi aggiungerne un'altra?" con
   le stesse righe (`addAnother`); se il testo non è il nome di un negozio (etichetta, nome dato dall'utente, numero) si
   ripropongono i negozi delle tessere trovate. Niente senza ricerca.
   **Nessuna rete**: catalogo locale e solo loghi già in cache (`rememberStoreLogo(download = false)`), quindi
@@ -493,6 +493,9 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Versione **0.5.2** (versionCode 35, 24/12/2026, richiesta dell'utente): ricerca senza risultati che propone di
   aggiungere la tessera; voce in `News.entries`, note in `.github/release-notes/v0.5.2.md` e
   `play/release-notes/0.5.2.txt`.
+- Versione **0.5.3** (versionCode 36, 24/12/2026, richiesta dell'utente): proposta di aggiungerne un'altra anche
+  sotto le tessere trovate; voce in `News.entries`, note in `.github/release-notes/v0.5.3.md` e
+  `play/release-notes/0.5.3.txt` (riassume anche la 0.5.2).
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
