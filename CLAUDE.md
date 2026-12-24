@@ -290,6 +290,13 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   `androidTestImplementation` (runner 1.7.0, ext-junit 1.3.0, Compose ui-test dal BOM) e
   `debugImplementation` di `ui-test-manifest`: APK release invariato (2.555.454 byte). Prima prova sul
   branch il 17/12/2026: 11 test su 11 riusciti su API 26 e 36, ~10 minuti in tutto.
+  **Più veloci** (24/12/2026, richiesta dell'utente): `release.yml` **non rifà i test se "Test
+  sull'emulatore" è già riuscito sullo stesso commit** (job `tested`, anche da un altro branch; se la
+  ricerca non riesce li rifà): conviene lanciarli sul commit finale della versione e portare su `main`
+  proprio quel commit (push diretto, stesso SHA), così la release dura ~4 minuti e mezzo invece di
+  ~12 e mezzo. Emulatore con 4 core su API 36 (job da ~380 a ~335 s, media di 8 prove) e 2 su API 26 (con 4 i test sono più
+  lenti). Corretto `MultiAddTest`, che falliva ogni tanto: Indietro dal dispatcher e non come tasto
+  fisico, e `onAllNodesWithTextExists` che aspetta anche quando per un attimo nessuna schermata è attiva.
   **Riga "Qui vicino"** (18/12/2026, richiesta dell'utente): `nearby.NearbyRowTest` (3 test, in
   ordine con `FixMethodOrder`): invito "Attiva" senza permesso e nessun download; con il permesso
   (`pm grant`) le catene con un negozio entro il raggio e la tessera sanitaria vicino a una farmacia
