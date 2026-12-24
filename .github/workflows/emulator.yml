@@ -23,7 +23,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [26, 36]
+        # Core misurati il 24/12/2026 su 8 prove per parte: con 4 (quelli delle macchine di GitHub per
+        # i repo pubblici) Android 16 è più veloce di ~40 s, Android 8 un po' più lento.
+        include:
+          - api-level: 26
+            cores: 2
+          - api-level: 36
+            cores: 4
     name: Android API ${{ matrix.api-level }}
     steps:
       - uses: actions/checkout@v7
@@ -55,8 +61,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          # Il valore predefinito è 2; le macchine di GitHub per i repo pubblici ne hanno 4.
-          cores: 4
+          cores: ${{ matrix.cores }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: ./gradlew connectedGithubDebugAndroidTest --stacktrace
