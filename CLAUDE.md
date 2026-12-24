@@ -132,8 +132,12 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   "Alpha", solo la 0.4.6 (17), paesi: Italia, elenco email "Tester", scheda dello Store in it-IT,
   classificazione, pubblico 13+, privacy e annunci) **inviato in revisione il 09/12/2026**
   (pubblicazione gestita disattivata: esce da sola all'approvazione). Dopo: link di partecipazione
-  ai tester, almeno 12 iscritti; i 14 giorni partono da lì. Poi resta la richiesta di
-  accesso alla produzione; solo dopo la
+  ai tester, almeno 12 iscritti; i 14 giorni partono da lì. **Richiesta di accesso alla produzione
+  inviata il 24/12/2026** (detto dall'utente), con la 0.5.3 (36) nel test chiuso e nessun arresto anomalo
+  né ANR in Android vitals negli ultimi 28 giorni; **in revisione**, risposta via email di solito entro 7
+  giorni. Fino ad allora test chiuso attivo e nessun tester tolto. Dopo il sì: scegliere i paesi e creare
+  la release in Produzione (altra revisione), poi sul sito (IT/EN) il link al Play Store al posto di
+  "Diventa un tester". Nelle risposte a Google niente marche di negozi (scelta dell'utente). Solo dopo la
   pubblicazione in produzione l'app si trova cercandola nel Play Store. Primo AAB preparato con la
   0.4.4 (versionCode 15); 0.4.5 (versionCode 16, 09/12/2026, pre-release su GitHub: catalogo
   versione 8 con Maury's), AAB `CantaCard-0.4.5.aab` (5.917.222 byte) nell'artifact
