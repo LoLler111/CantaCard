@@ -15,8 +15,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Ricerca senza risultati nella lista: propone di aggiungere la tessera, ma prima mostra quella che
- * c'è già e non si vedeva. Voci del catalogo senza sito ("Musei"), quindi nessuna icona scaricata.
+ * Ricerca nella lista: propone sempre di aggiungere la tessera, sotto quelle trovate; se non ne trova,
+ * mostra prima quella che c'è già e non si vedeva. Voci del catalogo senza sito ("Musei"), quindi nessuna icona scaricata.
  */
 @RunWith(AndroidJUnit4::class)
 class SearchAddTest {
@@ -60,6 +60,21 @@ class SearchAddTest {
             compose.onNodeWithText("Musei").assertExists()
             compose.onNodeWithText("Zqx mostre").performClick()
             waitFor("SEARCH-2")
+        }
+    }
+
+    @Test
+    fun foundCardAlsoOffersToAddAnother() {
+        // Trovata dalla ricerca normale, per un nome dato dall'utente: sotto si ripropone il suo negozio.
+        cards.add("Zqx mostre", "SEARCH-3", "CODE_128", favorite = true, storeId = "musei")
+        ActivityScenario.launch(MainActivity::class.java).use {
+            search("zqx")
+            waitFor(app.getString(R.string.search_add_another_title).uppercase())
+            compose.onNodeWithText("Zqx mostre").assertExists()
+            compose.onNodeWithText(app.getString(R.string.store_other)).assertExists()
+            compose.onNodeWithText("Musei").performClick()
+            waitFor(app.getString(R.string.add_card_title))
+            compose.onNode(nameField("Musei")).assertExists()
         }
     }
 

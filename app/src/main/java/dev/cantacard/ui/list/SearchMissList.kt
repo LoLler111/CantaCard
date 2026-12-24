@@ -1,6 +1,7 @@
 package dev.cantacard.ui.list
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +36,7 @@ import dev.cantacard.R
 import dev.cantacard.app
 import dev.cantacard.data.Card
 import dev.cantacard.data.SearchMiss
+import dev.cantacard.data.Store
 import dev.cantacard.image.rememberCardImage
 import dev.cantacard.ui.SectionLabelStyle
 import dev.cantacard.ui.components.CardArt
@@ -50,24 +55,11 @@ import dev.cantacard.ui.store.rememberStoreLogo
 @Composable
 internal fun SearchMissList(
     query: String,
-    /** Tutte le tessere, archiviate comprese (non il cestino). */
-    cards: List<Card>,
+    miss: SearchMiss,
     onOpen: (Card) -> Unit,
     onAdd: (StoreChoice) -> Unit,
 ) {
-    val app = LocalContext.current.app
     val focusManager = LocalFocusManager.current
-    val catalog by app.catalog.catalog.collectAsState()
-    // Niente righe finché il catalogo non è letto (un attimo): altrimenti si sposterebbero sotto il dito.
-    val stores = catalog?.stores ?: return
-    val text = query.trim()
-    val miss = remember(cards, stores, text) { SearchMiss.of(cards, stores, text) }
-
-    fun add(choice: StoreChoice) {
-        focusManager.clearFocus()
-        onAdd(choice)
-    }
-
     LazyColumn(
         // In basso lo spazio del pulsante "Aggiungi", come nella griglia.
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
@@ -80,7 +72,7 @@ internal fun SearchMissList(
         if (miss.owned.isEmpty()) {
             item(key = "title") {
                 Text(
-                    text = stringResource(R.string.list_no_results, text),
+                    text = stringResource(R.string.list_no_results, query.trim()),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
@@ -99,24 +91,73 @@ internal fun SearchMissList(
         }
         title("add", if (miss.owned.isEmpty()) R.string.search_add_title else R.string.search_add_another_title)
         items(miss.stores, key = { "store-${it.id}" }) { store ->
-            StoreRow(
-                store = store,
-                selected = false,
-                onClick = { add(StoreChoice(store.id, store.name)) },
-                logo = rememberStoreLogo(store, download = false),
-            )
+            AddStoreRow(store, onAdd)
         }
         item(key = "other") {
-            OtherStoreRow(
-                query = miss.newName.orEmpty(),
-                selected = false,
-                onClick = { add(StoreChoice(storeId = null, name = miss.newName)) },
-            )
+            AddOtherRow(miss.newName, onAdd)
         }
     }
 }
 
-private fun LazyListScope.title(key: String, text: Int) = item(key = "title-$key") {
+private fun LazyListScope.title(key: String, text: Int) = item(key = "title-$key") { SearchTitle(text) }
+
+/**
+ * Proposte per la ricerca [query] ([shown] = tessere che la lista mostra già); `null` senza ricerca o
+ * finché il catalogo non è letto (un attimo). [cards]: tutte, archiviate comprese (non il cestino).
+ */
+@Composable
+internal fun rememberSearchMiss(query: String, cards: List<Card>?, shown: List<Card>?): SearchMiss? {
+    if (query.isBlank() || cards == null || shown == null) return null
+    val catalog by LocalContext.current.app.catalog.catalog.collectAsState()
+    val stores = catalog?.stores ?: return null
+    return remember(cards, stores, query, shown) { SearchMiss.of(cards, stores, query, shown) }
+}
+
+/**
+ * Sotto le tessere trovate dalla ricerca, nella stessa griglia: "Vuoi aggiungerne un'altra?" con le
+ * stesse righe. [pullUp] riduce lo spazio tra le righe, più largo per le tessere.
+ */
+internal fun LazyGridScope.addAnother(miss: SearchMiss, pullUp: Modifier, onAdd: (StoreChoice) -> Unit) {
+    item(key = "title-add", span = { GridItemSpan(maxLineSpan) }) {
+        SearchTitle(R.string.search_add_another_title)
+    }
+    items(miss.stores, key = { "store-${it.id}" }, span = { GridItemSpan(maxLineSpan) }) { store ->
+        Box(pullUp) { AddStoreRow(store, onAdd) }
+    }
+    item(key = "other", span = { GridItemSpan(maxLineSpan) }) {
+        Box(pullUp) { AddOtherRow(miss.newName, onAdd) }
+    }
+}
+
+@Composable
+private fun AddStoreRow(store: Store, onAdd: (StoreChoice) -> Unit) {
+    val focusManager = LocalFocusManager.current
+    StoreRow(
+        store = store,
+        selected = false,
+        onClick = {
+            focusManager.clearFocus()
+            onAdd(StoreChoice(store.id, store.name))
+        },
+        logo = rememberStoreLogo(store, download = false),
+    )
+}
+
+@Composable
+private fun AddOtherRow(name: String?, onAdd: (StoreChoice) -> Unit) {
+    val focusManager = LocalFocusManager.current
+    OtherStoreRow(
+        query = name.orEmpty(),
+        selected = false,
+        onClick = {
+            focusManager.clearFocus()
+            onAdd(StoreChoice(storeId = null, name = name))
+        },
+    )
+}
+
+@Composable
+private fun SearchTitle(text: Int) {
     Text(
         text = stringResource(text).uppercase(),
         style = SectionLabelStyle,

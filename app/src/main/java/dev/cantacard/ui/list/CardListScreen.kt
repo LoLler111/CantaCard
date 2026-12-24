@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -83,6 +84,7 @@ import dev.cantacard.data.Card
 import dev.cantacard.data.CardQuery
 import dev.cantacard.data.CardRepository
 import dev.cantacard.data.SampleCards
+import dev.cantacard.data.SearchMiss
 import dev.cantacard.data.SortOrder
 import dev.cantacard.ui.components.CardBadge
 import dev.cantacard.ui.edit.Pill
@@ -202,6 +204,7 @@ fun CardListScreen(
         }
     }
     val all = cards
+    val miss = rememberSearchMiss(query, all, visible)
     // Archiviate escluse anche se archiviate dopo il calcolo della riga.
     val nearby = remember(cards, nearbyIds) {
         cards?.let { list -> nearbyIds.mapNotNull { id -> list.firstOrNull { it.id == id && !it.archived } } }
@@ -286,7 +289,9 @@ fun CardListScreen(
                         onMove = { group, from, to -> repository.setRanks(CardQuery.reorder(group, from, to)) },
                     )
                 }
-                visible.isEmpty() && query.isNotBlank() -> SearchMissList(query, all, onOpen = onOpen, onAdd = onAddStore)
+                visible.isEmpty() && query.isNotBlank() ->
+                    // Vuoto solo finché il catalogo non è letto: le righe non si spostano sotto il dito.
+                    miss?.let { SearchMissList(query, it, onOpen = onOpen, onAdd = onAddStore) }
                 visible.isEmpty() -> NoCardsHere()
                 else -> {
                     // Trascinamento nella griglia solo con tutte le tessere in vista (niente ricerca né filtri).
@@ -307,6 +312,8 @@ fun CardListScreen(
                         dragOthers = unfiltered && othersManual,
                         onOpen = onOpen,
                         onMove = { group, from, to -> repository.setRanks(CardQuery.reorder(group, from, to)) },
+                        addAnother = miss,
+                        onAddStore = onAddStore,
                     )
                 }
             }
@@ -591,6 +598,9 @@ private fun CardGrid(
     dragOthers: Boolean,
     onOpen: (Card) -> Unit,
     onMove: (group: List<Card>, from: Int, to: Int) -> Unit,
+    /** Durante una ricerca: sotto le tessere trovate, cosa si può aggiungere. */
+    addAnother: SearchMiss?,
+    onAddStore: (StoreChoice) -> Unit,
 ) {
     val favorites = if (grouped) cards.filter { it.favorite } else emptyList()
     val others = if (grouped && favorites.isNotEmpty()) cards.filterNot { it.favorite } else cards
@@ -619,6 +629,7 @@ private fun CardGrid(
     // solo se in cima c'è una tessera: sopra la scritta "Preferite" o la riga "Qui vicino" non serve.
     val festive = rememberFestive()
     val cardFirst = !nearbyInvite && nearby.isEmpty() && drag.favorites.isEmpty()
+    val rowSpacing = if (festive) 22.dp else 14.dp
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
         state = gridState,
@@ -629,10 +640,12 @@ private fun CardGrid(
             bottom = 112.dp,
         ),
         horizontalArrangement = Arrangement.spacedBy(if (festive) 18.dp else 14.dp),
-        verticalArrangement = Arrangement.spacedBy(if (festive) 22.dp else 14.dp),
+        verticalArrangement = Arrangement.spacedBy(rowSpacing),
         modifier = Modifier
             .fillMaxSize()
             .navigationBarsPadding()
+            // Cercando, le proposte in fondo si raggiungono anche con la tastiera aperta.
+            .then(if (addAnother != null) Modifier.imePadding() else Modifier)
             .then(if (dragFavorites || dragOthers) Modifier.gridReorder(drag, haptic) else Modifier),
     ) {
         if (nearbyInvite) {
@@ -653,6 +666,8 @@ private fun CardGrid(
             section(R.string.section_all, pullUp = if (festive) 10.dp else 4.dp)
         }
         cardItems(drag.others, drag, onOpen)
+        // 8 dp tra le righe, come nella scelta del negozio.
+        if (addAnother != null) addAnother(addAnother, Modifier.pullUp(rowSpacing - 8.dp), onAddStore)
     }
 }
 

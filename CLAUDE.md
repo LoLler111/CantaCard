@@ -475,9 +475,13 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   negozio" col testo cercato come nome (non se è un numero di tessera: almeno 6 cifre e nessuna lettera); un tocco
   apre il modulo già compilato. Prima però mostra in "Le tue tessere" quelle che ci sono già ma non si vedevano
   (archiviate, sotto un'altra etichetta, o del negozio trovato con un altro nome, es. "bricoman" → Tecnomat); lo stesso
-  negozio resta tra le proposte, per aggiungerne una seconda (scelta dell'utente). Solo quando la ricerca non trova niente.
+  negozio resta tra le proposte, per aggiungerne una seconda (scelta dell'utente).
+  **Anche quando la ricerca trova la tessera** (chiesto dall'utente, corretto il 24/12/2026: la 0.5.2 lo faceva solo senza
+  risultati; **non ancora uscito**): sotto le tessere trovate, nella stessa griglia, "Vuoi aggiungerne un'altra?" con
+  le stesse righe (`addAnother`); se il testo non è il nome di un negozio (etichetta, nome dato dall'utente, numero) si
+  ripropongono i negozi delle tessere trovate. Niente senza ricerca.
   **Nessuna rete**: catalogo locale e solo loghi già in cache (`rememberStoreLogo(download = false)`), quindi
-  informativa invariata. Test `SearchMissTest` (JVM) e `SearchAddTest` (3 sull'emulatore). Le schermate sono state
+  informativa invariata. Test `SearchMissTest` (JVM) e `SearchAddTest` (4 sull'emulatore). Le schermate sono state
   provate nella sessione cloud con Robolectric (fuori dal repo), che non apre da solo la schermata successiva.
 - Versione **0.5.2** (versionCode 35, 24/12/2026, richiesta dell'utente): ricerca senza risultati che propone di
   aggiungere la tessera; voce in `News.entries`, note in `.github/release-notes/v0.5.2.md` e

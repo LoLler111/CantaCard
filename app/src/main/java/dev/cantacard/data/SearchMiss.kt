@@ -1,7 +1,9 @@
 package dev.cantacard.data
 
 /**
- * Cosa proporre quando la ricerca nella lista non trova niente (idea di un utente, 23/12/2026).
+ * Cosa proporre di aggiungere durante una ricerca nella lista: sotto le tessere trovate, o al loro
+ * posto se la lista non ne trova (idea di un utente, 23/12/2026; sempre, anche con tessere trovate,
+ * per scelta dell'utente del 24/12/2026).
  * Funzione pura, testata in JVM.
  */
 data class SearchMiss(
@@ -19,7 +21,8 @@ data class SearchMiss(
         /** Da quante cifre in su (senza lettere) il testo cercato è un numero di tessera, non un nome. */
         private const val NUMBER_DIGITS = 6
 
-        fun of(cards: List<Card>, stores: List<Store>, query: String): SearchMiss {
+        /** [shown]: le tessere che la lista mostra già per questa ricerca. */
+        fun of(cards: List<Card>, stores: List<Store>, query: String, shown: List<Card> = emptyList()): SearchMiss {
             val text = query.trim()
             // Solo punteggiatura: StoreQuery la leggerebbe come ricerca vuota, cioè tutto il catalogo.
             val found = if (StoreQuery.key(text).isEmpty()) emptyList() else StoreQuery.search(stores, text)
@@ -27,7 +30,12 @@ data class SearchMiss(
             val byText = if (text.isEmpty()) emptyList() else CardQuery.filter(cards, text)
             val owned = (byText + cards.filter { it.storeId in ids }).distinctBy { it.id }
             val isNumber = text.none(Char::isLetter) && text.count(Char::isDigit) >= NUMBER_DIGITS
-            return SearchMiss(owned, found, text.takeIf { it.isNotEmpty() && !isNumber })
+            // Trovate per un nome scelto dall'utente, un'etichetta o il numero: si ripropone il loro negozio.
+            val proposed = found.ifEmpty {
+                val byId = stores.associateBy { it.id }
+                shown.mapNotNull { byId[it.storeId] }.distinctBy { it.id }
+            }
+            return SearchMiss(owned, proposed, text.takeIf { it.isNotEmpty() && !isNumber })
         }
     }
 }

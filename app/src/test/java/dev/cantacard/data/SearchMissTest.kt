@@ -44,6 +44,16 @@ class SearchMissTest {
     }
 
     @Test
+    fun cardsFoundByLabelOrNumberProposeTheirStore() {
+        val mine = card("1", "Spesa mamma", storeId = "moda", number = "987654321")
+        fun stores(query: String) = SearchMiss.of(listOf(mine), stores, query, shown = listOf(mine)).stores.map { it.id }
+        assertEquals(listOf("moda"), stores("spesa"))
+        assertEquals(listOf("moda"), stores("987654321"))
+        // Se il testo è il nome di un negozio vale quello.
+        assertEquals(listOf("brico"), stores("tecno"))
+    }
+
+    @Test
     fun aCardNumberIsNotAName() {
         assertNull(miss("8001234 567890").newName)
         // Poche cifre possono essere il nome di un negozio.
