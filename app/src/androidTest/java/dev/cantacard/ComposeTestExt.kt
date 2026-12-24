@@ -9,9 +9,12 @@ import androidx.compose.ui.test.onRoot
 import dev.cantacard.barcode.BarcodeDecoder
 import dev.cantacard.barcode.ScannedCode
 
-/** Vero se almeno un nodo mostra esattamente [text] (per `waitUntil`, senza eccezioni). */
+/**
+ * Vero se almeno un nodo mostra esattamente [text] (per `waitUntil`, senza eccezioni: nemmeno tra
+ * una schermata che si chiude e la successiva, quando per un attimo non ce n'è nessuna attiva).
+ */
 fun ComposeTestRule.onAllNodesWithTextExists(text: String): Boolean =
-    onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+    onAllNodesWithText(text).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
 
 /** Codice letto con ZXing dall'immagine dello schermo, come farebbe il lettore della cassa. */
 fun ComposeTestRule.readCodeOnScreen(): ScannedCode? {
