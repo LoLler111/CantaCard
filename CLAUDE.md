@@ -514,9 +514,9 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   del sito aggiornati (IT/EN, colore della tessera in `--c`). **Da rifare in locale**: screenshot del Play
   (`tools/screenshots/take.sh`), che mostrano ancora il logo nel tondo.
 - Versione **0.5.4** (versionCode 37, 25/12/2026, richiesta dell'utente): tessere a cornice e catalogo versione 28;
-  voce in `News.entries`, note in `.github/release-notes/v0.5.4.md` e `play/release-notes/0.5.4.txt`. **Preparata sul
-  branch `claude/funny-fermi-mjmyrr`, non ancora pubblicata**: per farlo portare quel commit su `main` (pubblica anche
-  il sito) e avviare il workflow Release; correggere la data in `News.entries` se esce un altro giorno.
+  voce in `News.entries`, note in `.github/release-notes/v0.5.4.md` e `play/release-notes/0.5.4.txt`. **Uscita il
+  25/12/2026** su GitHub (pre-release, `CantaCard-0.5.4.apk`, 2.637.942 byte, test sull'emulatore e certificato
+  verificati dal workflow) e come AAB nell'artifact `CantaCard-0.5.4-play`; sito aggiornato lo stesso giorno.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
