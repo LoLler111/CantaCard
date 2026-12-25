@@ -105,6 +105,7 @@ import dev.cantacard.ui.Brand
 import dev.cantacard.ui.SectionLabelStyle
 import dev.cantacard.ui.components.CARD_RATIO
 import dev.cantacard.ui.components.CardArt
+import dev.cantacard.ui.components.bleed
 import dev.cantacard.ui.components.SearchField
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
@@ -727,12 +728,7 @@ private fun NearbyCardsRow(
 ) {
     Column(
         modifier
-            .layout { measurable, constraints ->
-                val bleed = (GRID_SIDE_PADDING * 2).roundToPx()
-                val width = constraints.maxWidth + bleed
-                val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-                layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed / 2, 0) }
-            }
+            .bleed(GRID_SIDE_PADDING)
             .padding(top = 6.dp),
     ) {
         Row(

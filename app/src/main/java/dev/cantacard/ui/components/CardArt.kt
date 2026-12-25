@@ -195,18 +195,21 @@ fun CardArt(
     }
 }
 
-/** Riquadro della tessera: logo sul bianco, oppure iniziale su una velatura del colore della tessera. */
+/**
+ * Riquadro della tessera: logo sul bianco, oppure iniziale su una velatura del colore della tessera.
+ * Usato anche nelle righe della scelta del negozio.
+ */
 @Composable
-private fun LogoPanel(
+internal fun LogoPanel(
     initial: String,
     color: Color,
     logo: Logo?,
-    favorite: Boolean,
-    badge: CardBadge?,
-    compact: Boolean,
     formerSide: Dp,
     padding: Dp,
     modifier: Modifier = Modifier,
+    favorite: Boolean = false,
+    badge: CardBadge? = null,
+    compact: Boolean = true,
 ) {
     // Colori chiari (es. giallo) non si leggono sul bianco: lì iniziale e stella sono scure.
     val ink = if (color.luminance() < 0.4f) color else Color(0xFF14201E)

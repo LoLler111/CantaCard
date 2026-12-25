@@ -434,6 +434,11 @@
     <string name="news_version">Versione %1$s</string>
     <string name="news_latest">Nuova</string>
     <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_5_5">
+        <item>Scelta del negozio più chiara: ogni negozio ha il logo più grande su un riquadro bianco, con la cornice del suo colore.</item>
+        <item>Negozi subito in vista: la tessera sanitaria e le altre tessere che non sono di un negozio ora stanno su una riga che scorre di lato.</item>
+        <item>Otto negozi in più: Bialetti, Venchi, Tescoma, Freddy, Kipling, Alice Pizza, Prezzemolo &amp; Vitale e Borello.</item>
+    </string-array>
     <string-array name="news_0_5_4">
         <item>Loghi più grandi: ogni tessera ora ha il logo del negozio su un riquadro bianco, con la cornice del suo colore. I loghi larghi, che prima erano minuscoli, si leggono bene. Vale anche per i widget.</item>
         <item>Più negozi da scegliere: 24 catene nuove, tra cui dm, Superconti, Emisfero, KFC, Rituals e Norauto.</item>
@@ -537,7 +542,6 @@
     </string-array>
     <!-- Più tessere da una foto -->
     <string name="multi_row_title">Più tessere da una foto</string>
-    <string name="multi_row_hint">Fotografa le tessere tutte insieme sul tavolo, poi sceglila dalla galleria</string>
     <string name="multi_searching">Cerco i codici nella foto…</string>
     <string name="multi_skipped_title">Tessera %1$d di %2$d non aggiunta</string>
     <string name="multi_skipped_text">Vuoi passare alla tessera successiva trovata nella foto?</string>

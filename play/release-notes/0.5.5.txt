@@ -1,0 +1,12 @@
+<it-IT>
+• Tessere con loghi più grandi: il logo del negozio è su un riquadro bianco, con la cornice del suo colore. Anche nei widget.
+• Stesso stile nella scelta del negozio, dove ora i negozi si vedono subito.
+• La tessera sanitaria e le altre tessere che non sono di un negozio stanno su una riga che scorre di lato.
+• 32 negozi in più tra cui scegliere.
+</it-IT>
+<en-US>
+• Cards with bigger logos: the store’s logo is on a white panel, framed in its colour. Widgets too.
+• Same style when you choose a store, and stores are now in view right away.
+• The health card and other cards that don’t belong to a store are in a row that scrolls sideways.
+• 32 more stores to choose from.
+</en-US>

@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import dev.cantacard.app
 import dev.cantacard.data.Store
+import dev.cantacard.image.CardImage
 import dev.cantacard.image.ImageLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -21,13 +21,13 @@ import kotlinx.coroutines.withContext
  * `null` = nessun logo (si mostra l'iniziale).
  */
 @Composable
-fun rememberStoreLogo(store: Store, download: Boolean = true): ImageBitmap? {
+fun rememberStoreLogo(store: Store, download: Boolean = true): CardImage? {
     val logos = LocalContext.current.app.storeLogos
     val file = remember(store.id, store.domain) { logos.file(store) }
-    val logo by produceState(initialValue = file?.let(ImageLoader::cached)?.bitmap, store.id, file) {
+    val logo by produceState(initialValue = file?.let(ImageLoader::cached), store.id, file) {
         if (file == null) return@produceState
         val loadedAt = withContext(Dispatchers.IO) { file.takeIf { it.isFile }?.lastModified() }
-        if (loadedAt != null) value = ImageLoader.load(file)?.bitmap
+        if (loadedAt != null) value = ImageLoader.load(file)
         if (!download) return@produceState
         delay(FETCH_DELAY_MS)
         val fresh = logos.fetch(store) ?: return@produceState
@@ -35,7 +35,7 @@ fun rememberStoreLogo(store: Store, download: Boolean = true): ImageBitmap? {
         if (modified != loadedAt) {
             // Stesso file riscritto: la copia in memoria è quella vecchia.
             ImageLoader.evict(fresh)
-            value = ImageLoader.load(fresh)?.bitmap
+            value = ImageLoader.load(fresh)
         }
     }
     return logo

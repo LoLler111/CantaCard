@@ -139,7 +139,7 @@ private fun AddStoreRow(store: Store, onAdd: (StoreChoice) -> Unit) {
             focusManager.clearFocus()
             onAdd(StoreChoice(store.id, store.name))
         },
-        logo = rememberStoreLogo(store, download = false),
+        image = rememberStoreLogo(store, download = false),
     )
 }
 
