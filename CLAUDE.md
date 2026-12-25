@@ -516,8 +516,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   Miniature (cestino, "Riordina", condivisione, ricerca) con `mini = true`. Invariati: tessere con foto, scorciatoie e
   intestazione della tessera aperta (logo nel tondo). Provata disegnando la lista su JVM con Robolectric (fuori dal
   repo) con loghi veri: chiaro, scuro, feste, testo al 200%, lista vuota, widget. Telefoni disegnati
-  del sito aggiornati (IT/EN, colore della tessera in `--c`). **Da rifare in locale**: screenshot del Play
-  (`tools/screenshots/take.sh`), che mostrano ancora il logo nel tondo.
+  del sito aggiornati (IT/EN, colore della tessera in `--c`). Screenshot del Play rifatti con la
+  0.5.5 il 25/12/2026 (`tools/screenshots/take.sh`, un emulatore solo per volta), da caricare a mano nella Console.
 - Versione **0.5.4** (versionCode 37, 25/12/2026, richiesta dell'utente): tessere a cornice e catalogo versione 28;
   voce in `News.entries`, note in `.github/release-notes/v0.5.4.md` e `play/release-notes/0.5.4.txt`. **Uscita il
   25/12/2026** su GitHub (pre-release, `CantaCard-0.5.4.apk`, 2.637.942 byte, test sull'emulatore e certificato

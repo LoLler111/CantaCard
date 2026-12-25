@@ -56,14 +56,18 @@ demo() {
   b network -e mobile hide
   b notifications -e visible false
 }
+# Avviso di Android "… isn't responding" sullo schermo (emulatore troppo lento): coprirebbe l'app.
+not_responding() { [[ "$(adb shell dumpsys window windows)" == *"Application Not Responding"* ]]; }
 # Si riprova finché la schermata non è disegnata: un'immagine quasi vuota pesa meno di 30 KB.
 shot() {
   for _ in $(seq 15); do
     sleep 2
+    not_responding && continue
     adb exec-out screencap -p > "$OUT/$1.png"
+    not_responding && continue
     [[ $(wc -c < "$OUT/$1.png") -gt 30000 ]] && { echo "$OUT/$1.png"; return 0; }
   done
-  echo "$1: schermata vuota" >&2; return 1
+  echo "$1: schermata vuota o coperta da un avviso di Android" >&2; return 1
 }
 start() {
   adb shell am force-stop "$PKG"

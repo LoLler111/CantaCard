@@ -78,7 +78,7 @@ stessa firma e si passa dall'una all'altro senza perdere le tessere.
   `convert feature-it.raw.png -alpha off -define png:color-type=2 feature-it.png` (idem `en`).
 - **Screenshot**: `screenshots/it-*.png` e `screenshots/en-*.png`, 1080×1920 (9:16), nell'ordine in cui
   caricarli: lista, tessera col codice a barre, tessera col QR, "Più tessere da una foto", modulo, "Qui
-  vicino", impostazioni. Rifatti con la 0.5.0 il 22/12/2026. Si rigenerano con
+  vicino", impostazioni. Rifatti con la 0.5.5 il 25/12/2026. Si rigenerano con
   `tools/screenshots/take.sh` (istruzioni in cima al file), **solo su un emulatore** e con `-read-only`;
   servono Python e Pillow. Solo **negozi inventati** (`cards.py`) e niente rete, mai loghi o nomi di
   catene vere; data del 20 novembre, così non c'è la grafica delle feste.
