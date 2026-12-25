@@ -172,7 +172,7 @@ a { color: var(--teal); }
 .show .chip svg { width: 10px; height: 10px; }
 
 @media (max-width: 880px) {
-  .hero { grid-template-columns: 1fr; padding-bottom: 56px; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 56px; }
   .phones { margin-top: 8px; }
 }
 @media (max-width: 540px) {
@@ -199,6 +199,7 @@ a { color: var(--teal); }
   .show .num { font-size: 10px; }
   .show .chip { font-size: 7.5px; padding: 4px 8px; }
 }
+@media (max-width: 359px) { .phones { zoom: .84; } }
 
 /* Sezioni */
 section { padding: 72px 0; }
