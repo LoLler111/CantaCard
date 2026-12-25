@@ -546,7 +546,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   versione 30); voce in `News.entries`, note in `.github/release-notes/v0.5.6.md` e `play/release-notes/0.5.6.txt`.
   **Uscita il 25/12/2026** su GitHub (pre-release, `CantaCard-0.5.6.apk`, 2.639.378 byte, test sull'emulatore e
   certificato verificati) e come AAB nell'artifact `CantaCard-0.5.6-play`; sul Play caricata come bozza dal
-  workflow il 26/12/2026, da inviare in revisione dalla Console.
+  workflow e **inviata in revisione il 26/12/2026** (detto dall'utente).
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
