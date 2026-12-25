@@ -161,8 +161,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   accetta solo un emulatore (al PC può essere collegato anche il telefono dell'utente via adb). Il
   workflow `screenshots.yml` di quel branch non è stato portato: le immagini si rifanno in locale.
   Da caricare a mano nella Console.
-  **Accesso alla produzione approvato** (25/12/2026, detto dall'utente): prima release in Produzione consigliata
-  la 0.5.5 (38). **Sito col link al Play Store** (`https://play.google.com/store/apps/details?id=io.github.loller111.cantacard`)
+  **Accesso alla produzione approvato** (25/12/2026, detto dall'utente): prima release in Produzione, la
+  0.5.5 (38), **inviata in revisione il 25/12/2026** (detto dall'utente). **Sito col link al Play Store** (`https://play.google.com/store/apps/details?id=io.github.loller111.cantacard`)
   al posto di "Diventa un tester" in home IT/EN, `docs/t/` (senza l'app «Apri in CantaCard» porta al Play Store) e
   `README.md`: da portare su `main` **solo quando la scheda del Play è pubblica** (prima l'indirizzo dà 404); tolto
   l'avviso "Versioni 0.x: anteprime" dal sito. Lo stesso giorno va aggiornata anche `/apps/` nel repo
