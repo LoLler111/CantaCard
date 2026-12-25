@@ -198,9 +198,8 @@ private fun ReorderRow(card: Card, lifted: Boolean, handle: Modifier, modifier: 
                 color = Color(card.color),
                 favorite = false,
                 image = image,
-                compact = true,
+                mini = true,
                 corner = 8.dp,
-                markSize = 22.dp,
                 modifier = Modifier
                     .width(80.dp)
                     .height(50.dp),

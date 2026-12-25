@@ -163,9 +163,8 @@ private fun TrashRow(card: Card, images: ImageStore, now: Long, onRestore: () ->
                     color = Color(card.color),
                     favorite = false,
                     image = image,
-                    compact = true,
+                    mini = true,
                     corner = 8.dp,
-                    markSize = 22.dp,
                     modifier = Modifier.width(72.dp).height(45.dp),
                 )
                 Spacer(Modifier.width(14.dp))

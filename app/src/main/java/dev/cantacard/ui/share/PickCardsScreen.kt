@@ -151,9 +151,8 @@ private fun PickCardRow(row: PickRow, checked: Boolean, onToggle: () -> Unit) {
                 color = Color(row.color),
                 favorite = false,
                 image = image,
-                compact = true,
+                mini = true,
                 corner = 8.dp,
-                markSize = 22.dp,
                 modifier = Modifier.width(72.dp).height(45.dp),
             )
             Spacer(Modifier.width(14.dp))

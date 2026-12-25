@@ -17,12 +17,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -32,7 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cantacard.R
 import dev.cantacard.image.CardImage
+import dev.cantacard.image.Logo
+import dev.cantacard.image.LogoFrame
 import dev.cantacard.ui.contentColorOn
+import dev.cantacard.ui.lighten
 
 /** Rapporto larghezza/altezza di una carta di credito (ISO/IEC 7810 ID-1). */
 const val CARD_RATIO = 1.586f
@@ -93,10 +100,10 @@ fun StoreMark(initial: String, color: Color, image: CardImage?, size: Dp, modifi
 
 /**
  * Disegno di una tessera (senza codice): usato nella lista e come anteprima nel modulo.
- * Con la foto della tessera la foto la riempie tutta; altrimenti logo (icona del negozio o
- * iniziale) in alto al centro, nome centrato in basso e sotto l'eventuale avviso di scadenza.
- * Le dimensioni seguono il modificatore; il logo scala con l'altezza (lasciando posto al testo),
- * il testo con [compact].
+ * Con la foto della tessera la foto la riempie tutta; altrimenti la tessera fa da cornice colorata a
+ * un riquadro bianco con il logo, grande quanto ci sta (o l'iniziale nel colore della tessera), e il
+ * nome è sulla fascia in basso. L'eventuale avviso di scadenza sta nel riquadro, sotto il logo.
+ * Le dimensioni seguono il modificatore; il testo segue [compact].
  */
 @Composable
 fun CardArt(
@@ -108,12 +115,11 @@ fun CardArt(
     image: CardImage? = null,
     compact: Boolean = true,
     corner: Dp = 18.dp,
-    /** Dimensione dell'iniziale o dell'icona, per le miniature; `null` = secondo [compact]. */
-    markSize: Dp? = null,
-    /** Avviso sotto il nome (es. scadenza), `null` se non serve. */
+    /** Miniatura (cestino, "Riordina"...): cornice sottile, senza nome. */
+    mini: Boolean = false,
+    /** Avviso sotto il logo (es. scadenza), `null` se non serve. */
     badge: CardBadge? = null,
 ) {
-    val content = contentColorOn(color)
     Box(modifier.cardSurface(color, corner)) {
         if (image != null && image.isPhoto) {
             Image(
@@ -146,51 +152,134 @@ fun CardArt(
             }
             return@Box
         }
-        BoxWithConstraints(
-            Modifier
-                .fillMaxSize()
-                .padding(if (markSize != null) 6.dp else if (compact) 8.dp else 14.dp),
-        ) {
-            // Logo in alto al centro, grande in proporzione alla tessera: si rimpicciolisce solo se
-            // il nome su due righe o l'avviso di scadenza non lasciano abbastanza spazio.
-            val target = markSize ?: (maxHeight * 0.58f)
-            // Nelle celle più basse (schermi stretti) il nome sta su una riga.
-            val nameLines = if (badge != null || (compact && maxHeight < 85.dp)) 1 else 2
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
-                BoxWithConstraints(
-                    contentAlignment = Alignment.TopCenter,
+        val frame = if (mini) 3.dp else if (compact) 5.dp else 8.dp
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge
+            // Due righe di nome solo se al logo resta abbastanza posto: non nelle tessere più basse
+            // (schermi stretti, riga "Qui vicino"), con l'avviso o con il testo molto grande.
+            val twoLines = with(LocalDensity.current) { style.lineHeight.toDp() * 2 } <= maxHeight * 0.42f
+            val nameLines = if (badge == null && twoLines && !(compact && maxHeight < 95.dp)) 2 else 1
+            Column(Modifier.fillMaxSize().padding(start = frame, end = frame, top = frame)) {
+                LogoPanel(
+                    initial = initial,
+                    color = color,
+                    logo = image?.logo,
+                    favorite = favorite,
+                    badge = badge,
+                    compact = compact,
+                    // Lato dell'icona nel tondo bianco usato prima della cornice.
+                    formerSide = this@BoxWithConstraints.maxHeight * 0.36f,
+                    padding = if (mini) 3.dp else if (compact) 8.dp else 14.dp,
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth(),
-                ) {
-                    StoreMark(initial, color, image, if (markSize != null) target else minOf(target, maxHeight))
-                }
-                if (name.isNotEmpty()) {
-                    Spacer(Modifier.height(3.dp))
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(corner - frame)),
+                )
+                if (name.isEmpty()) {
+                    Spacer(Modifier.height(if (mini) 8.dp else 26.dp))
+                } else {
                     Text(
                         text = name,
-                        color = content,
-                        style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge,
+                        color = contentColorOn(color),
+                        style = style,
                         textAlign = TextAlign.Center,
                         maxLines = nameLines,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp, vertical = if (compact) 5.dp else 9.dp),
                     )
                 }
-                if (badge != null) {
-                    Spacer(Modifier.height(4.dp))
-                    BadgePill(badge)
+            }
+        }
+    }
+}
+
+/** Riquadro della tessera: logo sul bianco, oppure iniziale su una velatura del colore della tessera. */
+@Composable
+private fun LogoPanel(
+    initial: String,
+    color: Color,
+    logo: Logo?,
+    favorite: Boolean,
+    badge: CardBadge?,
+    compact: Boolean,
+    formerSide: Dp,
+    padding: Dp,
+    modifier: Modifier = Modifier,
+) {
+    // Colori chiari (es. giallo) non si leggono sul bianco: lì iniziale e stella sono scure.
+    val ink = if (color.luminance() < 0.4f) color else Color(0xFF14201E)
+    Box(modifier.background(if (logo != null) Color.White else color.lighten(0.88f))) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = if (badge != null) padding / 2 else padding),
+        ) {
+            BoxWithConstraints(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                if (logo != null) {
+                    val bitmap = remember(logo) { logo.bitmap.asImageBitmap() }
+                    val (width, height) = with(LocalDensity.current) {
+                        // La stella è nell'angolo del riquadro: qui conta quanto entra nello spazio del logo.
+                        val star = if (favorite) (if (compact) 26.dp else 34.dp) else 0.dp
+                        val (w, h) = LogoFrame.size(
+                            width = bitmap.width,
+                            height = bitmap.height,
+                            sourceSide = logo.sourceSide,
+                            boxWidth = (maxWidth - padding * 2).toPx(),
+                            boxHeight = maxHeight.toPx(),
+                            formerSide = formerSide.toPx(),
+                            starWidth = (star - padding).coerceAtLeast(0.dp).toPx(),
+                            starHeight = (star - padding).coerceAtLeast(0.dp).toPx(),
+                        )
+                        w.toDp() to h.toDp()
+                    }
+                    Image(
+                        bitmap = bitmap,
+                        contentDescription = null,
+                        contentScale = ContentScale.FillBounds,
+                        filterQuality = FilterQuality.Medium,
+                        modifier = Modifier
+                            .size(width, height)
+                            .then(
+                                if (logo.rounded) Modifier.clip(RoundedCornerShape(minOf(width, height) * 0.16f)) else Modifier,
+                            ),
+                    )
+                } else if (initial.isNotEmpty()) {
+                    // In sp ma misurata sullo spazio: è un disegno, non segue la dimensione del testo.
+                    val size = with(LocalDensity.current) { (maxHeight * 0.9f).toSp() }
+                    Text(
+                        text = initial,
+                        color = ink,
+                        fontWeight = FontWeight.Black,
+                        fontSize = size,
+                        lineHeight = size,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             }
-            if (favorite) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_star),
-                    contentDescription = null,
-                    tint = content,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(if (compact) 18.dp else 22.dp),
-                )
+            if (badge != null) {
+                Spacer(Modifier.height(3.dp))
+                BadgePill(badge)
             }
+        }
+        if (favorite) {
+            Icon(
+                painter = painterResource(R.drawable.ic_star),
+                contentDescription = null,
+                tint = ink,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(if (compact) 6.dp else 10.dp)
+                    .size(if (compact) 18.dp else 22.dp),
+            )
         }
     }
 }
@@ -200,10 +289,16 @@ class CardBadge(val text: String, val alert: Boolean)
 
 @Composable
 private fun BadgePill(badge: CardBadge, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.labelSmall
+    // Con il testo di Android molto grande cresce solo fin dove l'avviso sta intero nella tessera.
+    val size = with(LocalDensity.current) { minOf(style.fontSize.toDp(), 12.dp).toSp() }
     Text(
         text = badge.text,
         color = if (badge.alert) Color.White else Color(0xFF3D2A00),
-        style = MaterialTheme.typography.labelSmall,
+        style = style,
+        fontSize = size,
+        lineHeight = size * 1.45f,
+        letterSpacing = size * 0.045f,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
         modifier = modifier
