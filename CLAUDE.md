@@ -533,6 +533,9 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   loghi veri: chiaro, scuro, testo al 130% e 200%, inglese, cambio negozio, ricerca. Test `StorePickerTest` (2 sull'emulatore, catalogo inventato).
 - Versione **0.5.5** (versionCode 38, 25/12/2026, richiesta dell'utente): scelta del negozio a cornice e catalogo versione 29;
   voce in `News.entries`, note in `.github/release-notes/v0.5.5.md` e `play/release-notes/0.5.5.txt` (riassume anche la 0.5.4).
+- Versione **0.5.6** (versionCode 39, preparata il 25/12/2026, **non ancora uscita**): «Ricetta elettronica» nascosta
+  (catalogo versione 30); voce in `News.entries` (aggiornare la data all'uscita), note in
+  `.github/release-notes/v0.5.6.md` e `play/release-notes/0.5.6.txt`.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
@@ -1057,7 +1060,7 @@ CantaCard/
   restino personali (avviso su "Condividi", mai sopra il blocco), compaiano in farmacia e si trovino con la ricerca:
   **non cancellarla**. Cercando «ricetta» o «NRE» si trova la tessera sanitaria (alias). Le versioni precedenti
   dell'app ignorano il campo e la mostrano ancora. Tolta anche dal sito (IT/EN).
-  **Da non scrivere nelle novità** (`News.entries`, note di GitHub e del Play) della prossima versione: scelta dell'utente.
+  La rimozione **va scritta nelle novità**, perché la 0.4.9 la citava (scelta dell'utente).
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**

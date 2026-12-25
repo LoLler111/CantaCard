@@ -434,6 +434,9 @@
     <string name="news_version">Versione %1$s</string>
     <string name="news_latest">Nuova</string>
     <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_5_6">
+        <item>Ricetta elettronica tolta: non è più tra le «Altre tessere», perché una ricetta si usa una volta sola e in farmacia di solito basta la tessera sanitaria. Le ricette che hai già salvato restano.</item>
+    </string-array>
     <string-array name="news_0_5_5">
         <item>Scelta del negozio più chiara: ogni negozio ha il logo più grande su un riquadro bianco, con la cornice del suo colore.</item>
         <item>Negozi subito in vista: la tessera sanitaria e le altre tessere che non sono di un negozio ora stanno su una riga che scorre di lato.</item>

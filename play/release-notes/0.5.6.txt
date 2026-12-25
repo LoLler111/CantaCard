@@ -1,0 +1,6 @@
+<it-IT>
+• Ricetta elettronica tolta dalle «Altre tessere»: una ricetta si usa una volta sola e in farmacia di solito basta la tessera sanitaria. Le ricette che hai già salvato restano.
+</it-IT>
+<en-US>
+• E-prescription removed from “Other cards”: a prescription is used only once and at the pharmacy the health card is usually enough. Prescriptions you have already saved stay.
+</en-US>
