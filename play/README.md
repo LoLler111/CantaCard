@@ -114,9 +114,9 @@ chat o per email.
 **3. Invito nella Play Console**
 - https://play.google.com/console → **Utenti e autorizzazioni** → Invita nuovi utenti → incollare quella email.
 - In **Autorizzazioni app** aggiungere solo CantaCard e accendere solo:
-  - visualizzazione delle informazioni sull'app (sola lettura);
-  - **release in produzione** ("Rilascia app in produzione, escludi dispositivi e utilizza la firma
-    dell'app di Google Play", o un nome simile).
+  - **Visualizzazione di informazioni sull'app (sola lettura)** (accende da sola anche quella sulla qualità);
+  - **Rilascio per il canale di produzione, esclusione di dispositivi e uso della funzionalità firma
+    dell'app di Google Play**.
 - Nessuna autorizzazione dell'account, né dati finanziari. Poi **Invita utente**.
 
 Google non ha un permesso solo per le bozze di produzione: quello per i canali di test non copre le release di

@@ -166,8 +166,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   al posto di "Diventa un tester" in home IT/EN, `docs/t/` (senza l'app «Apri in CantaCard» porta al Play Store) e
   `README.md`, pubblicato il 25/12/2026 (richiesta dell'utente); tolto
   l'avviso "Versioni 0.x: anteprime" dal sito. Aggiornata anche `/apps/` nel repo `loller111.github.io`.
-- Bozza automatica sul Play (26/12/2026, richiesta dell'utente; **non ancora configurata né provata con il Play
-  vero**): casella "Carica la bozza su Google Play" del workflow Release (spenta di default), che dopo test, firma
+- Bozza automatica sul Play (26/12/2026, richiesta dell'utente; **configurata dall'utente e provata lo stesso
+  giorno con il Play vero**: 0.5.6 (39) caricata come bozza in Produzione; progetto Google Cloud `cantacard-play`): casella "Carica la bozza su Google Play" del workflow Release (spenta di default), che dopo test, firma
   e release carica l'AAB nel canale di produzione come **bozza** con le novità di `play/release-notes/`
   (`tools/play/upload_draft.py`, solo libreria standard, test con un finto Play in `test_upload_draft.py`). **Mai
   pubblicare da solo**: l'invio in revisione lo fa l'utente nella Console (scelta dell'utente). Si ferma se c'è una
@@ -545,7 +545,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Versione **0.5.6** (versionCode 39, 25/12/2026, richiesta dell'utente): «Ricetta elettronica» nascosta (catalogo
   versione 30); voce in `News.entries`, note in `.github/release-notes/v0.5.6.md` e `play/release-notes/0.5.6.txt`.
   **Uscita il 25/12/2026** su GitHub (pre-release, `CantaCard-0.5.6.apk`, 2.639.378 byte, test sull'emulatore e
-  certificato verificati) e come AAB nell'artifact `CantaCard-0.5.6-play`, da caricare a mano nella Console.
+  certificato verificati) e come AAB nell'artifact `CantaCard-0.5.6-play`; sul Play caricata come bozza dal
+  workflow il 26/12/2026, da inviare in revisione dalla Console.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
