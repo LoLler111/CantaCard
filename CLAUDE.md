@@ -1057,6 +1057,7 @@ CantaCard/
   restino personali (avviso su "Condividi", mai sopra il blocco), compaiano in farmacia e si trovino con la ricerca:
   **non cancellarla**. Cercando «ricetta» o «NRE» si trova la tessera sanitaria (alias). Le versioni precedenti
   dell'app ignorano il campo e la mostrano ancora. Tolta anche dal sito (IT/EN).
+  **Da non scrivere nelle novità** (`News.entries`, note di GitHub e del Play) della prossima versione: scelta dell'utente.
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**
