@@ -90,7 +90,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   "Provala su Google Play", con i passi per il **test chiuso** (scrivere a `cantacard.app@gmail.com`
   per entrare nell'elenco email "Tester", poi il link di partecipazione
   `https://play.google.com/apps/testing/io.github.loller111.cantacard`, che funziona solo per chi è
-  nell'elenco). Quando l'app sarà in produzione, sostituire con il link alla scheda del Play. Telefoni disegnati in HTML/CSS con negozi generici (nessun marchio), tessere col logo grande in alto al centro come nell'app (aggiornato il 08/12/2026, con Tessere vicine, permesso di posizione e attribuzione OpenStreetMap nel piè di pagina; il 09/12/2026 riga "Qui vicino" nel telefono della lista, "oltre 100 catene").
+  nell'elenco). **Dal 25/12/2026 i pulsanti "Scarica da Google Play" vanno alla scheda del Play** (app pubblica). Telefoni disegnati in HTML/CSS con negozi generici (nessun marchio), tessere col logo grande in alto al centro come nell'app (aggiornato il 08/12/2026, con Tessere vicine, permesso di posizione e attribuzione OpenStreetMap nel piè di pagina; il 09/12/2026 riga "Qui vicino" nel telefono della lista, "oltre 100 catene").
   Versione inglese in `docs/en/index.html` (stessa struttura e stesso CSS, link "English"/"Italiano"
   in alto e `hreflang`): **ogni modifica alla pagina va fatta in tutte e due le lingue**.
   Informativa sulla privacy (08/12/2026, per Google Play): `docs/privacy.html` e
@@ -120,7 +120,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   (`favicon.ico`, `icon.svg`, `icon-192.png`, `apple-touch-icon.png`, dal logo su fondo `#0F766E`), i
   link al sito IT/EN e `robots.txt` con le due sitemap. La radice resta di CantaCard (scelta dell'utente, anche se in futuro ci saranno altre app: nome e icona valgono per tutto l'host); la sottopagina indicizzata `/apps/` elenca le app e dove scaricarle (sitemap della radice). Proprietà Search Console `https://loller111.github.io/` verificata col meta `google-site-verification` nella pagina della radice (14/12/2026, **non toglierlo**) e sitemap della radice inviata (14/12/2026, detto dall'utente). È anche il posto per un futuro
   `/.well-known/assetlinks.json`.
-- Google Play (08/12/2026, richiesta dell'utente, **in corso**): account sviluppatore personale
+- Google Play (08/12/2026, richiesta dell'utente, **app pubblica dal 25/12/2026**): account sviluppatore personale
   `LoLler111` (non commerciante, email pubblica `cantacard.app@gmail.com`; Google mostra
   pubblicamente nome legale e paese, accettato dall'utente), identità verificata (confermato dall'utente il 09/12/2026).
   Varianti `github` e `play` (stesso `applicationId`, stessa firma; la `play` senza il controllo
@@ -162,11 +162,10 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   workflow `screenshots.yml` di quel branch non è stato portato: le immagini si rifanno in locale.
   Da caricare a mano nella Console.
   **Accesso alla produzione approvato** (25/12/2026, detto dall'utente): prima release in Produzione, la
-  0.5.5 (38), **inviata in revisione il 25/12/2026** (detto dall'utente). **Sito col link al Play Store** (`https://play.google.com/store/apps/details?id=io.github.loller111.cantacard`)
+  0.5.5 (38), inviata in revisione e **pubblicata lo stesso giorno** (scheda controllata: 0.5.5, "Installa" dall'Italia). **Sito col link al Play Store** (`https://play.google.com/store/apps/details?id=io.github.loller111.cantacard`)
   al posto di "Diventa un tester" in home IT/EN, `docs/t/` (senza l'app «Apri in CantaCard» porta al Play Store) e
-  `README.md`: da portare su `main` **solo quando la scheda del Play è pubblica** (prima l'indirizzo dà 404); tolto
-  l'avviso "Versioni 0.x: anteprime" dal sito. Lo stesso giorno va aggiornata anche `/apps/` nel repo
-  `loller111.github.io`, che ha ancora il pulsante "Diventa un tester".
+  `README.md`, pubblicato il 25/12/2026 (richiesta dell'utente); tolto
+  l'avviso "Versioni 0.x: anteprime" dal sito. Aggiornata anche `/apps/` nel repo `loller111.github.io`.
 - Condivisione delle tessere (10/12/2026, richiesta dell'utente, **non ancora uscita né provata su
   emulatore o telefono**): "Condividi" nel menu ⋮ della tessera apre `ui.card.ShareCardDialog` con il
   QR del link e "Invia il link" (foglio di condivisione di Android). Link
@@ -564,14 +563,14 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Repo: git locale su branch `main`, remote `origin` = https://github.com/LoLler111/CantaCard
   (pubblico). **Push solo su richiesta esplicita dell'utente.** Licenza GPL-3.0 (`LICENSE`,
   scelta dell'utente), `README.md` in italiano.
-- Distribuzione: per ora solo **GitHub Releases** (scelta dell'utente), APK release firmato con la
+- Distribuzione: **Google Play** (dal 25/12/2026) e **GitHub Releases**, APK release firmato con la
   chiave vera, chiamato `CantaCard-<versionName>.apk`. Le 0.x escono come pre-release finché non è
   provata su telefoni veri. Per una nuova versione: alzare `versionCode` (+1) e `versionName` in
   `app/build.gradle.kts`, build e test, verificare il certificato con `apksigner`, commit, push,
   poi `gh release create v<versionName>` con l'APK e le note in italiano (il tag deve essere
   esattamente `v<versionName>` e l'APK un asset `.apk`: li legge il controllo aggiornamenti
   dell'app, che avvisa subito tutti, pre-release comprese). Prima release: v0.1.0
-  (13/11/2026). **Google Play in preparazione** (vedi sopra e `play/README.md`); F-Droid e
+  (13/11/2026). **Google Play**: vedi sopra e `play/README.md`; F-Droid e
   Obtainium-friendly in seguito, da decidere.
   **Release dalla sessione cloud** (dal 07/12/2026, scelta dell'utente): workflow
   `.github/workflows/release.yml`, avviato a mano dal branch principale. Prende la chiave dai segreti
