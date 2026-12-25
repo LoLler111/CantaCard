@@ -124,24 +124,24 @@ a { color: var(--teal); }
 .s-label.near svg { width: 9px; height: 9px; color: var(--coral); }
 .s-near { display: flex; gap: 7px; padding: 0 0 0 11px; overflow: hidden; }
 .s-near .mini { flex: none; width: 44%; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 0 11px; }
-/* Come nell'app: logo grande in alto al centro, nome centrato in basso. */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 0 11px; }
+/* Come nell'app: cornice nel colore del negozio, logo su un riquadro bianco, nome in basso. */
 .mini {
-  aspect-ratio: 1.586; border-radius: 10px; padding: 5px 6px 6px; color: #fff;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  position: relative; text-align: center;
+  aspect-ratio: 1.586; border-radius: 10px; padding: 3px 3px 0; color: #fff; background: var(--c);
+  display: flex; flex-direction: column; position: relative; text-align: center;
 }
 .mini i {
-  height: 56%; aspect-ratio: 1; border-radius: 50%;
-  background: rgba(255,255,255,.2); font-style: normal; font-weight: 900; font-size: 14px;
-  display: grid; place-items: center;
+  flex: 1; min-height: 0; border-radius: 7px; color: var(--c);
+  background: #F6F6F6; background: color-mix(in srgb, var(--c) 12%, #fff);
+  font-style: normal; font-weight: 900; font-size: 20px; line-height: 1;
+  display: grid; place-items: center; grid-template-rows: 100%;
 }
 .mini i.logo { background: #fff; }
-.mini i.logo svg { width: 60%; height: 60%; }
+.mini i.logo svg { height: 80%; width: auto; aspect-ratio: 1; }
 .mini.light { color: #222; }
-.mini.light i { background: rgba(0,0,0,.12); }
-.mini span { font-size: 10px; font-weight: 700; line-height: 1.15; }
-.mini .star { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; }
+.mini.light i { color: #14201E; }
+.mini span { font-size: 9.5px; font-weight: 700; line-height: 1.15; padding: 3px 0 4px; white-space: nowrap; }
+.mini .star { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; color: var(--c); line-height: 0; }
 .fab {
   position: absolute; right: 12px; bottom: 14px;
   display: flex; align-items: center; gap: 5px; padding: 9px 13px 9px 11px; border-radius: 13px;
@@ -190,8 +190,8 @@ a { color: var(--teal); }
   .s-label { padding: 7px 10px 4px; font-size: 6.5px; }
   .s-label.near svg { width: 7px; height: 7px; }
   .s-near { gap: 5px; padding-left: 8px; }
-  .mini i { font-size: 11px; }
-  .mini span { font-size: 8px; }
+  .mini i { font-size: 16px; }
+  .mini span { font-size: 7px; letter-spacing: -.01em; }
   .fab { font-size: 9px; padding: 7px 10px 7px 8px; right: 9px; bottom: 10px; }
   .show .who { padding: 8px 12px 12px; gap: 8px; }
   .show .who i { width: 28px; height: 28px; }
@@ -313,21 +313,21 @@ footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
             </div>
             <div class="s-label near"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>QUI VICINO</div>
             <div class="s-near">
-              <div class="mini" style="background:#E53935"><i class="logo" style="color:#E53935"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.5a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></i><span>Supermercato</span><b class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg></b></div>
-              <div class="mini" style="background:#3591D5"><i class="logo" style="color:#3591D5"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M50,90 C20,68 6,52 6,33 C6,19 17,9 30,9 C39,9 46,14 50,21 C54,14 61,9 70,9 C83,9 94,19 94,33 C94,52 80,68 50,90 Z"/><path fill="#fff" d="M44,30 A4,4 0 0,1 48,26 H52 A4,4 0 0,1 56,30 V36 H62 A4,4 0 0,1 66,40 V44 A4,4 0 0,1 62,48 H56 V54 A4,4 0 0,1 52,58 H48 A4,4 0 0,1 44,54 V48 H38 A4,4 0 0,1 34,44 V40 A4,4 0 0,1 38,36 H44 Z"/></svg></i><span>Tessera sanitaria</span></div>
-              <div class="mini" style="background:#8E24AA"><i>P</i><span>Profumeria</span></div>
+              <div class="mini" style="--c:#E53935"><i class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.5a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></i><span>Supermercato</span><b class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg></b></div>
+              <div class="mini" style="--c:#3591D5"><i class="logo"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M50,90 C20,68 6,52 6,33 C6,19 17,9 30,9 C39,9 46,14 50,21 C54,14 61,9 70,9 C83,9 94,19 94,33 C94,52 80,68 50,90 Z"/><path fill="#fff" d="M44,30 A4,4 0 0,1 48,26 H52 A4,4 0 0,1 56,30 V36 H62 A4,4 0 0,1 66,40 V44 A4,4 0 0,1 62,48 H56 V54 A4,4 0 0,1 52,58 H48 A4,4 0 0,1 44,54 V48 H38 A4,4 0 0,1 34,44 V40 A4,4 0 0,1 38,36 H44 Z"/></svg></i><span>Tessera sanitaria</span></div>
+              <div class="mini" style="--c:#8E24AA"><i>P</i><span>Profumeria</span></div>
             </div>
             <div class="s-label">PREFERITE</div>
             <div class="grid">
-              <div class="mini" style="background:#E53935"><i class="logo" style="color:#E53935"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.5a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></i><span>Supermercato</span><b class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg></b></div>
-              <div class="mini" style="background:#1E88E5"><i class="logo" style="color:#1E88E5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></i><span>Libreria</span><b class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg></b></div>
+              <div class="mini" style="--c:#E53935"><i class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.5a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></i><span>Supermercato</span><b class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg></b></div>
+              <div class="mini" style="--c:#1E88E5"><i class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></i><span>Libreria</span><b class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg></b></div>
             </div>
             <div class="s-label">LE TUE TESSERE</div>
             <div class="grid">
-              <div class="mini" style="background:#8E24AA"><i>P</i><span>Profumeria</span></div>
-              <div class="mini light" style="background:#FDD835"><i>B</i><span>Bricolage</span></div>
-              <div class="mini" style="background:#3591D5"><i class="logo" style="color:#3591D5"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M50,90 C20,68 6,52 6,33 C6,19 17,9 30,9 C39,9 46,14 50,21 C54,14 61,9 70,9 C83,9 94,19 94,33 C94,52 80,68 50,90 Z"/><path fill="#fff" d="M44,30 A4,4 0 0,1 48,26 H52 A4,4 0 0,1 56,30 V36 H62 A4,4 0 0,1 66,40 V44 A4,4 0 0,1 62,48 H56 V54 A4,4 0 0,1 52,58 H48 A4,4 0 0,1 44,54 V48 H38 A4,4 0 0,1 34,44 V40 A4,4 0 0,1 38,36 H44 Z"/></svg></i><span>Tessera sanitaria</span></div>
-              <div class="mini" style="background:#37474F"><i>P</i><span>Palestra</span></div>
+              <div class="mini" style="--c:#8E24AA"><i>P</i><span>Profumeria</span></div>
+              <div class="mini light" style="--c:#FDD835"><i>B</i><span>Bricolage</span></div>
+              <div class="mini" style="--c:#3591D5"><i class="logo"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M50,90 C20,68 6,52 6,33 C6,19 17,9 30,9 C39,9 46,14 50,21 C54,14 61,9 70,9 C83,9 94,19 94,33 C94,52 80,68 50,90 Z"/><path fill="#fff" d="M44,30 A4,4 0 0,1 48,26 H52 A4,4 0 0,1 56,30 V36 H62 A4,4 0 0,1 66,40 V44 A4,4 0 0,1 62,48 H56 V54 A4,4 0 0,1 52,58 H48 A4,4 0 0,1 44,54 V48 H38 A4,4 0 0,1 34,44 V40 A4,4 0 0,1 38,36 H44 Z"/></svg></i><span>Tessera sanitaria</span></div>
+              <div class="mini" style="--c:#37474F"><i>P</i><span>Palestra</span></div>
             </div>
             <div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Aggiungi</div>
           </div>

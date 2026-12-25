@@ -500,6 +500,23 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Versione **0.5.3** (versionCode 36, 24/12/2026, richiesta dell'utente): proposta di aggiungerne un'altra anche
   sotto le tessere trovate; voce in `News.entries`, note in `.github/release-notes/v0.5.3.md` e
   `play/release-notes/0.5.3.txt` (riassume anche la 0.5.2).
+- Tessere a cornice (25/12/2026, scelta dell'utente tra tre mockup: cornice, tessera vera, banda magnetica;
+  nella **0.5.4**, mai provata sul telefono): la tessera fa da cornice colorata
+  a un riquadro bianco col logo grande quanto ci sta, nome sulla fascia in basso (`ui.components.CardArt`, `LogoPanel`;
+  widget in `image.CardBitmaps.tile`). APK release invariato (2.637.238 byte, firma di debug). `image.LogoFrame` (testato) toglie i margini trasparenti o bianchi
+  **solo per disegnare** (il file salvato non cambia), così i loghi larghi, salvati su un quadrato, riempiono il
+  riquadro; un'icona piccola si ingrandisce al massimo 2 volte (px), ma mai meno di com'era nel tondo. Senza logo
+  l'iniziale nel colore della tessera su una sua velatura; stella nel riquadro, il logo largo si stringe per non
+  finirci sotto; avviso di scadenza nel riquadro sotto il logo, col testo al 200% cresce solo finché sta intero.
+  Miniature (cestino, "Riordina", condivisione, ricerca) con `mini = true`. Invariati: tessere con foto, scorciatoie e
+  intestazione della tessera aperta (logo nel tondo). Provata disegnando la lista su JVM con Robolectric (fuori dal
+  repo) con loghi veri: chiaro, scuro, feste, testo al 200%, lista vuota, widget. Telefoni disegnati
+  del sito aggiornati (IT/EN, colore della tessera in `--c`). **Da rifare in locale**: screenshot del Play
+  (`tools/screenshots/take.sh`), che mostrano ancora il logo nel tondo.
+- Versione **0.5.4** (versionCode 37, 25/12/2026, richiesta dell'utente): tessere a cornice e catalogo versione 28;
+  voce in `News.entries`, note in `.github/release-notes/v0.5.4.md` e `play/release-notes/0.5.4.txt`. **Preparata sul
+  branch `claude/funny-fermi-mjmyrr`, non ancora pubblicata**: per farlo portare quel commit su `main` (pubblica anche
+  il sito) e avviare il workflow Release; correggere la data in `News.entries` se esce un altro giorno.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
@@ -562,7 +579,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 | Tema | Decisione | Motivo |
 |---|---|---|
 | Linguaggio / UI | Kotlin + Jetpack Compose (Material 3), confermato dall'utente | Costa ~1,5–2 MB stimati rispetto alle View del framework, accettati per velocità di sviluppo (da misurare dopo la fase 1). Niente `material-icons-extended`: solo vector drawable XML propri. Baseline profile (`profileinstaller`) per l'avvio a freddo. |
-| Grafica | Palette fissa del marchio (verde acqua `#0F766E` + corallo `#FF7A59`), niente colori dinamici; tessere a tinta piatta nel colore del negozio, angoli arrotondati, senza sfumature, riflessi né ombre colorate (scelta dell'utente, per accordarle all'intestazione) con `ui.components.CardArt`; **logo grande in alto al centro** (dal 08/12/2026, uscito nella **0.4.2**, pre-release, su segnalazione di un amico dell'utente: alto il 58% dell'interno della tessera, ~57 dp nella lista, si rimpicciolisce solo se nome su due righe o avviso di scadenza non lasciano spazio), nome centrato in basso, avviso di scadenza sotto il nome, stella in alto a destra; stesso disegno nei widget (`image.CardBitmaps.tile`); intestazioni in verde pieno senza sfumatura (`headerColor`) con la tessera dell'icona a colori come logo; schermata di avvio tutta verde (`Theme.CantaCard.Launch`, solo per MainActivity, che in `onCreate` torna a `Theme.CantaCard`); tutto in Compose/Canvas, nessun font o immagine aggiunti (eccezione: Baloo 2 Bold per il titolo della lista, dal 17/12/2026) | L'utente ha chiesto una grafica più accattivante senza appesantire l'app (costo misurato: ~20 KB). Colori in `ui/Theme.kt`. |
+| Grafica | Palette fissa del marchio (verde acqua `#0F766E` + corallo `#FF7A59`), niente colori dinamici; tessere a tinta piatta nel colore del negozio, angoli arrotondati, senza sfumature, riflessi né ombre colorate (scelta dell'utente, per accordarle all'intestazione) con `ui.components.CardArt`; **dal 25/12/2026 cornice nel colore del negozio con il logo su un riquadro bianco** (vedi "Tessere a cornice"); prima **logo grande in alto al centro** (dal 08/12/2026, uscito nella **0.4.2**, pre-release, su segnalazione di un amico dell'utente: alto il 58% dell'interno della tessera, ~57 dp nella lista, si rimpicciolisce solo se nome su due righe o avviso di scadenza non lasciano spazio), nome centrato in basso, avviso di scadenza sotto il nome, stella in alto a destra; stesso disegno nei widget (`image.CardBitmaps.tile`); intestazioni in verde pieno senza sfumatura (`headerColor`) con la tessera dell'icona a colori come logo; schermata di avvio tutta verde (`Theme.CantaCard.Launch`, solo per MainActivity, che in `onCreate` torna a `Theme.CantaCard`); tutto in Compose/Canvas, nessun font o immagine aggiunti (eccezione: Baloo 2 Bold per il titolo della lista, dal 17/12/2026) | L'utente ha chiesto una grafica più accattivante senza appesantire l'app (costo misurato: ~20 KB). Colori in `ui/Theme.kt`. |
 | Persistenza | **JSON locale** (`org.json` del framework + `android.util.AtomicFile`), niente Room | Poche decine di record letti tutti in memoria: 0 KB di dipendenze, nessun KSP, nessuna apertura DB all'avvio, scrittura atomica. Lo stesso formato serve per il backup. |
 | Generazione codici | ZXing `core` | Leggero, nessuna dipendenza Android. |
 | Scansione | ZXing `core` (già presente) + CameraX 1.6 (`camera-camera2`, `camera-lifecycle`, `camera-compose`) | ML Kit con modello incluso costa ~2,4 MB in più; la variante via Play Services/Google Code Scanner scarica il modello e dipende da GMS (non offline). ZXing basta per tessere piatte (EAN/Code128/QR). Si aggiunge anche "scansiona da immagine" via Photo Picker, a costo zero. |

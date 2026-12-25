@@ -15,9 +15,9 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Le tessere disegnate come bitmap, con lo stesso aspetto dell'app (tinta piatta, angoli
- * arrotondati, icona nel tondo bianco o iniziale): servono alle scorciatoie e ai widget, che non
- * possono usare Compose.
+ * Le tessere disegnate come bitmap, con lo stesso aspetto dell'app (cornice nel colore del negozio e
+ * logo sul bianco): servono alle scorciatoie e ai widget, che non possono usare Compose. Nelle
+ * scorciatoie, ritagliate dal launcher, l'icona resta nel tondo bianco sul colore del negozio.
  */
 object CardBitmaps {
 
@@ -37,18 +37,49 @@ object CardBitmaps {
             drawCrop(canvas, image, rect)
             return bitmap
         }
-        // Come CardArt: logo in alto al centro, nome centrato in basso.
-        val margin = width * 0.065f
-        val mark = height * (if (withName) 0.5f else 0.6f)
-        val left = (width - mark) / 2f
-        val top = if (withName) margin else (height - mark) / 2f
-        drawMark(canvas, card, image, RectF(left, top, left + mark, top + mark))
+        // Come CardArt: riquadro bianco col logo e sotto la fascia col nome (più sottile senza nome).
+        val frame = width * 0.035f
+        val band = height * (if (withName) 0.27f else 0.13f)
+        val panel = RectF(frame, frame, width - frame, height - band)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (image != null) Color.WHITE else mix(card.color, Color.WHITE, 0.88f)
+        }
+        canvas.drawRoundRect(panel, corner - frame, corner - frame, fill)
+        if (image != null) {
+            drawLogo(canvas, Logo.of(image), panel, pad = panel.height() * 0.11f, formerSide = height * 0.36f)
+        } else {
+            val ink = if (luminance(card.color) < 0.4) card.color or 0xFF000000.toInt() else 0xFF14201E.toInt()
+            drawInitial(canvas, card.initial, panel, textPaint(ink, panel.height() * 0.76f))
+        }
         if (withName) {
             val paint = textPaint(onColor(card.color), height * 0.135f).apply { textAlign = Paint.Align.CENTER }
-            val name = TextUtils.ellipsize(card.name, paint, width - 2 * margin, TextUtils.TruncateAt.END)
-            canvas.drawText(name, 0, name.length, width / 2f, height - margin, paint)
+            val name = TextUtils.ellipsize(card.name, paint, width - 4 * frame, TextUtils.TruncateAt.END)
+            val baseline = height - band / 2f - (paint.ascent() + paint.descent()) / 2f
+            canvas.drawText(name, 0, name.length, width / 2f, baseline, paint)
         }
         return bitmap
+    }
+
+    /** Logo senza margini vuoti, grande quanto ci sta nel riquadro. */
+    private fun drawLogo(canvas: Canvas, logo: Logo, panel: RectF, pad: Float, formerSide: Float) {
+        val (w, h) = LogoFrame.size(
+            logo.bitmap.width, logo.bitmap.height, logo.sourceSide,
+            boxWidth = panel.width() - 2 * pad, boxHeight = panel.height() - 2 * pad, formerSide = formerSide,
+        )
+        val dst = RectF(panel.centerX() - w / 2, panel.centerY() - h / 2, panel.centerX() + w / 2, panel.centerY() + h / 2)
+        canvas.save()
+        if (logo.rounded) {
+            val radius = minOf(w, h) * 0.16f
+            canvas.clipPath(Path().apply { addRoundRect(dst, radius, radius, Path.Direction.CW) })
+        }
+        canvas.drawBitmap(logo.bitmap, null, dst, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        canvas.restore()
+    }
+
+    private fun drawInitial(canvas: Canvas, letter: String, box: RectF, paint: TextPaint) {
+        val bounds = Rect()
+        paint.getTextBounds(letter, 0, letter.length, bounds)
+        canvas.drawText(letter, box.centerX() - paint.measureText(letter) / 2f, box.centerY() + bounds.height() / 2f, paint)
     }
 
     /**
@@ -71,7 +102,7 @@ object CardBitmaps {
     }
 
     /** Icona nel tondo bianco, oppure iniziale su un tondo chiaro trasparente (come nell'app). */
-    private fun drawMark(canvas: Canvas, card: Card, image: Bitmap?, box: RectF, initialScale: Float = 0.5f) {
+    private fun drawMark(canvas: Canvas, card: Card, image: Bitmap?, box: RectF, initialScale: Float) {
         val circle = Paint(Paint.ANTI_ALIAS_FLAG)
         if (image != null) {
             circle.color = Color.WHITE
@@ -85,16 +116,7 @@ object CardBitmaps {
         circle.color = on
         circle.alpha = 0x33
         canvas.drawOval(box, circle)
-        val paint = textPaint(on, box.height() * initialScale)
-        val bounds = Rect()
-        val letter = card.initial
-        paint.getTextBounds(letter, 0, letter.length, bounds)
-        canvas.drawText(
-            letter,
-            box.centerX() - paint.measureText(letter) / 2f,
-            box.centerY() + bounds.height() / 2f,
-            paint,
-        )
+        drawInitial(canvas, card.initial, box, textPaint(on, box.height() * initialScale))
     }
 
     private fun drawFit(canvas: Canvas, image: Bitmap, target: RectF) {
@@ -122,12 +144,23 @@ object CardBitmaps {
     }
 
     /** Testo bianco sulle tinte scure, quasi nero su quelle chiare (stessa soglia di `contentColorOn`). */
-    private fun onColor(background: Int): Int {
+    private fun onColor(background: Int): Int = if (luminance(background) > 0.55) 0xFF111111.toInt() else Color.WHITE
+
+    private fun luminance(background: Int): Double {
         val r = Color.red(background) / 255.0
         val g = Color.green(background) / 255.0
         val b = Color.blue(background) / 255.0
         fun lin(c: Double) = if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
-        val luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
-        return if (luminance > 0.55) 0xFF111111.toInt() else Color.WHITE
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    }
+
+    /** [color] (opaco) spostato verso [other] di [fraction]. */
+    private fun mix(color: Int, other: Int, fraction: Float): Int {
+        fun part(a: Int, b: Int) = (a + (b - a) * fraction).roundToInt()
+        return Color.rgb(
+            part(Color.red(color), Color.red(other)),
+            part(Color.green(color), Color.green(other)),
+            part(Color.blue(color), Color.blue(other)),
+        )
     }
 }
