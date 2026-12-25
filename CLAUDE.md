@@ -22,7 +22,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10; 154 voci nella versione 11, con 8 "Altre tessere"; versione 12 con il dominio di Sisa corretto; versione 13 con 11 loghi più grandi; versione 14 con 5 loghi da siti Shopify; 156 voci nella versione 15, con Giorgelle e Sorelle Ramonda; 157 nella versione 16, con Nuna Lie; versione 17 con 19 loghi più nitidi, 8 in SVG; 158 nella versione 18, con Dpiù; versione 19 con il sito di Dpiù; versione 20 con Dpiù blu; 240 nella versione 21, con 82 catene dalla lista di Klarna; versione 22 con 7 loghi più grandi; 239 nella versione 23, con Limoni alias di Douglas; versione 24 con 20 colori dal logo; 240 nella versione 25, con Rinascimento; 268 nella versione 26, con 28 catene dai marchi OSM, NSI e Wikidata; versione 27 con il prefisso del codice di OVS), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10; 154 voci nella versione 11, con 8 "Altre tessere"; versione 12 con il dominio di Sisa corretto; versione 13 con 11 loghi più grandi; versione 14 con 5 loghi da siti Shopify; 156 voci nella versione 15, con Giorgelle e Sorelle Ramonda; 157 nella versione 16, con Nuna Lie; versione 17 con 19 loghi più nitidi, 8 in SVG; 158 nella versione 18, con Dpiù; versione 19 con il sito di Dpiù; versione 20 con Dpiù blu; 240 nella versione 21, con 82 catene dalla lista di Klarna; versione 22 con 7 loghi più grandi; 239 nella versione 23, con Limoni alias di Douglas; versione 24 con 20 colori dal logo; 240 nella versione 25, con Rinascimento; 268 nella versione 26, con 28 catene dai marchi OSM, NSI e Wikidata; versione 27 con il prefisso del codice di OVS; 292 nella versione 28, con 24 catene da un video di un'altra app di tessere), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -987,6 +987,27 @@ CantaCard/
   precedenti dell'app. Queste ignorano i due campi: lì il numero OVS va scritto con `99999` davanti o
   scansionato. Regola dedotta da **una sola tessera**: da confermare con altre. Test `CodePrefixTest`
   (JVM) e `CodePrefixScreenTest` (emulatore).
+- Versione 28 (25/12/2026, richiesta dell'utente): 24 catene trovate nell'elenco di un'altra app di
+  tessere (video dell'utente, 867 voci, usato **solo per i nomi**; 245 c'erano già), ognuna cercata sul
+  proprio sito. Gruppi come nella versione 10. **A** (tessera da mostrare in cassa): dm ("la mia dm":
+  tessera nell'app, dalla scheda dell'App Store), Superconti (Carta Più), Emisfero (`emisfero.eu`,
+  Emisfero Card; `emisfero.it` è un'altra cosa), Doro Supermercati (Conto Market), Etruria Retail
+  (Sempre con te), Elite Supermercati (`superelite.it`, Carta Club), IperSoap e PiùMe (PiùCard; due
+  siti, IperSoap sta passando all'insegna PiùMe), Idexe', Desigual (QR alla cassa), NonSoloSport, Satur,
+  DF Sport Specialist, Giulius Pet Shop, BENU Farmacia (Carta EXTRA; alias LloydsFarmacia, il nome di
+  prima), Rituals. **B** (programma citato, tessera da mostrare non certa): Jack & Jones, Triumph
+  (`it.triumph.com`), Snipes, Wheelup, KFC, Doppio Malto (Smail). **C** (sito che rifiuta un client
+  generico, 403; tessera citata solo da siti di volantini, grigio neutro): Coal, Norauto. La Gardenia è
+  alias di Douglas come Limoni: `lagardenia.com` e `.it` reindirizzano a `www.douglas.it`. `icon` per
+  Superconti (JPG 294×199) e NonSoloSport (PNG Shopify, `width=512`); restano piccole Rituals e Giulius
+  (16 px), Satur, PiùMe e Wheelup (40–48 px): nessun logo migliore sul loro sito. **Non aggiunte** per
+  tessera non trovata: Globo (`globomoda.com`), Alcott, Equivalenza, KiK, Takko, Maisons du Monde, Zuiki,
+  Casa, Libraccio, Lacoste, Tuodì, Beauty Star, Pupa, C&A, Uniqlo, Roadhouse; CAD e Iper la Spesa (sito
+  ufficiale non trovato: `iperlaspesa.it` ora è un sito di casinò); Farmacie Comunali (tante aziende
+  diverse). Con programma confermato ma non richieste: Bialetti (Club dell'Omino), Venchi (V-CLUB),
+  Tescoma, Freddy, Kipling, Alice Pizza, Prezzemolo & Vitale, Borello. In `tools/osm`: `ONLY_SHOPS`
+  (nomi usati anche da altri, es. parrucchieri "Elite" e moto Triumph, valgono solo per certi tipi di
+  negozio) e raccoglitori All The Places per dm, Doro, PiùMe, KFC, Jack & Jones, Rituals, Snipes, Triumph.
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**

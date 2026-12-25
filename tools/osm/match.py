@@ -27,7 +27,11 @@ SKIP = {'fidaty', 'idla', 'carta insieme', 'socio coop', 'lidl plus', 'blucard',
         'thun lovers', 'club emi', 'my boots', 'love card', 'nashilovers club', 'ubik card',
         'rp card', 'piadineria', 'my autogrill', 'club house card', 'bofrost club', 'promod club',
         'card naima', 'special card si con te', 'club lovable', 'twinset for you', 'camicissima club',
-        'doppelganger club', 'bb club', 'falconeri club', 'giaplus'}
+        'doppelganger club', 'bb club', 'falconeri club', 'giaplus',
+        'la mia dm', 'carta piu superconti', 'emisfero card', 'conto market', 'sempre con te',
+        'carta club elite', 'piucard', 'desigual club', 'mytriumph', 'nonsoloclub', 'snipes club',
+        'my rituals', 'wheelup club', 'carta extra', 'kfc rewards', 'smail',
+        'la gardenia'}  # la Gardenia: anche fioristi; le profumerie rimaste sono Douglas
 # Nomi usati in OSM che non sono alias del catalogo (insegne, vecchi nomi) → id della catena.
 # Total Erg resta fuori: non è certo che la tessera IP valga nelle stazioni con quell'insegna.
 OSM_ALIASES = {'q8 easy': 'q8', 'tigre': 'oasitigre', 'tigre amico': 'oasitigre', 'coop fi': 'coop', 'incoop': 'coop', 'api ip': 'ip',
@@ -39,19 +43,24 @@ EXACT_ONLY = {'iper', 'opportunity', 'mercato', 'thun', 'motivi', 'oltre', 'prim
               'shell', 'tedi', 'pepco', 'geox', 'ekom', 'pandora', 'bata', 'coop', 'action', 'expert', 'ma', 'md', 'ip', 'pan', 'dok', 'eni', 'q8', 'dem', 'pim', 'cts', 'tigre',
               'emi', 'conte', 'metro', 'comet', 'chicco', 'limoni', 'cmp', 'lego', 'boots', 'replay',
               'boss', 'tommy', 'sensation', 'nashi', 'payback', 'deborah', 'camomilla',
-              'zucchi', 'bassetti', 'emmezeta', 'lindt', 'intersport', 'croff', 'la piadineria'}
+              'zucchi', 'bassetti', 'emmezeta', 'lindt', 'intersport', 'croff', 'la piadineria',
+              'doro', 'elite', 'triumph', 'coal', 'satur', 'giulius'}
 # Catene di ristorazione: bar, ristoranti e fast food di OSM si abbinano solo a queste (un "Bar Metro" o
 # una "Pizzeria Oasi" non sono le insegne del catalogo).
 FOOD = {'autogrill', 'burgerking', 'chefexpress', 'lapiadineria', 'mcdonalds', 'oldwildwest', 'pizzium',
-        'pokehouse', 'rossopomodoro'}
+        'pokehouse', 'rossopomodoro', 'kfc', 'doppiomalto'}
 FOOD_AMENITIES = {'restaurant', 'fast_food', 'cafe', 'bar'}
+# Nomi usati anche da altri (parrucchieri "Elite", moto Triumph): in OSM valgono solo questi tipi di negozio.
+SUPERMARKET = {'supermarket', 'convenience'}
+ONLY_SHOPS = {'elite': SUPERMARKET, 'doro': SUPERMARKET, 'coal': SUPERMARKET, 'emisfero': SUPERMARKET,
+              'triumph': {'clothes', 'lingerie', 'underwear', 'fashion'}, 'dm': {'chemist', 'cosmetics', 'perfumery'}}
 # Gruppi in cui due insegne diverse nello stesso punto sono un cambio d'insegna (merge.py). Fuori dai
 # gruppi due negozi vicini sono normali (centri commerciali).
 GROUPS = [
     {'conad', 'coop', 'carrefour', 'lidl', 'eurospin', 'pam', 'despar', 'iper', 'bennet', 'aldi', 'md', 'crai',
      'penny', 'famila', 'sigma', 'esselunga', 'todis', 'deco', 'oasitigre', 'dpiu', 'prix', 'sisa', 'ali', 'aeo',
      'dok', 'pan', 'unes', 'iperal', 'tigros', 'ilgigante', 'ekom', 'arddiscount', 'mercato', 'basko',
-     'gulliver', 'sole365'},
+     'gulliver', 'sole365', 'superconti', 'emisfero', 'doro', 'elite', 'coal', 'etruriaretail'},
     {'ip', 'enilive', 'q8', 'esso', 'tamoil', 'shell', 'europam', 'giap', 'costantin'},
 ]
 
@@ -121,6 +130,8 @@ for r in rows:
                 unmatched_wd[r['brand']][r['brand:wikidata']] += 1
     if not sid and r['name']:
         sid, how = match(r['name']), 'nome'
+    if sid in ONLY_SHOPS and r['shop'] not in ONLY_SHOPS[sid]:
+        continue
     if sid and not (food and sid not in FOOD):
         hits[sid].append(r)
         via[sid][how] += 1
