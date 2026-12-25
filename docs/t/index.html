@@ -109,6 +109,7 @@ footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
 <script>
 (function () {
   var it = (navigator.language || "it").toLowerCase().indexOf("it") === 0;
+  var PLAY = "https://play.google.com/store/apps/details?id=io.github.loller111.cantacard";
   var T = it ? {
     title: "Ti hanno condiviso una tessera",
     open: "Apri in CantaCard",
@@ -116,12 +117,11 @@ footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
     howOther: "Apri questo link su un telefono Android con CantaCard installata.",
     titleMany: "Ti hanno condiviso %d tessere",
     howMany: "Si apre l'elenco delle tessere: scegli quali aggiungere e tocca «Aggiungi».",
-    install: "Non hai ancora CantaCard? <a href=\"../#installa\">È in prova su Google Play: diventa un tester</a>.",
+    install: "Non hai ancora CantaCard? <a href=\"" + PLAY + "\">Scaricala da Google Play</a>, poi riapri questo link.",
     bad: "Questo link non contiene una tessera valida. Chiedi di condividerla di nuovo.",
     privacy: "I dati della tessera sono nel link, dopo il simbolo #: restano nel tuo browser e non vengono inviati a nessun server.",
     footer: "CantaCard · le tessere fedeltà senza pubblicità, account o tracciamento.",
-    home: "../",
-    fallback: "https://loller111.github.io/CantaCard/#installa"
+    home: "../"
   } : {
     title: "Someone shared a card with you",
     open: "Open in CantaCard",
@@ -129,12 +129,11 @@ footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
     howOther: "Open this link on an Android phone with CantaCard installed.",
     titleMany: "Someone shared %d cards with you",
     howMany: "The list of cards opens: choose which ones to add and tap “Add”.",
-    install: "Don't have CantaCard yet? <a href=\"../en/#install\">It's in testing on Google Play: become a tester</a>.",
+    install: "Don't have CantaCard yet? <a href=\"" + PLAY + "\">Get it on Google Play</a>, then open this link again.",
     bad: "This link doesn't contain a valid card. Ask for it to be shared again.",
     privacy: "The card details are in the link, after the # sign: they stay in your browser and are never sent to any server.",
     footer: "CantaCard · loyalty cards without ads, accounts or tracking.",
-    home: "../en/",
-    fallback: "https://loller111.github.io/CantaCard/en/#install"
+    home: "../en/"
   };
   var FORMATS = {
     EAN_13: "EAN-13", EAN_8: "EAN-8", UPC_A: "UPC-A", UPC_E: "UPC-E", CODE_128: "Code 128",
@@ -173,7 +172,7 @@ footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
     if (0.299 * r + 0.587 * g + 0.114 * b > 170) el.style.color = "#13201F";
   }
   // Link `intent:` col pacchetto dell'app (i dati nella query: il # serve alla sintassi di intent:).
-  // Senza l'app installata il browser apre la sezione per diventare tester.
+  // Senza l'app installata il browser apre la scheda sul Play Store.
   function openButton(button, how, install) {
     $(install).innerHTML = T.install;
     if (/android/i.test(navigator.userAgent)) {
@@ -181,7 +180,7 @@ footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
       open.textContent = T.open;
       open.href = "intent://loller111.github.io/CantaCard/t/?" + p.toString() +
         "#Intent;scheme=https;package=io.github.loller111.cantacard;S.browser_fallback_url=" +
-        encodeURIComponent(T.fallback) + ";end";
+        encodeURIComponent(PLAY) + ";end";
       open.classList.remove("hidden");
       return true;
     }

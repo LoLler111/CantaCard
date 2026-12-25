@@ -31,7 +31,9 @@ Sito: https://loller111.github.io/CantaCard/
 
 ## Installazione
 
-Scarica il file `.apk` dall'ultima versione nella pagina
+Da **[Google Play](https://play.google.com/store/apps/details?id=io.github.loller111.cantacard)**, oppure da GitHub.
+
+Per installarla da GitHub scarica il file `.apk` dall'ultima versione nella pagina
 [Releases](https://github.com/LoLler111/CantaCard/releases) e aprilo dal telefono. Android chiede
 di consentire l'installazione da quella app (il browser o il gestore file): è normale per le app
 installate fuori dal Play Store.
