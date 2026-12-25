@@ -54,6 +54,16 @@ class SearchMissTest {
     }
 
     @Test
+    fun hiddenStoresFindTheirCardsButAreNotProposed() {
+        val withHidden = stores + Store("vecchia", "Voce ritirata", aliases = listOf("Vecchio nome"), hidden = true)
+        val mine = card("1", "Mia", storeId = "vecchia")
+        val byAlias = SearchMiss.of(listOf(mine), withHidden, "vecchio nome")
+        assertEquals(listOf("1"), byAlias.owned.map { it.id })
+        assertEquals(emptyList<Store>(), byAlias.stores)
+        assertEquals(emptyList<Store>(), SearchMiss.of(listOf(mine), withHidden, "mia", shown = listOf(mine)).stores)
+    }
+
+    @Test
     fun aCardNumberIsNotAName() {
         assertNull(miss("8001234 567890").newName)
         // Poche cifre possono essere il nome di un negozio.

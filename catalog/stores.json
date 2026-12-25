@@ -1,5 +1,5 @@
 {
-  "version": 29,
+  "version": 30,
   "stores": [
     {"id": "esselunga", "name": "Esselunga", "aliases": ["Fidaty"], "domain": "esselunga.it", "color": "#00205B", "formerColors": ["#005CA9", "#E22D33"], "format": "", "countries": ["IT"], "icon": "https://www.esselunga.it/media/icons/LOGO%20ESSE.svg"},
     {"id": "conad", "name": "Conad", "aliases": ["Carta Insieme", "Conad Superstore", "Spazio Conad"], "domain": "conad.it", "color": "#E2001A", "format": "", "countries": ["IT"]},
@@ -302,8 +302,8 @@
     {"id": "alicepizza", "name": "Alice Pizza", "aliases": [], "domain": "alicepizza.it", "color": "#37474F", "format": "", "countries": ["IT"]},
     {"id": "prezzemolovitale", "name": "Prezzemolo & Vitale", "aliases": ["Prezzemolo e Vitale", "P&V", "Community Card"], "domain": "prezzemoloevitale.it", "color": "#3C964E", "format": "", "countries": ["IT"]},
     {"id": "borello", "name": "Borello Supermercati", "aliases": ["Borello", "Ciapapunt"], "domain": "borellosupermercati.it", "color": "#37474F", "format": "", "countries": ["IT"]},
-    {"id": "tesserasanitaria", "name": "Tessera sanitaria", "aliases": ["Codice fiscale", "TS-CNS", "Carta nazionale dei servizi", "Farmacia", "Health card"], "domain": "", "color": "#3591D5", "formerColors": ["#2E7D32"], "format": "CODE_39", "countries": ["IT"], "generic": true, "personal": true, "places": "pharmacy", "symbol": "health"},
-    {"id": "ricetta", "name": "Ricetta elettronica", "aliases": ["Promemoria della ricetta", "NRE", "Ricetta medica", "Ricetta dematerializzata", "Prescription"], "domain": "", "color": "#558B2F", "format": "", "countries": ["IT"], "generic": true, "personal": true, "places": "pharmacy"},
+    {"id": "tesserasanitaria", "name": "Tessera sanitaria", "aliases": ["Codice fiscale", "TS-CNS", "Carta nazionale dei servizi", "Farmacia", "Health card", "Ricetta elettronica", "Ricetta medica", "Promemoria della ricetta", "NRE", "Prescription"], "domain": "", "color": "#3591D5", "formerColors": ["#2E7D32"], "format": "CODE_39", "countries": ["IT"], "generic": true, "personal": true, "places": "pharmacy", "symbol": "health"},
+    {"id": "ricetta", "name": "Ricetta elettronica", "aliases": ["Promemoria della ricetta", "NRE", "Ricetta medica", "Ricetta dematerializzata", "Prescription"], "domain": "", "color": "#558B2F", "format": "", "countries": ["IT"], "generic": true, "personal": true, "places": "pharmacy", "hidden": true},
     {"id": "biblioteca", "name": "Biblioteca", "aliases": ["Tessera della biblioteca", "Biblioteca civica", "Sistema bibliotecario", "Library"], "domain": "", "color": "#6D4C41", "format": "", "countries": ["IT"], "generic": true, "places": "library"},
     {"id": "palestra", "name": "Palestra e piscina", "aliases": ["Palestra", "Piscina", "Centro sportivo", "Fitness", "Gym"], "domain": "", "color": "#E65100", "format": "", "countries": ["IT"], "generic": true},
     {"id": "musei", "name": "Musei", "aliases": ["Abbonamento Musei", "Card dei musei", "Museo", "Museum"], "domain": "", "color": "#8E24AA", "format": "", "countries": ["IT"], "generic": true},

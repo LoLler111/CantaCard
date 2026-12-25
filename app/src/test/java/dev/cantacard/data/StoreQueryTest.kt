@@ -41,4 +41,12 @@ class StoreQueryTest {
         assertEquals(listOf("coop", "iper"), ids("iper"))
         assertEquals(listOf("coop"), ids("percoop"))
     }
+
+    @Test
+    fun hiddenStoresAreNotProposed() {
+        val withHidden = stores + Store("vecchia", "Voce ritirata", hidden = true)
+        assertEquals(ids(""), StoreQuery.search(withHidden, "").map { it.id })
+        assertEquals(emptyList<Store>(), StoreQuery.search(withHidden, "ritirata"))
+        assertEquals(listOf("vecchia"), StoreQuery.search(withHidden, "ritirata", includeHidden = true).map { it.id })
+    }
 }

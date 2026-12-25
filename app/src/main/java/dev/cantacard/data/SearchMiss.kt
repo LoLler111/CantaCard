@@ -25,15 +25,18 @@ data class SearchMiss(
         fun of(cards: List<Card>, stores: List<Store>, query: String, shown: List<Card> = emptyList()): SearchMiss {
             val text = query.trim()
             // Solo punteggiatura: StoreQuery la leggerebbe come ricerca vuota, cioè tutto il catalogo.
-            val found = if (StoreQuery.key(text).isEmpty()) emptyList() else StoreQuery.search(stores, text)
-            val ids = found.mapTo(HashSet()) { it.id }
+            val matching =
+                if (StoreQuery.key(text).isEmpty()) emptyList() else StoreQuery.search(stores, text, includeHidden = true)
+            // Le tessere di una voce ritirata si trovano ancora, ma la voce non si propone.
+            val ids = matching.mapTo(HashSet()) { it.id }
+            val found = matching.filterNot { it.hidden }
             val byText = if (text.isEmpty()) emptyList() else CardQuery.filter(cards, text)
             val owned = (byText + cards.filter { it.storeId in ids }).distinctBy { it.id }
             val isNumber = text.none(Char::isLetter) && text.count(Char::isDigit) >= NUMBER_DIGITS
             // Trovate per un nome scelto dall'utente, un'etichetta o il numero: si ripropone il loro negozio.
             val proposed = found.ifEmpty {
                 val byId = stores.associateBy { it.id }
-                shown.mapNotNull { byId[it.storeId] }.distinctBy { it.id }
+                shown.mapNotNull { byId[it.storeId] }.filterNot { it.hidden }.distinctBy { it.id }
             }
             return SearchMiss(owned, proposed, text.takeIf { it.isNotEmpty() && !isNumber })
         }

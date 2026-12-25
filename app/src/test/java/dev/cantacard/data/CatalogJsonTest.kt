@@ -115,6 +115,14 @@ class CatalogJsonTest {
         assertEquals("pharmacy", health.placesKey)
         assertEquals(CodeFormat.CODE_39, health.format)
         assertEquals("health", health.symbol)
+        // Ricetta elettronica ritirata: non si propone (cercandola c'è la tessera sanitaria), ma le
+        // tessere già salvate restano personali e legate alle farmacie.
+        val prescription = catalog.find("ricetta")!!
+        assertTrue(prescription.hidden && prescription.personal)
+        assertEquals("pharmacy", prescription.placesKey)
+        for (query in listOf("ricetta", "ricetta elettronica", "NRE")) {
+            assertEquals(query, listOf("tesserasanitaria"), StoreQuery.search(catalog.stores, query).map { it.id })
+        }
         // Simboli: solo quelli disegnati e inclusi in questa versione dell'app.
         catalog.stores.forEach { s ->
             if (s.symbol != null) assertTrue("${s.id}: simbolo \"${s.symbol}\" incluso nell'app", StoreSymbols.isKnown(s.symbol))

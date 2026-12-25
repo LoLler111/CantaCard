@@ -42,6 +42,11 @@ data class Store(
     val symbol: String? = null,
     /** Cifre che il codice a barre ha davanti al numero stampato sulla tessera (es. OVS). */
     val codePrefix: CodePrefix? = null,
+    /**
+     * Voce ritirata: non si propone più (scelta del negozio, ricerca della lista), ma resta nel
+     * catalogo per le tessere già salvate, che ne usano ancora [personal], [placesKey] e il colore.
+     */
+    val hidden: Boolean = false,
 ) {
     val initial: String get() = Card.initialOf(name)
 

@@ -15,9 +15,11 @@ object StoreQuery {
     /**
      * Cerca in nome e alias senza distinguere maiuscole, accenti, spazi e punteggiatura
      * ("acqua e sapone" trova "Acqua & Sapone"). Prima chi inizia con il testo cercato,
-     * poi chi lo contiene; a parità in ordine alfabetico.
+     * poi chi lo contiene; a parità in ordine alfabetico. Le voci ritirate ([Store.hidden]) solo
+     * con [includeHidden].
      */
-    fun search(stores: List<Store>, query: String): List<Store> {
+    fun search(all: List<Store>, query: String, includeHidden: Boolean = false): List<Store> {
+        val stores = if (includeHidden) all else all.filterNot { it.hidden }
         val q = key(query)
         if (q.isEmpty()) return sorted(stores)
         return stores.mapNotNull { store ->

@@ -22,7 +22,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10; 154 voci nella versione 11, con 8 "Altre tessere"; versione 12 con il dominio di Sisa corretto; versione 13 con 11 loghi più grandi; versione 14 con 5 loghi da siti Shopify; 156 voci nella versione 15, con Giorgelle e Sorelle Ramonda; 157 nella versione 16, con Nuna Lie; versione 17 con 19 loghi più nitidi, 8 in SVG; 158 nella versione 18, con Dpiù; versione 19 con il sito di Dpiù; versione 20 con Dpiù blu; 240 nella versione 21, con 82 catene dalla lista di Klarna; versione 22 con 7 loghi più grandi; 239 nella versione 23, con Limoni alias di Douglas; versione 24 con 20 colori dal logo; 240 nella versione 25, con Rinascimento; 268 nella versione 26, con 28 catene dai marchi OSM, NSI e Wikidata; versione 27 con il prefisso del codice di OVS; 292 nella versione 28, con 24 catene da un video di un'altra app di tessere; 300 nella versione 29, con altre 8), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10; 154 voci nella versione 11, con 8 "Altre tessere"; versione 12 con il dominio di Sisa corretto; versione 13 con 11 loghi più grandi; versione 14 con 5 loghi da siti Shopify; 156 voci nella versione 15, con Giorgelle e Sorelle Ramonda; 157 nella versione 16, con Nuna Lie; versione 17 con 19 loghi più nitidi, 8 in SVG; 158 nella versione 18, con Dpiù; versione 19 con il sito di Dpiù; versione 20 con Dpiù blu; 240 nella versione 21, con 82 catene dalla lista di Klarna; versione 22 con 7 loghi più grandi; 239 nella versione 23, con Limoni alias di Douglas; versione 24 con 20 colori dal logo; 240 nella versione 25, con Rinascimento; 268 nella versione 26, con 28 catene dai marchi OSM, NSI e Wikidata; versione 27 con il prefisso del codice di OVS; 292 nella versione 28, con 24 catene da un video di un'altra app di tessere; 300 nella versione 29, con altre 8; versione 30 con «Ricetta elettronica» nascosta), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -1050,6 +1050,13 @@ CantaCard/
   e due SVG convertiti da Shopify. Grigio neutro per i loghi in bianco e nero (Bialetti, Freddy, Kipling),
   Alice Pizza e Borello (l'algoritmo non ne ricava un colore). In All The Places c'è solo Alice Pizza
   (insegna "Alice", accettata solo da lì: `ATP_NAMES` in `tools/osm/match.py`).
+- Versione 30 (25/12/2026, richiesta dell'utente; **non ancora uscita**): **«Ricetta elettronica» nascosta** dalla
+  scelta del negozio e dalle proposte della ricerca. Una ricetta si usa una volta sola, in farmacia di solito basta la
+  tessera sanitaria, e una tessera tiene un solo codice mentre servono NRE e codice fiscale. Campo nuovo `hidden`
+  (`Store.hidden`, filtrato da `StoreQuery.search`): la voce **resta nel catalogo** perché le ricette già salvate
+  restino personali (avviso su "Condividi", mai sopra il blocco), compaiano in farmacia e si trovino con la ricerca:
+  **non cancellarla**. Cercando «ricetta» o «NRE» si trova la tessera sanitaria (alias). Le versioni precedenti
+  dell'app ignorano il campo e la mostrano ancora. Tolta anche dal sito (IT/EN).
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**
