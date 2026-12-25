@@ -533,9 +533,10 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   loghi veri: chiaro, scuro, testo al 130% e 200%, inglese, cambio negozio, ricerca. Test `StorePickerTest` (2 sull'emulatore, catalogo inventato).
 - Versione **0.5.5** (versionCode 38, 25/12/2026, richiesta dell'utente): scelta del negozio a cornice e catalogo versione 29;
   voce in `News.entries`, note in `.github/release-notes/v0.5.5.md` e `play/release-notes/0.5.5.txt` (riassume anche la 0.5.4).
-- Versione **0.5.6** (versionCode 39, preparata il 25/12/2026, **non ancora uscita**): «Ricetta elettronica» nascosta
-  (catalogo versione 30); voce in `News.entries` (aggiornare la data all'uscita), note in
-  `.github/release-notes/v0.5.6.md` e `play/release-notes/0.5.6.txt`.
+- Versione **0.5.6** (versionCode 39, 25/12/2026, richiesta dell'utente): «Ricetta elettronica» nascosta (catalogo
+  versione 30); voce in `News.entries`, note in `.github/release-notes/v0.5.6.md` e `play/release-notes/0.5.6.txt`.
+  **Uscita il 25/12/2026** su GitHub (pre-release, `CantaCard-0.5.6.apk`, 2.639.378 byte, test sull'emulatore e
+  certificato verificati) e come AAB nell'artifact `CantaCard-0.5.6-play`, da caricare a mano nella Console.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
@@ -1053,7 +1054,7 @@ CantaCard/
   e due SVG convertiti da Shopify. Grigio neutro per i loghi in bianco e nero (Bialetti, Freddy, Kipling),
   Alice Pizza e Borello (l'algoritmo non ne ricava un colore). In All The Places c'è solo Alice Pizza
   (insegna "Alice", accettata solo da lì: `ATP_NAMES` in `tools/osm/match.py`).
-- Versione 30 (25/12/2026, richiesta dell'utente; **non ancora uscita**): **«Ricetta elettronica» nascosta** dalla
+- Versione 30 (25/12/2026, richiesta dell'utente; nella **0.5.6**): **«Ricetta elettronica» nascosta** dalla
   scelta del negozio e dalle proposte della ricerca. Una ricetta si usa una volta sola, in farmacia di solito basta la
   tessera sanitaria, e una tessera tiene un solo codice mentre servono NRE e codice fiscale. Campo nuovo `hidden`
   (`Store.hidden`, filtrato da `StoreQuery.search`): la voce **resta nel catalogo** perché le ricette già salvate
