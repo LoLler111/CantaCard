@@ -434,6 +434,10 @@
     <string name="news_version">Versione %1$s</string>
     <string name="news_latest">Nuova</string>
     <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_5_4">
+        <item>Loghi più grandi: ogni tessera ora ha il logo del negozio su un riquadro bianco, con la cornice del suo colore. I loghi larghi, che prima erano minuscoli, si leggono bene. Vale anche per i widget.</item>
+        <item>Più negozi da scegliere: 24 catene nuove, tra cui dm, Superconti, Emisfero, KFC, Rituals e Norauto.</item>
+    </string-array>
     <string-array name="news_0_5_3">
         <item>Aggiungerne un\'altra: quando cerchi una tessera che hai già, sotto i risultati ora puoi aggiungerne subito una seconda dello stesso negozio.</item>
     </string-array>

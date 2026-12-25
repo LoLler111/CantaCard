@@ -1,0 +1,12 @@
+<it-IT>
+• Loghi più grandi: ogni tessera ora ha il logo del negozio su un riquadro bianco, con la cornice del suo colore. Anche i loghi larghi si leggono bene.
+• Stesso aspetto anche nei widget.
+• 24 catene nuove tra cui scegliere.
+• Con il testo molto grande, l’avviso di scadenza si legge intero.
+</it-IT>
+<en-US>
+• Bigger logos: every card now shows the store’s logo on a white panel, framed in its colour. Wide logos are easy to read too.
+• Widgets have the same new look.
+• 24 new chains to choose from.
+• With very large text, the expiry notice is no longer cut off.
+</en-US>

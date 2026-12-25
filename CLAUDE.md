@@ -501,7 +501,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   sotto le tessere trovate; voce in `News.entries`, note in `.github/release-notes/v0.5.3.md` e
   `play/release-notes/0.5.3.txt` (riassume anche la 0.5.2).
 - Tessere a cornice (25/12/2026, scelta dell'utente tra tre mockup: cornice, tessera vera, banda magnetica;
-  **non ancora uscita, mai provata su emulatore o telefono**, versione non alzata): la tessera fa da cornice colorata
+  nella **0.5.4**, mai provata sul telefono): la tessera fa da cornice colorata
   a un riquadro bianco col logo grande quanto ci sta, nome sulla fascia in basso (`ui.components.CardArt`, `LogoPanel`;
   widget in `image.CardBitmaps.tile`). APK release invariato (2.637.238 byte, firma di debug). `image.LogoFrame` (testato) toglie i margini trasparenti o bianchi
   **solo per disegnare** (il file salvato non cambia), così i loghi larghi, salvati su un quadrato, riempiono il
@@ -510,8 +510,13 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   finirci sotto; avviso di scadenza nel riquadro sotto il logo, col testo al 200% cresce solo finché sta intero.
   Miniature (cestino, "Riordina", condivisione, ricerca) con `mini = true`. Invariati: tessere con foto, scorciatoie e
   intestazione della tessera aperta (logo nel tondo). Provata disegnando la lista su JVM con Robolectric (fuori dal
-  repo) con loghi veri: chiaro, scuro, feste, testo al 200%, lista vuota, widget. All'uscita: voce in `News.entries`,
-  telefoni disegnati del sito (IT/EN) e screenshot del Play, che mostrano ancora il logo nel tondo.
+  repo) con loghi veri: chiaro, scuro, feste, testo al 200%, lista vuota, widget. Telefoni disegnati
+  del sito aggiornati (IT/EN, colore della tessera in `--c`). **Da rifare in locale**: screenshot del Play
+  (`tools/screenshots/take.sh`), che mostrano ancora il logo nel tondo.
+- Versione **0.5.4** (versionCode 37, 25/12/2026, richiesta dell'utente): tessere a cornice e catalogo versione 28;
+  voce in `News.entries`, note in `.github/release-notes/v0.5.4.md` e `play/release-notes/0.5.4.txt`. **Preparata sul
+  branch `claude/funny-fermi-mjmyrr`, non ancora pubblicata**: per farlo portare quel commit su `main` (pubblica anche
+  il sito) e avviare il workflow Release; correggere la data in `News.entries` se esce un altro giorno.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
