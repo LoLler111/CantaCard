@@ -22,7 +22,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
 - Fase 3 (aggiunta/scansione + modifica) completata: `EditCardActivity` (aggiungi e modifica),
   `scan.ScanActivity` (CameraX + ZXing, torcia, permesso chiesto solo lì), lettura da foto via
   Photo Picker. APK release 2,0 MB (CameraX è la parte più pesante del dex).
-- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10; 154 voci nella versione 11, con 8 "Altre tessere"; versione 12 con il dominio di Sisa corretto; versione 13 con 11 loghi più grandi; versione 14 con 5 loghi da siti Shopify; 156 voci nella versione 15, con Giorgelle e Sorelle Ramonda; 157 nella versione 16, con Nuna Lie; versione 17 con 19 loghi più nitidi, 8 in SVG; 158 nella versione 18, con Dpiù; versione 19 con il sito di Dpiù; versione 20 con Dpiù blu; 240 nella versione 21, con 82 catene dalla lista di Klarna; versione 22 con 7 loghi più grandi; 239 nella versione 23, con Limoni alias di Douglas; versione 24 con 20 colori dal logo; 240 nella versione 25, con Rinascimento; 268 nella versione 26, con 28 catene dai marchi OSM, NSI e Wikidata; versione 27 con il prefisso del codice di OVS; 292 nella versione 28, con 24 catene da un video di un'altra app di tessere), `StorePickerActivity` con ricerca
+- Fase 4 (catalogo) completata: `catalog/stores.json` (53 catene; ampliato a 81 con catene regionali, versione 3; a 95 nella versione 4; 96 nella versione 6; 100 nella versione 7; 101 nella versione 8; 102 nella versione 9; 146 nella versione 10; 154 voci nella versione 11, con 8 "Altre tessere"; versione 12 con il dominio di Sisa corretto; versione 13 con 11 loghi più grandi; versione 14 con 5 loghi da siti Shopify; 156 voci nella versione 15, con Giorgelle e Sorelle Ramonda; 157 nella versione 16, con Nuna Lie; versione 17 con 19 loghi più nitidi, 8 in SVG; 158 nella versione 18, con Dpiù; versione 19 con il sito di Dpiù; versione 20 con Dpiù blu; 240 nella versione 21, con 82 catene dalla lista di Klarna; versione 22 con 7 loghi più grandi; 239 nella versione 23, con Limoni alias di Douglas; versione 24 con 20 colori dal logo; 240 nella versione 25, con Rinascimento; 268 nella versione 26, con 28 catene dai marchi OSM, NSI e Wikidata; versione 27 con il prefisso del codice di OVS; 292 nella versione 28, con 24 catene da un video di un'altra app di tessere; 300 nella versione 29, con altre 8), `StorePickerActivity` con ricerca
   e "Altro negozio", negozio nel modulo (cambiabile), aggiornamento da GitHub. APK release 2,06 MB.
 - Fase 5 (immagini) completata: icona dal sito scaricata da sola alla scelta del negozio (+ "Aggiorna
   icona"), foto della tessera (`scan.PhotoActivity`) e galleria con ritaglio (`ui.edit.CropDialog`),
@@ -1021,10 +1021,19 @@ CantaCard/
   tessera non trovata: Globo (`globomoda.com`), Alcott, Equivalenza, KiK, Takko, Maisons du Monde, Zuiki,
   Casa, Libraccio, Lacoste, Tuodì, Beauty Star, Pupa, C&A, Uniqlo, Roadhouse; CAD e Iper la Spesa (sito
   ufficiale non trovato: `iperlaspesa.it` ora è un sito di casinò); Farmacie Comunali (tante aziende
-  diverse). Con programma confermato ma non richieste: Bialetti (Club dell'Omino), Venchi (V-CLUB),
-  Tescoma, Freddy, Kipling, Alice Pizza, Prezzemolo & Vitale, Borello. In `tools/osm`: `ONLY_SHOPS`
+  diverse). In `tools/osm`: `ONLY_SHOPS`
   (nomi usati anche da altri, es. parrucchieri "Elite" e moto Triumph, valgono solo per certi tipi di
   negozio) e raccoglitori All The Places per dm, Doro, PiùMe, KFC, Jack & Jones, Rituals, Snipes, Triumph.
+- Versione 29 (25/12/2026, richiesta dell'utente): le 8 catene con un programma fedeltà trovate durante i
+  controlli della versione 28. **A**: Venchi (V-CLUB, carta con QR), Bialetti (Club dell'Omino, punti
+  nei negozi), Tescoma (Fidelity Card, vale anche in negozio), Prezzemolo & Vitale (Community Card,
+  Palermo), Borello Supermercati (carta Ciapapunt, Piemonte). **B**: Freddy (Freddy360°, buono dopo 500 €
+  di spesa), Kipling (My Kipling Rewards), Alice Pizza (punti solo nell'app: il sito non ne parla).
+  Domini `it.venchi.com` ed `eu.kipling.com` perché quelli nudi portano ai siti americani. `icon` per
+  Venchi (scritta arancione: la favicon è una "V" quasi bianca, invisibile sul tondo) e Kipling, tutti
+  e due SVG convertiti da Shopify. Grigio neutro per i loghi in bianco e nero (Bialetti, Freddy, Kipling),
+  Alice Pizza e Borello (l'algoritmo non ne ricava un colore). In All The Places c'è solo Alice Pizza
+  (insegna "Alice", accettata solo da lì: `ATP_NAMES` in `tools/osm/match.py`).
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**

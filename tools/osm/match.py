@@ -19,7 +19,8 @@ CAT = json.load(open(stores_path, encoding='utf-8'))
 STORES = CAT['stores']
 
 # Alias che sono nomi di tessere o programmi, o parole troppo generiche: non identificano l'insegna.
-SKIP = {'fidaty', 'idla', 'carta insieme', 'socio coop', 'lidl plus', 'blucard', 'premiaty', 'carta in',
+SKIP = {'club dell omino', 'v club', 'freddy360', 'my kipling', 'community card', 'ciapapunt', 'p e v',
+        'fidaty', 'idla', 'carta insieme', 'socio coop', 'lidl plus', 'blucard', 'premiaty', 'carta in',
         'carta unika', 'tigre amico', 'club pan', 'ethos card', 'con te card', 'pcard', '85fan',
         'myuci', 'skin ucicard', 'ikea family', 'my action', 'gros', 'iplus', 'kuwait',
         'il viaggiator goloso', 'u2 supermercato', 'oasi', 'tigre', 'toys', 'eni live',
@@ -39,7 +40,8 @@ OSM_ALIASES = {'q8 easy': 'q8', 'tigre': 'oasitigre', 'tigre amico': 'oasitigre'
                'pam city': 'pam', 'doc supermarkets': 'dok', 'parafarmacia conad': 'conad',
                'iperfresco basko': 'basko'}
 # Termini che valgono solo se uguali, mai come inizio ("Iper Tosano" non è Iper La grande i).
-EXACT_ONLY = {'iper', 'opportunity', 'mercato', 'thun', 'motivi', 'oltre', 'primadonna', 'calliope',
+EXACT_ONLY = {'freddy', 'kipling', 'borello',
+              'iper', 'opportunity', 'mercato', 'thun', 'motivi', 'oltre', 'primadonna', 'calliope',
               'shell', 'tedi', 'pepco', 'geox', 'ekom', 'pandora', 'bata', 'coop', 'action', 'expert', 'ma', 'md', 'ip', 'pan', 'dok', 'eni', 'q8', 'dem', 'pim', 'cts', 'tigre',
               'emi', 'conte', 'metro', 'comet', 'chicco', 'limoni', 'cmp', 'lego', 'boots', 'replay',
               'boss', 'tommy', 'sensation', 'nashi', 'payback', 'deborah', 'camomilla',
@@ -48,19 +50,25 @@ EXACT_ONLY = {'iper', 'opportunity', 'mercato', 'thun', 'motivi', 'oltre', 'prim
 # Catene di ristorazione: bar, ristoranti e fast food di OSM si abbinano solo a queste (un "Bar Metro" o
 # una "Pizzeria Oasi" non sono le insegne del catalogo).
 FOOD = {'autogrill', 'burgerking', 'chefexpress', 'lapiadineria', 'mcdonalds', 'oldwildwest', 'pizzium',
-        'pokehouse', 'rossopomodoro', 'kfc', 'doppiomalto'}
+        'pokehouse', 'rossopomodoro', 'kfc', 'doppiomalto', 'alicepizza'}
 FOOD_AMENITIES = {'restaurant', 'fast_food', 'cafe', 'bar'}
 # Nomi usati anche da altri (parrucchieri "Elite", moto Triumph): in OSM valgono solo questi tipi di negozio.
 SUPERMARKET = {'supermarket', 'convenience'}
 ONLY_SHOPS = {'elite': SUPERMARKET, 'doro': SUPERMARKET, 'coal': SUPERMARKET, 'emisfero': SUPERMARKET,
+              'borello': SUPERMARKET, 'freddy': {'clothes', 'sports', 'shoes', 'fashion'},
+              'kipling': {'bag', 'fashion', 'clothes'},
               'triumph': {'clothes', 'lingerie', 'underwear', 'fashion'}, 'dm': {'chemist', 'cosmetics', 'perfumery'}}
+# Insegne di All The Places troppo generiche per OSM ("Alice" può essere qualsiasi negozio): valgono solo
+# per i raccoglitori fidati della catena.
+ATP_NAMES = {'alice': 'alicepizza'}
 # Gruppi in cui due insegne diverse nello stesso punto sono un cambio d'insegna (merge.py). Fuori dai
 # gruppi due negozi vicini sono normali (centri commerciali).
 GROUPS = [
     {'conad', 'coop', 'carrefour', 'lidl', 'eurospin', 'pam', 'despar', 'iper', 'bennet', 'aldi', 'md', 'crai',
      'penny', 'famila', 'sigma', 'esselunga', 'todis', 'deco', 'oasitigre', 'dpiu', 'prix', 'sisa', 'ali', 'aeo',
      'dok', 'pan', 'unes', 'iperal', 'tigros', 'ilgigante', 'ekom', 'arddiscount', 'mercato', 'basko',
-     'gulliver', 'sole365', 'superconti', 'emisfero', 'doro', 'elite', 'coal', 'etruriaretail'},
+     'gulliver', 'sole365', 'superconti', 'emisfero', 'doro', 'elite', 'coal', 'etruriaretail',
+     'borello', 'prezzemolovitale'},
     {'ip', 'enilive', 'q8', 'esso', 'tamoil', 'shell', 'europam', 'giap', 'costantin'},
 ]
 
@@ -153,7 +161,7 @@ official = collections.defaultdict(list)
 wrong_rows = []
 lost = collections.defaultdict(list)  # dove cercare i negozi scartati: non vanno tolti da OSM
 for i, r in enumerate(atp_rows):
-    sid = match(r['brand']) or match(r['name'])
+    sid = match(r['brand']) or match(r['name']) or ATP_NAMES.get(norm(r['brand']))
     if sid and r['spider'] in SOURCES.get(sid, ()):
         why = ('lontana dal comune' if towns[i] is False else 'uguale per più indirizzi' if i in shared
                else 'troppo arrotondata' if rounded(float(r['lat']), float(r['lon'])) else '')
