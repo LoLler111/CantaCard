@@ -85,6 +85,62 @@ stessa firma e si passa dall'una all'altro senza perdere le tessere.
 
 ## Aggiornamenti successivi
 
-Alzare `versionCode`/`versionName`, avviare il workflow Release, caricare l'AAB dagli artifact nel
-canale giusto. In seguito si potrà caricare in automatico dal workflow con un account di servizio
-della Play Developer API (chiave JSON nei segreti del repo, messa solo dall'utente).
+1. Alzare `versionCode`/`versionName`, scrivere le note (`.github/release-notes/` e `play/release-notes/`).
+2. Actions → **Release** → Run workflow dal branch `main`, con **"Carica la bozza su Google Play"** acceso.
+3. Finito il workflow: Play Console → CantaCard → **Produzione**. C'è la bozza con l'AAB e le novità in
+   italiano e inglese: aprirla, controllarla e inviarla in revisione. **Il workflow non pubblica mai da solo.**
+
+Senza la configurazione qui sotto, o con quella casella spenta, si fa come prima: scaricare l'AAB dagli
+artifact del workflow e caricarlo a mano nella release di Produzione, con le novità di
+`play/release-notes/<versione>.txt`. Testi della scheda e screenshot si caricano sempre a mano.
+
+## Bozza automatica: configurazione (una volta sola)
+
+La fa l'utente con il proprio account Google; servono circa 15 minuti. La chiave **non va mai** nel repo, in
+chat o per email.
+
+**1. Progetto e API su Google Cloud**
+- Aprire https://console.cloud.google.com/ con lo stesso account della Play Console e creare un progetto
+  (selettore in alto → Nuovo progetto), per esempio "CantaCard Play". Non va collegato alla Play Console.
+- Aprire https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com, controllare in alto
+  che sia scelto quel progetto e premere **Abilita**.
+
+**2. Account di servizio e chiave**
+- Menu → IAM e amministrazione → **Account di servizio** → Crea account di servizio. Nome: `cantacard-release`.
+  Saltare i passaggi facoltativi: nessun ruolo su Google Cloud.
+- Copiare la sua email (`cantacard-release@….iam.gserviceaccount.com`).
+- Aprire l'account → scheda **Chiavi** → Aggiungi chiave → Crea nuova chiave → **JSON**. Si scarica un file.
+
+**3. Invito nella Play Console**
+- https://play.google.com/console → **Utenti e autorizzazioni** → Invita nuovi utenti → incollare quella email.
+- In **Autorizzazioni app** aggiungere solo CantaCard e accendere solo:
+  - visualizzazione delle informazioni sull'app (sola lettura);
+  - **release in produzione** ("Rilascia app in produzione, escludi dispositivi e utilizza la firma
+    dell'app di Google Play", o un nome simile).
+- Nessuna autorizzazione dell'account, né dati finanziari. Poi **Invita utente**.
+
+Google non ha un permesso solo per le bozze di produzione: quello per i canali di test non copre le release di
+produzione. È lo script a caricare sempre e soltanto bozze (`tools/play/upload_draft.py`). Con la chiave JSON
+da sola nessuno può caricare un'app modificata (serve anche la chiave di firma), ma potrebbe agire sulle release
+esistenti: va custodita come una password.
+
+**4. Segreto su GitHub**
+- Repo → Settings → Secrets and variables → Actions → **New repository secret**.
+- Nome `PLAY_SERVICE_ACCOUNT_JSON`; valore: tutto il contenuto del file JSON, aperto con il Blocco note.
+- Salvato il segreto, **cancellare il file JSON** dal PC, anche dal cestino.
+
+**5. Prova**
+- Actions → **Prova accesso a Google Play** → Run workflow. Non cambia niente: se va bene, il riepilogo elenca le
+  release di produzione. Se risponde 401, 403 o 404 appena fatto l'invito, riprovare dopo qualche ora.
+
+**Se serve bloccare tutto**: eliminare la chiave dall'account di servizio (Google Cloud) o togliere l'utente dalla
+Play Console.
+
+## Cosa controlla lo script
+
+- Le release già pubblicate devono restare identiche, altrimenti annulla prima di confermare.
+- Con una **revisione in corso** si ferma (Google di norma la annullerebbe): aspettare la fine e poi "Re-run
+  failed jobs", che ripete solo il caricamento sul Play.
+- Sostituisce una bozza di una versione precedente, ma non una vuota o più recente fatta a mano.
+- Mentre gira (un paio di minuti) non modificare l'app nella Play Console: Google annullerebbe il caricamento.
+- Test, senza rete: `python3 tools/play/test_upload_draft.py`.

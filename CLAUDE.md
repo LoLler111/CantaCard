@@ -166,6 +166,15 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   al posto di "Diventa un tester" in home IT/EN, `docs/t/` (senza l'app «Apri in CantaCard» porta al Play Store) e
   `README.md`, pubblicato il 25/12/2026 (richiesta dell'utente); tolto
   l'avviso "Versioni 0.x: anteprime" dal sito. Aggiornata anche `/apps/` nel repo `loller111.github.io`.
+- Bozza automatica sul Play (26/12/2026, richiesta dell'utente; **non ancora configurata né provata con il Play
+  vero**): casella "Carica la bozza su Google Play" del workflow Release (spenta di default), che dopo test, firma
+  e release carica l'AAB nel canale di produzione come **bozza** con le novità di `play/release-notes/`
+  (`tools/play/upload_draft.py`, solo libreria standard, test con un finto Play in `test_upload_draft.py`). **Mai
+  pubblicare da solo**: l'invio in revisione lo fa l'utente nella Console (scelta dell'utente). Si ferma se c'è una
+  revisione in corso (`ERROR_IF_IN_REVIEW`: di default Google la annullerebbe) o se cambierebbero le release già
+  pubblicate. Accesso con un account di servizio Google Cloud, segreto `PLAY_SERVICE_ACCOUNT_JSON` messo solo
+  dall'utente (mai chiedere o leggere il valore); workflow `play-check.yml` per provarlo senza cambiare niente.
+  Guida in `play/README.md`. Riguarda solo la pubblicazione: l'app non cambia.
 - Condivisione delle tessere (10/12/2026, richiesta dell'utente, **non ancora uscita né provata su
   emulatore o telefono**): "Condividi" nel menu ⋮ della tessera apre `ui.card.ShareCardDialog` con il
   QR del link e "Invia il link" (foglio di condivisione di Android). Link
@@ -651,10 +660,11 @@ CantaCard/
 │   ├── osm/                   # punti vendita da OSM e All The Places (extract, atp, merge, match, check_places)
 │   ├── sitecheck/             # verifica dei siti delle catene candidate (check.py), misura e colore
 │   │                          # delle icone dei negozi (icons.py, icons_diff.py, icons-state.json)
+│   ├── play/                  # bozza della release sul Play dal workflow Release (upload_draft.py)
 │   └── screenshots/           # screenshot del Play su emulatore, con tessere inventate (take.sh, cards.py)
 ├── play/                      # Google Play: procedura (README), testi della scheda, grafica, screenshot
 ├── .github/workflows/         # build.yml (test e build), emulator.yml (test sull'emulatore, a mano e
-│                              # prima della release), release.yml, osm-places.yml (il 2 e il 16,
+│                              # prima della release), release.yml, play-check.yml, osm-places.yml (il 2 e il 16,
 │                              # apre una PR), site-check.yml, icons-check.yml (il 9
 │                              # e il 23, apre una PR)
 ├── app/

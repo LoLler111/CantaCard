@@ -5,6 +5,10 @@
 # Costruisce anche l'AAB della variante "play" per Google Play, firmato con la stessa chiave (che è
 # anche la chiave di caricamento del Play), e lo lascia come artifact del workflow da caricare nella
 # Play Console. Con "Crea anche la release su GitHub" spento fa solo l'AAB.
+# Con "Carica la bozza su Google Play" carica l'AAB nel canale di produzione come BOZZA, con le novità
+# di play/release-notes/<versione>.txt: non pubblica niente, l'ultimo passo si fa nella Play Console.
+# L'accesso si prova prima di firmare; se il caricamento non riesce, la release su GitHub resta e si
+# ripete solo quel job ("Re-run failed jobs"). Configurazione e guida: play/README.md.
 # Prima di tutto fa girare i test sull'emulatore (emulator.yml, Android 8.0 e 16): se ne fallisce
 # uno, non firma e non pubblica niente. Li salta solo se il workflow "Test sull'emulatore" è già
 # riuscito su questo stesso commit (anche da un altro branch); nel dubbio li rifà.
@@ -13,6 +17,7 @@
 #   CANTACARD_KEYSTORE_BASE64  il file cantacard-release.jks in base64
 #   CANTACARD_STORE_PASSWORD   password del keystore
 #   CANTACARD_KEY_PASSWORD     password della chiave (alias "cantacard")
+#   PLAY_SERVICE_ACCOUNT_JSON  chiave JSON dell'account di servizio (solo per la bozza sul Play)
 # Note della release, in italiano: .github/release-notes/v<versionName>.md (la sezione "Verifica"
 # con le impronte dell'APK e del certificato la aggiunge il workflow).
 name: Release
@@ -28,6 +33,10 @@ on:
         description: 'Crea anche la release su GitHub (spento: solo l''AAB per Google Play)'
         type: boolean
         default: true
+      play_draft:
+        description: 'Carica la bozza su Google Play (non la pubblica)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -63,12 +72,19 @@ jobs:
     if: needs.tested.outputs.passed != 'true'
     uses: ./.github/workflows/emulator.yml
 
+  play-access:
+    if: inputs.play_draft
+    uses: ./.github/workflows/play-check.yml
+    secrets:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+
   release:
-    needs: [tested, emulator]
+    needs: [tested, emulator, play-access]
     # Con i test saltati serve una condizione esplicita: solo se riusciti ora o già riusciti prima.
     if: >-
       !cancelled() && (needs.emulator.result == 'success' ||
-      (needs.emulator.result == 'skipped' && needs.tested.outputs.passed == 'true'))
+      (needs.emulator.result == 'skipped' && needs.tested.outputs.passed == 'true')) &&
+      (needs.play-access.result == 'success' || !inputs.play_draft)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -196,3 +212,24 @@ jobs:
       - name: Cancella la chiave
         if: always()
         run: rm -rf "$RUNNER_TEMP/cantacard-keys"
+
+  # Job a parte, senza la chiave di firma: se il Play non risponde si ripete solo questo.
+  play:
+    name: Bozza su Google Play
+    needs: release
+    if: "!cancelled() && inputs.play_draft && needs.release.result == 'success'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Carica la bozza
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          version="$(sed -nE 's/^\s*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
+          code="$(sed -nE 's/^\s*versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)"
+          gh run download "$GITHUB_RUN_ID" --name "CantaCard-$version-play" --dir "$RUNNER_TEMP/play"
+          python3 tools/play/upload_draft.py --aab "$RUNNER_TEMP/play/CantaCard-$version.aab" \
+            --notes "play/release-notes/$version.txt" --version-code "$code" --version-name "$version"

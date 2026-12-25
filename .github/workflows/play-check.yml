@@ -1,0 +1,32 @@
+# Prova l'accesso a Google Play con l'account di servizio (segreto PLAY_SERVICE_ACCOUNT_JSON, messo
+# solo dall'utente) senza cambiare niente: legge le release del canale di produzione. Controlla anche
+# che le novità della versione attuale (play/release-notes/<versione>.txt) vadano bene per il Play.
+# Si avvia a mano ("Run workflow") dopo la configurazione descritta in play/README.md; lo richiama
+# anche il workflow Release quando si chiede la bozza sul Play, prima di firmare e pubblicare.
+name: Prova accesso a Google Play
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      PLAY_SERVICE_ACCOUNT_JSON:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  access:
+    name: Accesso a Google Play
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Novità e accesso
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 tools/play/test_upload_draft.py
+          version="$(sed -nE 's/^\s*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
+          python3 tools/play/upload_draft.py --check --notes "play/release-notes/$version.txt"
