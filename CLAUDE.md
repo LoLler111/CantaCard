@@ -527,7 +527,9 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   Nel modulo il negozio resta col tondo (`StoreBadge`). Provata disegnandola su JVM con Robolectric (fuori dal repo) con
   loghi veri: chiaro, scuro, testo al 130% e 200%, inglese, cambio negozio, ricerca. Test `StorePickerTest` (2 sull'emulatore, catalogo inventato).
 - Versione **0.5.5** (versionCode 38, 25/12/2026, richiesta dell'utente): scelta del negozio a cornice e catalogo versione 29;
-  voce in `News.entries`, note in `.github/release-notes/v0.5.5.md` e `play/release-notes/0.5.5.txt` (riassume anche la 0.5.4).
+  voce in `News.entries`, note in `.github/release-notes/v0.5.5.md` e `play/release-notes/0.5.5.txt` (riassume anche la 0.5.4). **Uscita il
+  25/12/2026** su GitHub (pre-release, `CantaCard-0.5.5.apk`, 2.638.850 byte, test sull'emulatore e certificato
+  verificati dal workflow) e come AAB nell'artifact `CantaCard-0.5.5-play`.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
