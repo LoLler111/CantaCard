@@ -1080,8 +1080,17 @@ CantaCard/
   `padToSquare`, app a rischio chiusura). Dalla versione dopo la 0.5.6 `Bitmaps.decodeBytes` legge **ogni** immagine
   scaricata già ridotta (`inSampleSize`, lato lungo 1024–2047 px) e senza memoria dà `null`. Il logo è nel campo nuovo
   **`iconLarge`** (stesse regole di `icon`, ha la precedenza), che le versioni precedenti ignorano: **un logo oltre ~2000 px
-  va sempre lì, mai in `icon`**. Test `BitmapsTest`, `CatalogJsonTest` (JVM) e `HugeLogoTest` (emulatore). Senza logo
-  nell'app restano Trony, Scarpe&Scarpe, Bluespirit, Bricocenter, Tamoil, Tecnomat e Brums.
+  va sempre lì, mai in `icon`**. Test `BitmapsTest`, `CatalogJsonTest` (JVM) e `HugeLogoTest` (emulatore).
+  Nella stessa versione (richiesta dell'utente) altri 14 loghi da **altri siti ufficiali**, dove quello italiano non lo dà:
+  stesso marchio (`domain` cambiato) per Tamoil `tamoil.com`, Esso `esso.com`, Maxi Zoo `maxizoo.fr`, Gulliver
+  `supergulliver.it` (il suo sito, prima non trovato), Tecnomat `tecnomat.fr`, Despar `desparitalia.it`, Chicco `chicco.com`,
+  Napapijri `napapijri.com`, Mango `mangofashiongroup.com`; **sito del gruppo proprietario** (accettato dall'utente) per
+  Bricocenter (Adeo), Ekom (Sogegross, con `www.` perché il dominio nudo è già la voce Sogegross: **un dominio per negozio**,
+  la cache delle icone è per dominio), Diesel (OTB), Bershka (Inditex), Mondadori Store (Gruppo Mondadori). Questi cinque
+  hanno il campo nuovo **`iconOnly`** (`Store.iconOnly`, dalla versione dopo la 0.5.6): se l'immagine non risponde non si cerca
+  altro, perché si troverebbe il logo del gruppo; le versioni precedenti lo ignorano. Scartato `awlab.com` (un'altra azienda).
+  Restano senza logo Trony, Scarpe&Scarpe, Bluespirit e Brums; con un'icona di 14–16 px Tigros, Basko, Migross, Intimissimi,
+  AW LAB, Guess, Giulius Pet Shop, Giunti al Punto e Brico io.
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**
@@ -1096,8 +1105,8 @@ CantaCard/
   catalogo). Nessun permesso, connessione o dato nuovo: l'informativa non cambia.
 - Stato attuale: `format` vuoto per tutti i negozi (nessuno certo; vale quello scansionato); solo la
   tessera sanitaria ha `CODE_39`. `domain` vuoto per
-  Maxi Zoo (confluita in Arcaplanet, sito che non risponde) ed Esso (in Italia nessun sito; la
-  fedeltà passa da PAYBACK). Trony = `trony.it` dalla versione 2. I colori sono approssimati dal sito o
+  nessun negozio dalla versione 31 (Esso: in Italia nessun sito, la fedeltà passa da PAYBACK; Maxi Zoo confluita in
+  Arcaplanet). Trony = `trony.it` dalla versione 2. I colori sono approssimati dal sito o
   dal marchio. Chi aggiorna il catalogo deve alzare `version`; il test `bundledCatalogIsValid` lo valida.
 
 ## Permessi

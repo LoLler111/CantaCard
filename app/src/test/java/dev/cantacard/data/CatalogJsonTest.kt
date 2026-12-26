@@ -93,6 +93,10 @@ class CatalogJsonTest {
                 )
             }
         }
+        // Due negozi con lo stesso dominio si scambierebbero il logo nella cache.
+        val domains = catalog.stores.mapNotNull { it.domain }
+        assertEquals("domini unici", emptySet<String>(), domains.groupBy { it }.filterValues { it.size > 1 }.keys)
+        catalog.stores.filter { it.iconOnly }.forEach { assertNotNull("${it.id}: iconOnly senza icona", it.icon) }
         assertTrue("CTS ha l'icona", catalog.find("cts")?.icon != null)
         // Un prefisso scritto male sarebbe ignorato in silenzio e il codice in cassa non si leggerebbe.
         for (i in 0 until raw.length()) {
@@ -201,6 +205,17 @@ class CatalogJsonTest {
         assertEquals("https://a.it/big.png", iconOf("""$normal,"iconLarge":"https://a.it/big.png""""))
         assertEquals("https://a.it/icon.png", iconOf("""$normal,"iconLarge":"https://altro.it/big.png""""))
         assertEquals("https://a.it/icon.png", iconOf(normal))
+    }
+
+    @Test
+    fun groupSiteLogoIsMarkedIconOnly() {
+        val catalog = CatalogJson.decode(
+            """{"version":1,"stores":[
+            {"id":"a","name":"A","domain":"gruppo.it","icon":"https://gruppo.it/a.png","iconOnly":true},
+            {"id":"b","name":"B","domain":"b.it"}]}""",
+        )
+        assertTrue(catalog.find("a")!!.iconOnly)
+        assertEquals(false, catalog.find("b")!!.iconOnly)
     }
 
     @Test

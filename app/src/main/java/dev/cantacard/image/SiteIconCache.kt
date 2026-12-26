@@ -24,14 +24,20 @@ class SiteIconCache(private val dir: File) {
     /**
      * File WebP con l'icona di [domain], da copiare tra le immagini provvisorie; `null` se non si
      * trova. Con [refresh] si scarica sempre di nuovo (pulsante "Aggiorna icona"). [iconUrl] è
-     * l'immagine del logo indicata dal catalogo, se c'è (stessa cache del dominio).
+     * l'immagine del logo indicata dal catalogo, se c'è (stessa cache del dominio); con [iconOnly]
+     * vale solo quella, senza ricerca automatica.
      */
-    suspend fun get(domain: String, refresh: Boolean = false, iconUrl: String? = null): File? = withContext(Dispatchers.IO) {
+    suspend fun get(
+        domain: String,
+        refresh: Boolean = false,
+        iconUrl: String? = null,
+        iconOnly: Boolean = false,
+    ): File? = withContext(Dispatchers.IO) {
         val name = fileName(domain) ?: return@withContext null
         val file = File(dir, name)
         val cached = file.takeIf { it.isFile && it.length() > 0 }
         if (!refresh && fresh(domain, iconUrl) != null) return@withContext cached
-        val bitmap = SiteIconFetcher.fetch(domain, iconUrl)
+        val bitmap = SiteIconFetcher.fetch(domain, iconUrl, iconOnly)
         if (bitmap != null) {
             try {
                 Bitmaps.writeWebp(bitmap, file)

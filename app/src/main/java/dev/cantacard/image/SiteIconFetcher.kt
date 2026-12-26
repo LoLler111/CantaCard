@@ -33,9 +33,10 @@ object SiteIconFetcher {
      * catalogo indica un'immagine del logo ([iconUrl], già validata), si prova prima quella:
      * un logo largo viene centrato su un quadrato trasparente, così resta un'icona nel tondo.
      * Il logo del catalogo può essere anche un SVG ([SvgRenderer]); nella ricerca automatica
-     * gli SVG restano scartati, perché lì nessuno ha guardato com'è il disegno.
+     * gli SVG restano scartati, perché lì nessuno ha guardato com'è il disegno. Con [iconOnly] la
+     * ricerca automatica non si fa: [domain] è il sito del gruppo e darebbe un altro logo.
      */
-    suspend fun fetch(domain: String, iconUrl: String? = null): Bitmap? = withContext(Dispatchers.IO) {
+    suspend fun fetch(domain: String, iconUrl: String? = null, iconOnly: Boolean = false): Bitmap? = withContext(Dispatchers.IO) {
         iconUrl?.let { url ->
             val logo = try {
                 get(URL(url), MAX_IMAGE_BYTES, "image/*")?.bytes?.let { bytes ->
@@ -48,6 +49,7 @@ object SiteIconFetcher {
                 return@withContext Bitmaps.fit(Bitmaps.padToSquare(Bitmaps.trimTransparent(logo)), ImageStore.ICON_MAX_SIDE)
             }
         }
+        if (iconOnly) return@withContext null
         val tried = HashSet<String>()
         var small: Bitmap? = null
         // Alcuni siti rispondono solo su "www." (il dominio nudo non risolve o non ha HTTPS):

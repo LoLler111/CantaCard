@@ -284,13 +284,13 @@ fun EditCardScreen(
 
     /**
      * Icona dal sito del negozio, dalla cache se recente (scelta dal catalogo); con [refresh]
-     * sempre riscaricata (pulsante "Aggiorna icona"). [iconUrl]: logo indicato dal catalogo.
+     * sempre riscaricata (pulsante "Aggiorna icona"). [from]: negozio con il logo del catalogo.
      */
-    fun fetchIcon(domain: String, iconUrl: String?, refresh: Boolean = false) {
+    fun fetchIcon(domain: String, from: Store?, refresh: Boolean = false) {
         if (iconStatus == IconStatus.LOADING) return
         scope.launch {
             iconStatus = IconStatus.LOADING
-            val file = siteIcons.get(domain, refresh, iconUrl)
+            val file = siteIcons.get(domain, refresh, from?.icon, from?.iconOnly == true)
             iconStatus = if (file != null && usePendingCopy(file)) IconStatus.IDLE else IconStatus.FAILED
         }
     }
@@ -308,7 +308,7 @@ fun EditCardScreen(
     fun storeIcon(newStore: Store?) {
         val domain = newStore?.domain
         when {
-            domain != null -> fetchIcon(domain, newStore.icon)
+            domain != null -> fetchIcon(domain, newStore)
             StoreSymbols.isKnown(newStore?.symbol) -> useSymbol(newStore!!.symbol!!)
         }
     }
@@ -611,7 +611,7 @@ fun EditCardScreen(
                             domain = store?.domain,
                             hasCamera = hasCamera,
                             // "Aggiorna icona" la riscarica; "Icona dal sito" (nessuna immagine) va bene dalla cache.
-                            onIcon = { domain -> fetchIcon(domain, store?.icon, refresh = cardImage != null) },
+                            onIcon = { domain -> fetchIcon(domain, store, refresh = cardImage != null) },
                             onCamera = {
                                 focusManager.clearFocus()
                                 cameraLauncher.launch(false)

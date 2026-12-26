@@ -19,6 +19,11 @@ data class Store(
      */
     val icon: String? = null,
     /**
+     * [icon] sta sul sito del gruppo a cui appartiene il negozio (es. Bricocenter su adeo.com): se
+     * non risponde non si cerca altro, perché lì si troverebbe il logo del gruppo.
+     */
+    val iconOnly: Boolean = false,
+    /**
      * Colori che il negozio aveva in versioni precedenti del catalogo: una tessera salvata con uno
      * di questi ha ancora il colore automatico (non scelto dall'utente) e segue quello nuovo.
      */

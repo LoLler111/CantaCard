@@ -56,7 +56,7 @@ class StoreLogos(private val context: Context, private val icons: SiteIconCache)
         semaphore.withPermit {
             // Nel frattempo può averlo scaricato un'altra riga (stesso dominio) o il modulo.
             icons.fresh(domain, store.icon)?.let { return@withPermit it }
-            icons.get(domain, iconUrl = store.icon)
+            icons.get(domain, iconUrl = store.icon, iconOnly = store.iconOnly)
             val file = icons.fresh(domain, store.icon)
             if (file == null) {
                 prefs.edit().putLong(domain, System.currentTimeMillis() + RETRY_MS).apply()

@@ -154,6 +154,8 @@ def check_store(store):
             res['reachable'] = True
             return res
         res['notes'].append(f'icon del catalogo non usabile: {info}')
+        if store.get('iconOnly'):  # sito del gruppo: l'app non cerca altro
+            return res
     tried = set()
     hosts = [domain] if domain.startswith('www.') else [domain, 'www.' + domain]
     for host in hosts:

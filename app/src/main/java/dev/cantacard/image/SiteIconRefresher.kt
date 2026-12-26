@@ -73,7 +73,7 @@ class SiteIconRefresher(
         val targets = cards.cards.value.orEmpty().filter { it.storeId == store.id && isTarget(it) { cached } }
         if (targets.isEmpty()) return
 
-        val file = icons.get(domain, refresh = true, iconUrl = store.icon)
+        val file = icons.get(domain, refresh = true, iconUrl = store.icon, iconOnly = store.iconOnly)
         prefs.edit()
             .putLong(domain, nextAttempt(now, success = file != null))
             .putString(iconKey, store.icon.orEmpty())

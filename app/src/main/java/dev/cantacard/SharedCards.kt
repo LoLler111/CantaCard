@@ -102,7 +102,7 @@ private suspend fun CantaCardApp.addIcon(card: Card, store: Store, automaticColo
     val temp = images.newTemp("webp")
     val bitmap = when {
         StoreSymbols.isKnown(store.symbol) -> StoreSymbols.render(this, store.symbol)?.also { Bitmaps.writeWebp(it, temp) }
-        !store.domain.isNullOrBlank() -> siteIcons.get(store.domain, iconUrl = store.icon)?.let { file ->
+        !store.domain.isNullOrBlank() -> siteIcons.get(store.domain, iconUrl = store.icon, iconOnly = store.iconOnly)?.let { file ->
             file.copyTo(temp, overwrite = true)
             Bitmaps.decodeFile(temp)
         }
