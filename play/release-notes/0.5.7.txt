@@ -1,0 +1,8 @@
+<it-IT>
+• Loghi più nitidi: 26 negozi hanno un logo nuovo o più grande. Le tessere già salvate lo prendono da sole quando le apri.
+• Nome in grande: le tessere senza logo ora hanno il nome scritto grande al posto della sola iniziale, anche nei widget.
+</it-IT>
+<en-US>
+• Sharper logos: 26 stores have a new or bigger logo. Cards you have already saved get it by themselves when you open them.
+• Names in large print: cards without a logo now show their name in large letters instead of just the initial, in widgets too.
+</en-US>

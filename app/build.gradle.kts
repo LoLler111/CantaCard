@@ -24,8 +24,8 @@ android {
         applicationId = "io.github.loller111.cantacard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 39
-        versionName = "0.5.6"
+        versionCode = 40
+        versionName = "0.5.7"
         // Test sull'emulatore (src/androidTest, workflow "Test sull'emulatore").
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

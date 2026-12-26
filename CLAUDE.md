@@ -546,13 +546,16 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   versione 30); voce in `News.entries`, note in `.github/release-notes/v0.5.6.md` e `play/release-notes/0.5.6.txt`.
   **Uscita il 25/12/2026** su GitHub (pre-release, `CantaCard-0.5.6.apk`, 2.639.378 byte, test sull'emulatore e
   certificato verificati) e come AAB nell'artifact `CantaCard-0.5.6-play`, da caricare a mano nella Console.
-- Nome grande al posto del logo (26/12/2026, scelta dell'utente tra due bozzetti; sul branch di lavoro, **non ancora
-  uscito**, mai provato sul telefono): una tessera **senza nessuna immagine** ha il nome scritto grande nel riquadro e niente
+- Nome grande al posto del logo (26/12/2026, scelta dell'utente tra due bozzetti; nella **0.5.7**, mai provato sul
+  telefono): una tessera **senza nessuna immagine** ha il nome scritto grande nel riquadro e niente
   fascia in basso, al posto dell'iniziale (`CardArt(nameAsLogo)`, `image.NameFit`: una, due o tre righe, il carattere più
   grande che ci sta; stesso disegno nei widget). Vale anche per "Altro negozio", per l'anteprima nel modulo e per le voci
   "Altre tessere" della scelta. **Un logo, anche minuscolo, resta sempre** (scelta dell'utente). Le miniature, le righe della
   scelta del negozio (nome già accanto), la tessera aperta e le scorciatoie tengono l'iniziale; così pure una tessera con
   l'immagine ancora da leggere. Il nome segue lo spazio, non la dimensione del testo di Android. Test `NameFitTest`.
+- Versione **0.5.7** (versionCode 40, 26/12/2026, richiesta dell'utente): 26 loghi nuovi o più nitidi (catalogo versione 31),
+  nome grande sulle tessere senza logo, immagini enormi lette già ridotte, loghi bianchi resi scuri; voce in `News.entries`,
+  note in `.github/release-notes/v0.5.7.md` e `play/release-notes/0.5.7.txt`.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
@@ -1079,12 +1082,12 @@ CantaCard/
   **non cancellarla**. Cercando «ricetta» o «NRE» si trova la tessera sanitaria (alias). Le versioni precedenti
   dell'app ignorano il campo e la mostrano ancora. Tolta anche dal sito (IT/EN).
   La rimozione **va scritta nelle novità**, perché la 0.4.9 la citava (scelta dell'utente).
-- Versione 31 (26/12/2026, richiesta dell'utente; sul branch di lavoro, non ancora su `main`): `icon` per sei negozi che
+- Versione 31 (26/12/2026, richiesta dell'utente; nella **0.5.7**): `icon` per sei negozi che
   avevano solo una favicon di 16–26 px: Iper (ora il logo è sul suo sito), Prink, Rituals e Furla (SVG, provati col lettore
   dell'app), Nespresso (la «N», 64 px) e Coccinelle; Furla e Coccinelle, scritte larghe scartate quando il logo stava nel
   tondo, ora vanno nel riquadro largo della tessera. Original Marines ha un PNG da 200 KB ma largo **8192 px**: il loro
   server non lo rimpicciolisce e le versioni fino alla 0.5.6 lo aprivano a grandezza piena (~270 MB sul quadrato di
-  `padToSquare`, app a rischio chiusura). Dalla versione dopo la 0.5.6 `Bitmaps.decodeBytes` legge **ogni** immagine
+  `padToSquare`, app a rischio chiusura). Dalla 0.5.7 `Bitmaps.decodeBytes` legge **ogni** immagine
   scaricata già ridotta (`inSampleSize`, lato lungo 1024–2047 px) e senza memoria dà `null`. Il logo è nel campo nuovo
   **`iconV2`** (stesse regole di `icon`, ha la precedenza), che le versioni precedenti ignorano: **un logo oltre ~2000 px
   va sempre lì, mai in `icon`**. Test `BitmapsTest`, `CatalogJsonTest` (JVM) e `HugeLogoTest` (emulatore).
@@ -1094,12 +1097,12 @@ CantaCard/
   Napapijri `napapijri.com`, Mango `mangofashiongroup.com`; **sito del gruppo proprietario** (accettato dall'utente) per
   Bricocenter (Adeo), Ekom (Sogegross, con `www.` perché il dominio nudo è già la voce Sogegross: **un dominio per negozio**,
   la cache delle icone è per dominio), Diesel (OTB), Bershka (Inditex), Mondadori Store (Gruppo Mondadori). Questi cinque
-  hanno il campo nuovo **`iconOnly`** (`Store.iconOnly`, dalla versione dopo la 0.5.6): se l'immagine non risponde non si cerca
+  hanno il campo nuovo **`iconOnly`** (`Store.iconOnly`, dalla 0.5.7): se l'immagine non risponde non si cerca
   altro, perché si troverebbe il logo del gruppo; le versioni precedenti lo ignorano. Scartato `awlab.com` (un'altra azienda).
   Poi altri quattro (stessa richiesta): Migross (`/img/loader.svg` del sito è il logo), Giulius Pet Shop (dal server delle
   immagini di Demas, il gruppo; `iconOnly`), Giunti al Punto (logo «GIUNTI» di `giunti.it`, `iconOnly`: quello intero è solo
   disegnato dentro la pagina) e Intimissimi, che ha solo il logo **bianco**: `Bitmaps.darkenWhite` rende scuro un logo del
-  catalogo tutto bianco su trasparente (dalla versione dopo la 0.5.6, quindi in `iconV2`: **anche i loghi bianchi vanno lì**).
+  catalogo tutto bianco su trasparente (dalla 0.5.7, quindi in `iconV2`: **anche i loghi bianchi vanno lì**).
   Trony usa il logo del sito di AIRES (`www.airesitalia.it`, `iconOnly`), l'associazione di categoria di cui fa parte:
   **unica eccezione** alla regola «solo siti del marchio o del suo gruppo» (scelta dell'utente del 26/12/2026), perché l'app
   non accetta il certificato di `trony.it`. Informativa aggiornata (IT/EN: immagini anche da altri siti del marchio, del

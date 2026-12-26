@@ -434,6 +434,10 @@
     <string name="news_version">Versione %1$s</string>
     <string name="news_latest">Nuova</string>
     <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_5_7">
+        <item>Loghi più nitidi: 26 negozi hanno un logo nuovo o più grande, tra cui Trony, Despar, Esso, Tamoil, Mondadori Store, Intimissimi e Original Marines. Le tessere già salvate lo prendono da sole quando le apri.</item>
+        <item>Nome in grande: le tessere senza logo ora hanno il nome scritto grande al posto della sola iniziale, così le trovi subito. Vale anche per i widget.</item>
+    </string-array>
     <string-array name="news_0_5_6">
         <item>Ricetta elettronica tolta: non è più tra le «Altre tessere», perché una ricetta si usa una volta sola e in farmacia di solito basta la tessera sanitaria. Le ricette che hai già salvato restano.</item>
     </string-array>
