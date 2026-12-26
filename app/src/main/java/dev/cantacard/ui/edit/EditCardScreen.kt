@@ -507,6 +507,7 @@ fun EditCardScreen(
                         color = Color(cardColor),
                         favorite = original?.favorite == true,
                         image = cardImage,
+                        nameAsLogo = imageFile == null && name.isNotBlank(),
                         compact = false,
                         modifier = it,
                     )

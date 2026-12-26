@@ -864,6 +864,7 @@ private fun CardTile(
         color = color,
         favorite = card.favorite,
         image = image,
+        nameAsLogo = card.image == null,
         badge = expiryBadge(card),
         modifier = modifier
             .graphicsLayer {

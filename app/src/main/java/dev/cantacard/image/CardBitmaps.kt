@@ -23,7 +23,10 @@ object CardBitmaps {
 
     private const val CARD_RATIO = 1.586f
 
-    /** Tessera larga [width] px; con [withName] il nome centrato in basso (se non c'è una foto). */
+    /**
+     * Tessera larga [width] px; con [withName] il nome centrato in basso (non con una foto né senza logo,
+     * dove il nome è già scritto grande nel riquadro).
+     */
     fun tile(card: Card, image: Bitmap?, width: Int, withName: Boolean): Bitmap {
         val height = (width / CARD_RATIO).roundToInt()
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -39,7 +42,7 @@ object CardBitmaps {
         }
         // Come CardArt: riquadro bianco col logo e sotto la fascia col nome (più sottile senza nome).
         val frame = width * 0.035f
-        val band = height * (if (withName) 0.27f else 0.13f)
+        val band = if (image == null) frame else height * (if (withName) 0.27f else 0.13f)
         val panel = RectF(frame, frame, width - frame, height - band)
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = if (image != null) Color.WHITE else mix(card.color, Color.WHITE, 0.88f)
@@ -49,7 +52,9 @@ object CardBitmaps {
             drawLogo(canvas, Logo.of(image), panel, pad = panel.height() * 0.11f, formerSide = height * 0.36f)
         } else {
             val ink = if (luminance(card.color) < 0.4) card.color or 0xFF000000.toInt() else 0xFF14201E.toInt()
-            drawInitial(canvas, card.initial, panel, textPaint(ink, panel.height() * 0.76f))
+            val pad = panel.height() * 0.09f
+            NameFit.draw(canvas, card.name, RectF(panel.left + pad, panel.top + pad, panel.right - pad, panel.bottom - pad), ink)
+            return bitmap
         }
         if (withName) {
             val paint = textPaint(onColor(card.color), height * 0.135f).apply { textAlign = Paint.Align.CENTER }

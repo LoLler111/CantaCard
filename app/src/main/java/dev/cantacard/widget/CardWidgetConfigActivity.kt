@@ -159,6 +159,7 @@ private fun CardPicker(cards: List<Card>?, onPick: (Card) -> Unit, onOpenApp: ()
                             color = Color(card.color),
                             favorite = card.favorite,
                             image = rememberCardImage(card.image?.let(images::file)),
+                            nameAsLogo = card.image == null,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(CARD_RATIO)

@@ -401,6 +401,7 @@ private fun GenericTile(store: Store, selected: Boolean, onClick: () -> Unit, mo
             color = Color(storeRowColor(store, null)),
             favorite = false,
             image = rememberSymbol(store),
+            nameAsLogo = true,
             modifier = Modifier.fillMaxSize(),
         )
         if (selected) {

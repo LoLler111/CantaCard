@@ -21,23 +21,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.graphics.RectF
 import dev.cantacard.R
 import dev.cantacard.image.CardImage
 import dev.cantacard.image.Logo
 import dev.cantacard.image.LogoFrame
+import dev.cantacard.image.NameFit
 import dev.cantacard.ui.contentColorOn
 import dev.cantacard.ui.lighten
 
@@ -102,7 +111,8 @@ fun StoreMark(initial: String, color: Color, image: CardImage?, size: Dp, modifi
  * Disegno di una tessera (senza codice): usato nella lista e come anteprima nel modulo.
  * Con la foto della tessera la foto la riempie tutta; altrimenti la tessera fa da cornice colorata a
  * un riquadro bianco con il logo, grande quanto ci sta (o l'iniziale nel colore della tessera), e il
- * nome è sulla fascia in basso. L'eventuale avviso di scadenza sta nel riquadro, sotto il logo.
+ * nome è sulla fascia in basso. Con [nameAsLogo] il nome è scritto grande nel riquadro, al posto del
+ * logo, e la fascia non serve. L'eventuale avviso di scadenza sta nel riquadro, sotto il logo.
  * Le dimensioni seguono il modificatore; il testo segue [compact].
  */
 @Composable
@@ -117,6 +127,8 @@ fun CardArt(
     corner: Dp = 18.dp,
     /** Miniatura (cestino, "Riordina"...): cornice sottile, senza nome. */
     mini: Boolean = false,
+    /** Tessera senza immagine (non solo ancora da leggere): il nome fa da logo. */
+    nameAsLogo: Boolean = false,
     /** Avviso sotto il logo (es. scadenza), `null` se non serve. */
     badge: CardBadge? = null,
 ) {
@@ -153,17 +165,19 @@ fun CardArt(
             return@Box
         }
         val frame = if (mini) 3.dp else if (compact) 5.dp else 8.dp
+        val bigName = name.takeIf { nameAsLogo && image == null && it.isNotBlank() }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge
             // Due righe di nome solo se al logo resta abbastanza posto: non nelle tessere più basse
             // (schermi stretti, riga "Qui vicino"), con l'avviso o con il testo molto grande.
             val twoLines = with(LocalDensity.current) { style.lineHeight.toDp() * 2 } <= maxHeight * 0.42f
             val nameLines = if (badge == null && twoLines && !(compact && maxHeight < 95.dp)) 2 else 1
-            Column(Modifier.fillMaxSize().padding(start = frame, end = frame, top = frame)) {
+            Column(Modifier.fillMaxSize().padding(start = frame, end = frame, top = frame, bottom = if (bigName != null) frame else 0.dp)) {
                 LogoPanel(
                     initial = initial,
                     color = color,
                     logo = image?.logo,
+                    bigName = bigName,
                     favorite = favorite,
                     badge = badge,
                     compact = compact,
@@ -175,7 +189,9 @@ fun CardArt(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(corner - frame)),
                 )
-                if (name.isEmpty()) {
+                if (bigName != null) {
+                    // Il nome è già nel riquadro.
+                } else if (name.isEmpty()) {
                     Spacer(Modifier.height(if (mini) 8.dp else 26.dp))
                 } else {
                     Text(
@@ -196,7 +212,8 @@ fun CardArt(
 }
 
 /**
- * Riquadro della tessera: logo sul bianco, oppure iniziale su una velatura del colore della tessera.
+ * Riquadro della tessera: logo sul bianco, oppure [bigName] (o l'iniziale, se manca) su una velatura
+ * del colore della tessera.
  * Usato anche nelle righe della scelta del negozio.
  */
 @Composable
@@ -207,6 +224,7 @@ internal fun LogoPanel(
     formerSide: Dp,
     padding: Dp,
     modifier: Modifier = Modifier,
+    bigName: String? = null,
     favorite: Boolean = false,
     badge: CardBadge? = null,
     compact: Boolean = true,
@@ -226,11 +244,11 @@ internal fun LogoPanel(
                     .weight(1f)
                     .fillMaxWidth(),
             ) {
+                // La stella è nell'angolo del riquadro: qui conta quanto entra nello spazio del logo.
+                val star = ((if (favorite) (if (compact) 26.dp else 34.dp) else 0.dp) - padding).coerceAtLeast(0.dp)
                 if (logo != null) {
                     val bitmap = remember(logo) { logo.bitmap.asImageBitmap() }
                     val (width, height) = with(LocalDensity.current) {
-                        // La stella è nell'angolo del riquadro: qui conta quanto entra nello spazio del logo.
-                        val star = if (favorite) (if (compact) 26.dp else 34.dp) else 0.dp
                         val (w, h) = LogoFrame.size(
                             width = bitmap.width,
                             height = bitmap.height,
@@ -238,8 +256,8 @@ internal fun LogoPanel(
                             boxWidth = (maxWidth - padding * 2).toPx(),
                             boxHeight = maxHeight.toPx(),
                             formerSide = formerSide.toPx(),
-                            starWidth = (star - padding).coerceAtLeast(0.dp).toPx(),
-                            starHeight = (star - padding).coerceAtLeast(0.dp).toPx(),
+                            starWidth = star.toPx(),
+                            starHeight = star.toPx(),
                         )
                         w.toDp() to h.toDp()
                     }
@@ -253,6 +271,19 @@ internal fun LogoPanel(
                             .then(
                                 if (logo.rounded) Modifier.clip(RoundedCornerShape(minOf(width, height) * 0.16f)) else Modifier,
                             ),
+                    )
+                } else if (bigName != null) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = padding)
+                            .semantics { text = AnnotatedString(bigName) }
+                            .drawBehind {
+                                val box = RectF(0f, 0f, size.width, size.height)
+                                drawIntoCanvas {
+                                    NameFit.draw(it.nativeCanvas, bigName, box, ink.toArgb(), star.toPx(), star.toPx())
+                                }
+                            },
                     )
                 } else if (initial.isNotEmpty()) {
                     // In sp ma misurata sullo spazio: è un disegno, non segue la dimensione del testo.
