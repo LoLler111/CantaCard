@@ -546,8 +546,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   versione 30); voce in `News.entries`, note in `.github/release-notes/v0.5.6.md` e `play/release-notes/0.5.6.txt`.
   **Uscita il 25/12/2026** su GitHub (pre-release, `CantaCard-0.5.6.apk`, 2.639.378 byte, test sull'emulatore e
   certificato verificati) e come AAB nell'artifact `CantaCard-0.5.6-play`, da caricare a mano nella Console.
-- Nome grande al posto del logo (26/12/2026, scelta dell'utente tra due bozzetti; nella **0.5.7**, mai provato sul
-  telefono): una tessera **senza nessuna immagine** ha il nome scritto grande nel riquadro e niente
+- Nome grande al posto del logo (26/12/2026, scelta dell'utente tra due bozzetti; nella **0.5.7**, provato
+  dall'utente sul telefono): una tessera **senza nessuna immagine** ha il nome scritto grande nel riquadro e niente
   fascia in basso, al posto dell'iniziale (`CardArt(nameAsLogo)`, `image.NameFit`: una, due o tre righe, il carattere più
   grande che ci sta; stesso disegno nei widget). Vale anche per "Altro negozio", per l'anteprima nel modulo e per le voci
   "Altre tessere" della scelta. **Un logo, anche minuscolo, resta sempre** (scelta dell'utente). Le miniature, le righe della
@@ -557,7 +557,8 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   nome grande sulle tessere senza logo, immagini enormi lette già ridotte, loghi bianchi resi scuri; voce in `News.entries`,
   note in `.github/release-notes/v0.5.7.md` e `play/release-notes/0.5.7.txt`.
   **Uscita il 26/12/2026** su GitHub (pre-release, `CantaCard-0.5.7.apk`, 2.657.246 byte, test sull'emulatore e certificato
-  verificati) e come AAB nell'artifact `CantaCard-0.5.7-play`, da caricare a mano nella Console.
+  verificati) e come AAB nell'artifact `CantaCard-0.5.7-play`, da caricare a mano nella Console. **Provata dall'utente sul
+  telefono** il 26/12/2026: funziona tutto.
 - Punti vendita da All The Places (23/12/2026, richiesta dell'utente: a Roma, Via Cornelia 154, compariva la
   Coop al posto del Conad perché OSM era vecchio): `tools/osm` unisce a OSM i negozi presi dai siti
   ufficiali delle catene da All The Places (dati CC0; per i distributori i dati del ministero). `atp.py`
