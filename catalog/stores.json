@@ -67,7 +67,7 @@
     {"id": "unieuro", "name": "Unieuro", "aliases": [], "domain": "unieuro.it", "color": "#FF9933", "formerColors": ["#E2001A"], "format": "", "countries": ["IT"]},
     {"id": "euronics", "name": "Euronics", "aliases": [], "domain": "euronics.it", "color": "#1D428A", "format": "", "countries": ["IT"]},
     {"id": "expert", "name": "Expert", "aliases": [], "domain": "expert.it", "color": "#EA5B0C", "format": "", "countries": ["IT"]},
-    {"id": "trony", "name": "Trony", "aliases": [], "domain": "trony.it", "color": "#052C5A", "formerColors": ["#E30613"], "format": "", "countries": ["IT"]},
+    {"id": "trony", "name": "Trony", "aliases": [], "domain": "www.airesitalia.it", "color": "#052C5A", "formerColors": ["#E30613"], "format": "", "countries": ["IT"], "icon": "https://www.airesitalia.it/images/trony.png", "iconOnly": true},
 
     {"id": "ovs", "name": "OVS", "aliases": [], "domain": "ovs.it", "color": "#111111", "formerColors": ["#3A2AFF"], "format": "", "countries": ["IT"], "codePrefix": "99999", "codeDigits": 9},
     {"id": "coin", "name": "Coin", "aliases": [], "domain": "coin.it", "color": "#1A1A1A", "format": "", "countries": ["IT"]},

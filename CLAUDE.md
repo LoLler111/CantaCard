@@ -1093,9 +1093,14 @@ CantaCard/
   immagini di Demas, il gruppo; `iconOnly`), Giunti al Punto (logo «GIUNTI» di `giunti.it`, `iconOnly`: quello intero è solo
   disegnato dentro la pagina) e Intimissimi, che ha solo il logo **bianco**: `Bitmaps.darkenWhite` rende scuro un logo del
   catalogo tutto bianco su trasparente (dalla versione dopo la 0.5.6, quindi in `iconV2`: **anche i loghi bianchi vanno lì**).
-  Restano senza logo Trony, Scarpe&Scarpe, Bluespirit e Brums; con un'icona di 16 px Tigros, Basko, AW LAB, Guess e
-  Brico io (siti che rifiutano sia la sessione cloud sia GitHub Actions). Il logo di Trony c'è sul sito di AIRES
-  (associazione di categoria, non proprietaria del marchio): non usato, da decidere.
+  Trony usa il logo del sito di AIRES (`www.airesitalia.it`, `iconOnly`), l'associazione di categoria di cui fa parte:
+  **unica eccezione** alla regola «solo siti del marchio o del suo gruppo» (scelta dell'utente del 26/12/2026), perché l'app
+  non accetta il certificato di `trony.it`. Informativa aggiornata (IT/EN: immagini anche da altri siti del marchio, del
+  gruppo e da AIRES).
+  Restano senza logo Scarpe&Scarpe, Bluespirit e Brums; con un'icona di 16 px Tigros, Basko, AW LAB, Guess e
+  Brico io (siti che rifiutano sia la sessione cloud sia GitHub Actions). Da verificare
+  sul telefono (stesso rifiuto, mai provati nell'app): Pull & Bear, Stradivarius, Max Mara, Marella, Calvin Klein, Coal,
+  Norauto, Würth e The Space Cinema.
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**
