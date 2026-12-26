@@ -146,10 +146,11 @@ def host_of(url):
 def check_store(store):
     domain = store['domain']
     res = {'store': store, 'chosen': None, 'small': None, 'notes': [], 'extras': [], 'tried': [], 'reachable': False}
-    if store.get('icon'):
-        size, info = image(store['icon'], svg_ok=True)
+    logo = store.get('iconLarge') or store.get('icon')  # iconLarge: logo enorme, solo per l'app dopo la 0.5.6
+    if logo:
+        size, info = image(logo, svg_ok=True)
         if size and max(size) >= MIN_SIDE:
-            res['chosen'] = (store['icon'], size, 'icon del catalogo')
+            res['chosen'] = (logo, size, 'icon del catalogo')
             res['reachable'] = True
             return res
         res['notes'].append(f'icon del catalogo non usabile: {info}')

@@ -1072,6 +1072,16 @@ CantaCard/
   **non cancellarla**. Cercando «ricetta» o «NRE» si trova la tessera sanitaria (alias). Le versioni precedenti
   dell'app ignorano il campo e la mostrano ancora. Tolta anche dal sito (IT/EN).
   La rimozione **va scritta nelle novità**, perché la 0.4.9 la citava (scelta dell'utente).
+- Versione 31 (26/12/2026, richiesta dell'utente; sul branch di lavoro, non ancora su `main`): `icon` per sei negozi che
+  avevano solo una favicon di 16–26 px: Iper (ora il logo è sul suo sito), Prink, Rituals e Furla (SVG, provati col lettore
+  dell'app), Nespresso (la «N», 64 px) e Coccinelle; Furla e Coccinelle, scritte larghe scartate quando il logo stava nel
+  tondo, ora vanno nel riquadro largo della tessera. Original Marines ha un PNG da 200 KB ma largo **8192 px**: il loro
+  server non lo rimpicciolisce e le versioni fino alla 0.5.6 lo aprivano a grandezza piena (~270 MB sul quadrato di
+  `padToSquare`, app a rischio chiusura). Dalla versione dopo la 0.5.6 `Bitmaps.decodeBytes` legge **ogni** immagine
+  scaricata già ridotta (`inSampleSize`, lato lungo 1024–2047 px) e senza memoria dà `null`. Il logo è nel campo nuovo
+  **`iconLarge`** (stesse regole di `icon`, ha la precedenza), che le versioni precedenti ignorano: **un logo oltre ~2000 px
+  va sempre lì, mai in `icon`**. Test `BitmapsTest`, `CatalogJsonTest` (JVM) e `HugeLogoTest` (emulatore). Senza logo
+  nell'app restano Trony, Scarpe&Scarpe, Bluespirit, Bricocenter, Tamoil, Tecnomat e Brums.
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**

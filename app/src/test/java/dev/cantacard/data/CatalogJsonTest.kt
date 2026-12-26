@@ -84,9 +84,13 @@ class CatalogJsonTest {
         // Un'icona scritta nel catalogo ma scartata dalla validazione sarebbe un errore silenzioso.
         for (i in 0 until raw.length()) {
             val o = raw.getJSONObject(i)
-            if (o.has("icon")) {
+            for (field in listOf("icon", "iconLarge")) {
+                if (!o.has(field)) continue
                 val store = catalog.find(o.getString("id"))!!
-                assertTrue("${store.id}: icona valida (HTTPS, sito del negozio)", store.icon != null)
+                assertNotNull(
+                    "${store.id}: $field valido (HTTPS, sito del negozio)",
+                    CatalogJson.iconOrNull(o.getString(field), store.domain),
+                )
             }
         }
         assertTrue("CTS ha l'icona", catalog.find("cts")?.icon != null)
@@ -185,6 +189,18 @@ class CatalogJsonTest {
         )
         assertEquals(listOf(CardColors.parse("#DF1B7C")), catalog.find("a")?.formerColors)
         assertEquals(emptyList<Int>(), catalog.find("b")?.formerColors)
+    }
+
+    @Test
+    fun largeIconComesFirstAndFallsBackToTheNormalOne() {
+        fun iconOf(fields: String) = CatalogJson.decode(
+            """{"version":1,"stores":[{"id":"a","name":"A","domain":"a.it",$fields}]}""",
+        ).find("a")?.icon
+        val normal = """"icon":"https://a.it/icon.png""""
+        assertEquals("https://cdn.a.it/big.png", iconOf(""""iconLarge":"https://cdn.a.it/big.png""""))
+        assertEquals("https://a.it/big.png", iconOf("""$normal,"iconLarge":"https://a.it/big.png""""))
+        assertEquals("https://a.it/icon.png", iconOf("""$normal,"iconLarge":"https://altro.it/big.png""""))
+        assertEquals("https://a.it/icon.png", iconOf(normal))
     }
 
     @Test

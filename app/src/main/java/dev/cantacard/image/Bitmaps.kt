@@ -48,11 +48,38 @@ object Bitmaps {
         null
     }
 
-    /** Decodifica byte già scaricati (icone dei siti, anche .ico); `null` se non leggibili. */
+    /**
+     * Le immagini scaricate diventano icone da 256 px: oltre questo lato si leggono già ridotte.
+     * Un file leggero può essere enorme una volta aperto (il logo di un negozio pesa 200 KB ed è
+     * largo 8192 px: sul quadrato di [padToSquare] sarebbero 270 MB di memoria).
+     */
+    const val DOWNLOAD_MAX_SIDE = 1024
+
+    /**
+     * Decodifica byte già scaricati (icone dei siti, anche .ico), ridotti mentre si leggono se
+     * sono enormi (lato lungo sotto il doppio di [DOWNLOAD_MAX_SIDE]); `null` se non leggibili.
+     */
     fun decodeBytes(bytes: ByteArray): Bitmap? = try {
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        if (options.outWidth <= 0 || options.outHeight <= 0) {
+            null
+        } else {
+            options.inJustDecodeBounds = false
+            options.inSampleSize = sampleSize(options.outWidth, options.outHeight, DOWNLOAD_MAX_SIDE)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        }
     } catch (e: RuntimeException) {
         null
+    } catch (e: OutOfMemoryError) {
+        null
+    }
+
+    /** Di quanto ridurre (potenza di 2) perché il lato lungo resti almeno [maxSide] ma sotto il doppio. */
+    internal fun sampleSize(width: Int, height: Int, maxSide: Int): Int {
+        var sample = 1
+        while (max(width, height) / (sample * 2) >= maxSide) sample *= 2
+        return sample
     }
 
     /** Riduce l'immagine perché il lato maggiore non superi [maxSide] (mai ingrandita). */
@@ -157,9 +184,9 @@ object Bitmaps {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, maxSide)
+        }
         val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
             ?: return null
         val degrees = resolver.openInputStream(uri)?.use { ExifRotation.degrees(it) } ?: 0

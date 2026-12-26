@@ -9,8 +9,8 @@ import java.util.Locale
 
 /**
  * Lettura del catalogo negozi (`catalog/stores.json`):
- * `{"version": N, "stores": [{"id", "name", "aliases", "domain", "color", "format", "countries", "icon"?, "formerColors"?,
- * "generic"?, "personal"?, "places"?, "symbol"?, "codePrefix"?, "codeDigits"?, "hidden"?}]}`.
+ * `{"version": N, "stores": [{"id", "name", "aliases", "domain", "color", "format", "countries", "icon"?, "iconLarge"?,
+ * "formerColors"?, "generic"?, "personal"?, "places"?, "symbol"?, "codePrefix"?, "codeDigits"?, "hidden"?}]}`.
  *
  * Tollerante come [CardJson]: campi sconosciuti ignorati, un negozio senza id o nome viene
  * scartato senza bloccare gli altri, id duplicati tengono il primo.
@@ -60,7 +60,9 @@ object CatalogJson {
                 color = CardColors.parse(o.string("color")),
                 formatName = o.string("format"),
                 countries = o.optJSONArray("countries").strings(),
-                icon = iconOrNull(o.string("icon"), domain),
+                // "iconLarge": logo di misura enorme. Le versioni fino alla 0.5.6 lo aprirebbero a grandezza
+                // piena (centinaia di MB): in un campo a parte non lo vedono.
+                icon = iconOrNull(o.string("iconLarge"), domain) ?: iconOrNull(o.string("icon"), domain),
                 formerColors = o.optJSONArray("formerColors").strings().mapNotNull(CardColors::parse),
                 generic = o.optBoolean("generic", false),
                 personal = o.optBoolean("personal", false),
