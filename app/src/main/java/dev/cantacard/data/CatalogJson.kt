@@ -9,7 +9,7 @@ import java.util.Locale
 
 /**
  * Lettura del catalogo negozi (`catalog/stores.json`):
- * `{"version": N, "stores": [{"id", "name", "aliases", "domain", "color", "format", "countries", "icon"?, "iconLarge"?,
+ * `{"version": N, "stores": [{"id", "name", "aliases", "domain", "color", "format", "countries", "icon"?, "iconV2"?,
  * "iconOnly"?, "formerColors"?, "generic"?, "personal"?, "places"?, "symbol"?, "codePrefix"?, "codeDigits"?, "hidden"?}]}`.
  *
  * Tollerante come [CardJson]: campi sconosciuti ignorati, un negozio senza id o nome viene
@@ -60,9 +60,9 @@ object CatalogJson {
                 color = CardColors.parse(o.string("color")),
                 formatName = o.string("format"),
                 countries = o.optJSONArray("countries").strings(),
-                // "iconLarge": logo di misura enorme. Le versioni fino alla 0.5.6 lo aprirebbero a grandezza
-                // piena (centinaia di MB): in un campo a parte non lo vedono.
-                icon = iconOrNull(o.string("iconLarge"), domain) ?: iconOrNull(o.string("icon"), domain),
+                // "iconV2": logo che le versioni fino alla 0.5.6 non sanno usare, perché enorme (lo
+                // aprirebbero a grandezza piena, centinaia di MB) o tutto bianco (non si vedrebbe).
+                icon = iconOrNull(o.string("iconV2"), domain) ?: iconOrNull(o.string("icon"), domain),
                 iconOnly = o.optBoolean("iconOnly", false),
                 formerColors = o.optJSONArray("formerColors").strings().mapNotNull(CardColors::parse),
                 generic = o.optBoolean("generic", false),

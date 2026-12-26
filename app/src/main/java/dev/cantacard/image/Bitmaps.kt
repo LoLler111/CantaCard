@@ -137,6 +137,35 @@ object Bitmaps {
         return square
     }
 
+    /** Un logo tutto bianco su trasparente non si vede nel riquadro bianco della tessera: diventa scuro. */
+    fun darkenWhite(bitmap: Bitmap): Bitmap {
+        if (!bitmap.hasAlpha()) return bitmap
+        val w = bitmap.width
+        val h = bitmap.height
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        if (!darkenWhite(pixels)) return bitmap
+        return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
+    }
+
+    /** Scurisce [pixels] (ARGB) se tutto quello che si vede è bianco; `false` se sono rimasti com'erano. */
+    internal fun darkenWhite(pixels: IntArray): Boolean {
+        var visible = false
+        for (p in pixels) {
+            if (p ushr 24 < WHITE_MIN_ALPHA) continue
+            if (minOf(p shr 16 and 0xFF, p shr 8 and 0xFF, p and 0xFF) < WHITE_MIN) return false
+            visible = true
+        }
+        // Senza parti trasparenti è un rettangolo bianco, non un disegno.
+        if (!visible || pixels.none { it ushr 24 <= ALPHA_THRESHOLD }) return false
+        for (i in pixels.indices) pixels[i] = (pixels[i] and 0xFF000000.toInt()) or DARK_INK
+        return true
+    }
+
+    private const val WHITE_MIN_ALPHA = 128
+    private const val WHITE_MIN = 240
+    private const val DARK_INK = 0x222222
+
     fun rotate(bitmap: Bitmap, degrees: Int): Bitmap {
         if (degrees % 360 == 0) return bitmap
         val matrix = Matrix().apply { postRotate(degrees.toFloat()) }

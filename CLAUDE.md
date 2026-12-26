@@ -1079,7 +1079,7 @@ CantaCard/
   server non lo rimpicciolisce e le versioni fino alla 0.5.6 lo aprivano a grandezza piena (~270 MB sul quadrato di
   `padToSquare`, app a rischio chiusura). Dalla versione dopo la 0.5.6 `Bitmaps.decodeBytes` legge **ogni** immagine
   scaricata già ridotta (`inSampleSize`, lato lungo 1024–2047 px) e senza memoria dà `null`. Il logo è nel campo nuovo
-  **`iconLarge`** (stesse regole di `icon`, ha la precedenza), che le versioni precedenti ignorano: **un logo oltre ~2000 px
+  **`iconV2`** (stesse regole di `icon`, ha la precedenza), che le versioni precedenti ignorano: **un logo oltre ~2000 px
   va sempre lì, mai in `icon`**. Test `BitmapsTest`, `CatalogJsonTest` (JVM) e `HugeLogoTest` (emulatore).
   Nella stessa versione (richiesta dell'utente) altri 14 loghi da **altri siti ufficiali**, dove quello italiano non lo dà:
   stesso marchio (`domain` cambiato) per Tamoil `tamoil.com`, Esso `esso.com`, Maxi Zoo `maxizoo.fr`, Gulliver
@@ -1089,8 +1089,13 @@ CantaCard/
   la cache delle icone è per dominio), Diesel (OTB), Bershka (Inditex), Mondadori Store (Gruppo Mondadori). Questi cinque
   hanno il campo nuovo **`iconOnly`** (`Store.iconOnly`, dalla versione dopo la 0.5.6): se l'immagine non risponde non si cerca
   altro, perché si troverebbe il logo del gruppo; le versioni precedenti lo ignorano. Scartato `awlab.com` (un'altra azienda).
-  Restano senza logo Trony, Scarpe&Scarpe, Bluespirit e Brums; con un'icona di 14–16 px Tigros, Basko, Migross, Intimissimi,
-  AW LAB, Guess, Giulius Pet Shop, Giunti al Punto e Brico io.
+  Poi altri quattro (stessa richiesta): Migross (`/img/loader.svg` del sito è il logo), Giulius Pet Shop (dal server delle
+  immagini di Demas, il gruppo; `iconOnly`), Giunti al Punto (logo «GIUNTI» di `giunti.it`, `iconOnly`: quello intero è solo
+  disegnato dentro la pagina) e Intimissimi, che ha solo il logo **bianco**: `Bitmaps.darkenWhite` rende scuro un logo del
+  catalogo tutto bianco su trasparente (dalla versione dopo la 0.5.6, quindi in `iconV2`: **anche i loghi bianchi vanno lì**).
+  Restano senza logo Trony, Scarpe&Scarpe, Bluespirit e Brums; con un'icona di 16 px Tigros, Basko, AW LAB, Guess e
+  Brico io (siti che rifiutano sia la sessione cloud sia GitHub Actions). Il logo di Trony c'è sul sito di AIRES
+  (associazione di categoria, non proprietaria del marchio): non usato, da decidere.
 - Logo del catalogo cambiato (13/12/2026, richiesta dell'utente; versione portata a **0.4.12**
   (versionCode 23) con la voce in `News.entries` (loghi più nitidi e logo di Sisa), note in
   `.github/release-notes/v0.4.12.md` e `play/release-notes/0.4.12.txt`; **uscita il 13/12/2026**

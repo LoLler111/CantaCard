@@ -31,7 +31,8 @@ object SiteIconFetcher {
     /**
      * Icona di [domain] (es. "esselunga.it") già ridotta a [ImageStore.ICON_MAX_SIDE]. Se il
      * catalogo indica un'immagine del logo ([iconUrl], già validata), si prova prima quella:
-     * un logo largo viene centrato su un quadrato trasparente, così resta un'icona nel tondo.
+     * un logo largo viene centrato su un quadrato trasparente, così resta un'icona nel tondo, e uno
+     * tutto bianco (fatto per uno sfondo scuro) diventa scuro ([Bitmaps.darkenWhite]).
      * Il logo del catalogo può essere anche un SVG ([SvgRenderer]); nella ricerca automatica
      * gli SVG restano scartati, perché lì nessuno ha guardato com'è il disegno. Con [iconOnly] la
      * ricerca automatica non si fa: [domain] è il sito del gruppo e darebbe un altro logo.
@@ -46,7 +47,8 @@ object SiteIconFetcher {
                 null
             }
             if (logo != null && maxOf(logo.width, logo.height) >= MIN_SIDE) {
-                return@withContext Bitmaps.fit(Bitmaps.padToSquare(Bitmaps.trimTransparent(logo)), ImageStore.ICON_MAX_SIDE)
+                val icon = Bitmaps.fit(Bitmaps.padToSquare(Bitmaps.trimTransparent(logo)), ImageStore.ICON_MAX_SIDE)
+                return@withContext Bitmaps.darkenWhite(icon)
             }
         }
         if (iconOnly) return@withContext null

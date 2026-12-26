@@ -146,7 +146,7 @@ def host_of(url):
 def check_store(store):
     domain = store['domain']
     res = {'store': store, 'chosen': None, 'small': None, 'notes': [], 'extras': [], 'tried': [], 'reachable': False}
-    logo = store.get('iconLarge') or store.get('icon')  # iconLarge: logo enorme, solo per l'app dopo la 0.5.6
+    logo = store.get('iconV2') or store.get('icon')  # iconV2: logo enorme o bianco, solo per l'app dopo la 0.5.6
     if logo:
         size, info = image(logo, svg_ok=True)
         if size and max(size) >= MIN_SIDE:

@@ -84,7 +84,7 @@ class CatalogJsonTest {
         // Un'icona scritta nel catalogo ma scartata dalla validazione sarebbe un errore silenzioso.
         for (i in 0 until raw.length()) {
             val o = raw.getJSONObject(i)
-            for (field in listOf("icon", "iconLarge")) {
+            for (field in listOf("icon", "iconV2")) {
                 if (!o.has(field)) continue
                 val store = catalog.find(o.getString("id"))!!
                 assertNotNull(
@@ -201,9 +201,9 @@ class CatalogJsonTest {
             """{"version":1,"stores":[{"id":"a","name":"A","domain":"a.it",$fields}]}""",
         ).find("a")?.icon
         val normal = """"icon":"https://a.it/icon.png""""
-        assertEquals("https://cdn.a.it/big.png", iconOf(""""iconLarge":"https://cdn.a.it/big.png""""))
-        assertEquals("https://a.it/big.png", iconOf("""$normal,"iconLarge":"https://a.it/big.png""""))
-        assertEquals("https://a.it/icon.png", iconOf("""$normal,"iconLarge":"https://altro.it/big.png""""))
+        assertEquals("https://cdn.a.it/big.png", iconOf(""""iconV2":"https://cdn.a.it/big.png""""))
+        assertEquals("https://a.it/big.png", iconOf("""$normal,"iconV2":"https://a.it/big.png""""))
+        assertEquals("https://a.it/icon.png", iconOf("""$normal,"iconV2":"https://altro.it/big.png""""))
         assertEquals("https://a.it/icon.png", iconOf(normal))
     }
 
