@@ -32,7 +32,7 @@ fun ReviewInvite(onReview: () -> Unit, onDone: () -> Unit, onClose: () -> Unit, 
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(colors.surface)
+            .background(colors.surfaceVariant)
             .padding(start = 16.dp, top = 6.dp, bottom = 10.dp, end = 4.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
