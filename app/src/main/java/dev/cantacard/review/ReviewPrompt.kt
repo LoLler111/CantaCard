@@ -25,6 +25,11 @@ class ReviewPrompt(private val context: Context) {
         momentAt = SystemClock.elapsedRealtime()
     }
 
+    /** Si sta mostrando una tessera (anche dopo averla modificata): tornando alla lista non si chiede niente. */
+    fun cancelMoment() {
+        momentAt = null
+    }
+
     /** L'utente è andato a recensire dalle impostazioni: non glielo si chiede più. */
     fun markRated() {
         prefs.edit().putBoolean(KEY_RATED, true).apply()

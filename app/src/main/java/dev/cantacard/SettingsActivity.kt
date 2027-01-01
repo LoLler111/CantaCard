@@ -169,8 +169,6 @@ class SettingsActivity : ComponentActivity() {
                         } else {
                             null
                         },
-                        // Informativa sulla privacy nel sito (richiesta da Google Play anche dentro l'app),
-                        // nella lingua dell'interfaccia.
                         // Solo nella variante "play". Apre la scheda e non il riquadro di Google, che
                         // dietro un pulsante potrebbe non comparire (le sue regole lo escludono).
                         onRate = if (InAppReview.AVAILABLE) {
@@ -181,6 +179,8 @@ class SettingsActivity : ComponentActivity() {
                         } else {
                             null
                         },
+                        // Informativa sulla privacy nel sito (richiesta da Google Play anche dentro l'app),
+                        // nella lingua dell'interfaccia.
                         onPrivacy = { openLink(Uri.parse(getString(R.string.privacy_url))) },
                         onNews = { startActivity(Intent(this@SettingsActivity, NewsActivity::class.java)) },
                         onNearbyToggle = { source, on ->

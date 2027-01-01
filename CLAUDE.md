@@ -583,7 +583,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   telefono): riquadro di Google con stelle e commento dentro l'app (`com.google.android.play:review`, in
   `src/play/.../review/InAppReview.kt`; in `src/github` non fa niente). Compare **tornando alla lista dopo aver
   salvato una tessera o chiuso le impostazioni** (`review.ReviewPrompt`), mai all'apertura né tornando da una
-  tessera mostrata in cassa, mai dopo "Segnala un problema"; dopo almeno 10 giorni e 10 aperture, non più di una
+  tessera mostrata in cassa (nemmeno se l'hai appena modificata), mai dopo "Segnala un problema"; dopo almeno 10 giorni e 10 aperture, non più di una
   volta ogni 90 giorni (`review.ReviewRules`, testato). Google può non mostrarlo e non lo dice all'app. Regole di
   Google: nessun pulsante che lo apre e nessuna domanda prima ("Ti piace?"); per questo "Lascia una recensione"
   nelle impostazioni apre la scheda del Play Store (e poi non si chiede più). Informativa aggiornata (IT/EN);
