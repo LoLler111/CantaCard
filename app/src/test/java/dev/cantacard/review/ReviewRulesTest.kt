@@ -20,9 +20,9 @@ class ReviewRulesTest {
     }
 
     @Test
-    fun againOnlyAfterNinetyDaysAndNeverOnceRated() {
-        assertFalse(ask(days = 200, askedDaysAgo = 89))
-        assertTrue(ask(days = 200, askedDaysAgo = 90))
+    fun againOnlyAfterAWeekAndNeverOnceRated() {
+        assertFalse(ask(days = 200, askedDaysAgo = 6))
+        assertTrue(ask(days = 200, askedDaysAgo = 7))
         assertFalse(ask(rated = true))
     }
 

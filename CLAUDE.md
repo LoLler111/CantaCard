@@ -584,7 +584,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   `src/play/.../review/InAppReview.kt`; in `src/github` non fa niente). Compare **tornando alla lista dopo aver
   salvato una tessera o chiuso le impostazioni** (`review.ReviewPrompt`), mai all'apertura né tornando da una
   tessera mostrata in cassa (nemmeno se l'hai appena modificata), mai dopo "Segnala un problema"; dopo almeno 10 giorni e 10 aperture, non più di una
-  volta ogni 90 giorni (`review.ReviewRules`, testato). Google può non mostrarlo e non lo dice all'app. Regole di
+  volta ogni 7 giorni (scelta dell'utente; `review.ReviewRules`, testato); Google non lo mostra a chi ha già recensito e ha un suo limite, di circa un mese. Google può non mostrarlo e non lo dice all'app. Regole di
   Google: nessun pulsante che lo apre e nessuna domanda prima ("Ti piace?"); per questo "Lascia una recensione"
   nelle impostazioni apre la scheda del Play Store (e poi non si chiede più). Informativa aggiornata (IT/EN);
   **"Sicurezza dei dati" del Play da ricontrollare prima dell'uscita** (`play/README.md`). `androidx.fragment`

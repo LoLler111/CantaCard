@@ -6,7 +6,12 @@ object ReviewRules {
 
     const val MIN_DAYS = 10
     const val MIN_OPENS = 10
-    const val REPEAT_DAYS = 90
+
+    /**
+     * Ogni quanto si riprova (scelta dell'utente). L'app non sa se il riquadro è stato chiuso o se la
+     * recensione c'è già: lo sa Google, che non lo mostra a chi ha recensito né troppo spesso.
+     */
+    const val REPEAT_DAYS = 7
 
     /** Oltre questo tempo dal momento tranquillo si potrebbe essere di nuovo in cassa. */
     const val MOMENT_MS = 30_000L
