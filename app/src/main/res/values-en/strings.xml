@@ -380,6 +380,11 @@
     <string name="settings_show_when_locked">Cards without unlocking</string>
     <string name="settings_show_when_locked_body">Your cards open even when the phone is locked, from the “Cards” tile in the Quick Settings panel and from the “Cards” icon, which appears among your apps and can be set as a lock screen shortcut (on Samsung: Settings → Lock screen → Shortcuts). Whoever holds the phone can see them, but not change them. The health card and other cards with personal data always ask you to unlock.</string>
     <string name="settings_section_info">About</string>
+    <string name="review_invite_title">CantaCard is free, with no ads</string>
+    <string name="review_invite_body">A review on the Play Store helps others find it.</string>
+    <string name="review_invite_open">Leave a review</string>
+    <string name="review_invite_done">Already done</string>
+    <string name="review_invite_close">Close</string>
     <string name="settings_rate">Leave a review</string>
     <string name="settings_rate_body">Stars and a comment on the Play Store: helps others find CantaCard</string>
     <string name="settings_report_body">Opens GitHub with app version and phone already filled in</string>

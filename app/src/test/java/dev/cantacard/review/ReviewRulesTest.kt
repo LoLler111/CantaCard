@@ -9,27 +9,27 @@ class ReviewRulesTest {
     private val day = 24 * 60 * 60 * 1000L
     private val now = 1_000 * day
 
-    private fun ask(days: Int = 10, opens: Int = 10, askedDaysAgo: Int? = null, rated: Boolean = false) =
-        ReviewRules.shouldAsk(now, now - days * day, opens, askedDaysAgo?.let { now - it * day } ?: 0, rated)
+    private fun visible(days: Int = 10, opens: Int = 10, closed: Int = 0, closedDaysAgo: Int = 0, done: Boolean = false) =
+        ReviewRules.visible(now, now - days * day, opens, if (closed == 0) 0 else now - closedDaysAgo * day, closed, done)
 
     @Test
     fun onlyAfterTenDaysAndTenOpens() {
-        assertTrue(ask())
-        assertFalse(ask(days = 9))
-        assertFalse(ask(opens = 9))
+        assertTrue(visible())
+        assertFalse(visible(days = 9))
+        assertFalse(visible(opens = 9))
     }
 
     @Test
-    fun againOnlyAfterAWeekAndNeverOnceRated() {
-        assertFalse(ask(days = 200, askedDaysAgo = 6))
-        assertTrue(ask(days = 200, askedDaysAgo = 7))
-        assertFalse(ask(rated = true))
+    fun closedComesBackAfterAWeekAtMostThreeTimes() {
+        assertFalse(visible(closed = 1, closedDaysAgo = 6))
+        assertTrue(visible(closed = 1, closedDaysAgo = 7))
+        assertTrue(visible(closed = 2, closedDaysAgo = 7))
+        assertFalse(visible(closed = 3, closedDaysAgo = 300))
     }
 
     @Test
-    fun calmMomentExpires() {
-        assertFalse(ReviewRules.isFresh(null, 5_000))
-        assertTrue(ReviewRules.isFresh(5_000, 6_000))
-        assertFalse(ReviewRules.isFresh(5_000, 5_000 + ReviewRules.MOMENT_MS + 1))
+    fun neverAgainOnceDone() {
+        assertFalse(visible(done = true))
+        assertFalse(visible(days = 400, opens = 500, closed = 1, closedDaysAgo = 300, done = true))
     }
 }

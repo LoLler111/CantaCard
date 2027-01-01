@@ -8,8 +8,6 @@ coroutines = "1.11.0"
 profileinstaller = "1.4.1"
 zxing = "3.5.4"
 camerax = "1.6.2"
-playReview = "2.0.2"
-fragment = "1.8.9"
 junit = "4.13.2"
 orgJson = "20260814"
 androidxTestRunner = "1.7.0"
@@ -27,10 +25,6 @@ zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "camerax" }
-# Solo per alzare la versione vecchia che porta play-review (vedi app/build.gradle.kts).
-androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
-# Recensione dentro l'app: solo nella variante "play".
-play-review = { module = "com.google.android.play:review", version.ref = "playReview" }
 junit = { module = "junit:junit", version.ref = "junit" }
 # Implementazione JVM di org.json per i test unitari (nell'APK si usa quella del framework).
 org-json = { module = "org.json:json", version.ref = "orgJson" }

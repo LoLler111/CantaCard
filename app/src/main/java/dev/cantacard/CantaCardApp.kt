@@ -12,7 +12,7 @@ import dev.cantacard.image.SiteIconCache
 import dev.cantacard.image.SiteIconRefresher
 import dev.cantacard.image.StoreLogos
 import dev.cantacard.news.NewsPrefs
-import dev.cantacard.review.ReviewPrompt
+import dev.cantacard.review.ReviewInvites
 import dev.cantacard.nearby.Nearby
 import dev.cantacard.nearby.NearbyRow
 import dev.cantacard.update.AppUpdater
@@ -56,8 +56,8 @@ class CantaCardApp : Application() {
     /** Novità già viste e funzioni nuove già usate (pallini ed etichette "Nuovo"). */
     val news: NewsPrefs by lazy { NewsPrefs(this) }
 
-    /** Quando proporre una recensione (solo variante "play"). */
-    val reviews: ReviewPrompt by lazy { ReviewPrompt(this) }
+    /** Messaggio "Lascia una recensione" nella lista (solo variante "play"). */
+    val reviews: ReviewInvites by lazy { ReviewInvites(this) }
 
     /** Riga "Qui vicino" della lista, scritta da [nearby]. */
     val nearbyCards = MutableStateFlow(NearbyRow())

@@ -52,12 +52,15 @@ android {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK", "true")
             buildConfigField("boolean", "SOURCE_LINK", "true")
+            buildConfigField("boolean", "REVIEWS", "false")
         }
         create("play") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK", "false")
             // Nelle impostazioni la riga "Versione" non porta al repo GitHub (scelta dell'utente).
             buildConfigField("boolean", "SOURCE_LINK", "false")
+            // "Lascia una recensione": solo chi installa dal Play Store può farlo.
+            buildConfigField("boolean", "REVIEWS", "true")
         }
     }
 
@@ -132,13 +135,6 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    // Riquadro di Google per stelle e commento (src/play): mai nell'APK di GitHub.
-    "playImplementation"(libs.play.review)
-    // play-review porta androidx.fragment 1.1, incompatibile con registerForActivityResult: il lint
-    // blocca la release. L'app non usa i Fragment.
-    constraints {
-        "playImplementation"(libs.androidx.fragment)
-    }
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json)

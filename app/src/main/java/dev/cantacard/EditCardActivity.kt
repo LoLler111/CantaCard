@@ -104,7 +104,6 @@ class EditCardActivity : ComponentActivity() {
                             }
                             repository.save(saved)
                         }
-                        app.reviews.calmMoment()
                         setResult(RESULT_OK)
                         finish()
                     },

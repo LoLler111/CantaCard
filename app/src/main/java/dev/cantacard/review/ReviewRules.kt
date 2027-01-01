@@ -1,31 +1,26 @@
 package dev.cantacard.review
 
-/** Quando proporre una recensione: solo a chi usa davvero l'app, e di rado. */
+/** Quando mostrare "Lascia una recensione": solo a chi usa davvero l'app, e poche volte. */
 object ReviewRules {
     private const val DAY_MS = 24 * 60 * 60 * 1000L
 
     const val MIN_DAYS = 10
     const val MIN_OPENS = 10
 
-    /**
-     * Ogni quanto si riprova (scelta dell'utente). L'app non sa se il riquadro è stato chiuso o se la
-     * recensione c'è già: lo sa Google, che non lo mostra a chi ha recensito né troppo spesso.
-     */
+    /** Chiuso con la ×, torna dopo una settimana (scelta dell'utente). */
     const val REPEAT_DAYS = 7
 
-    /** Oltre questo tempo dal momento tranquillo si potrebbe essere di nuovo in cassa. */
-    const val MOMENT_MS = 30_000L
+    /** Chiuso tante volte, non torna più. */
+    const val MAX_CLOSED = 3
 
     /**
-     * [opens] = tessere aperte in tutto; [askedAt] = ultima richiesta (0 = mai), [rated] = ha già
-     * toccato "Lascia una recensione" nelle impostazioni.
+     * [opens] = tessere aperte in tutto; [closedAt] = ultima volta chiuso con la ×, [closed] = quante;
+     * [done] = ha toccato "Lascia una recensione" o "Già fatto".
      */
-    fun shouldAsk(now: Long, installedAt: Long, opens: Int, askedAt: Long, rated: Boolean): Boolean =
-        !rated &&
+    fun visible(now: Long, installedAt: Long, opens: Int, closedAt: Long, closed: Int, done: Boolean): Boolean =
+        !done &&
+            closed < MAX_CLOSED &&
             opens >= MIN_OPENS &&
             now - installedAt >= MIN_DAYS * DAY_MS &&
-            (askedAt == 0L || now - askedAt >= REPEAT_DAYS * DAY_MS)
-
-    /** [momentAt] e [now] da `elapsedRealtime`; `null` = nessun momento tranquillo. */
-    fun isFresh(momentAt: Long?, now: Long): Boolean = momentAt != null && now - momentAt in 0..MOMENT_MS
+            (closed == 0 || now - closedAt >= REPEAT_DAYS * DAY_MS)
 }

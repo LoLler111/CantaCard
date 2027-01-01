@@ -51,11 +51,6 @@ open class ShowCardActivity : ComponentActivity() {
     /** Mostrata sopra il blocco dello schermo: niente modifiche, niente tessere personali. */
     protected open val overLockScreen: Boolean = false
 
-    override fun onResume() {
-        super.onResume()
-        app.reviews.cancelMoment()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         // Sfondo sempre bianco anche col tema scuro: icone di sistema scure.
         enableEdgeToEdge(

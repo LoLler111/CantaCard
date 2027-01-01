@@ -579,17 +579,14 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   abbinati solo alle catene di ristorazione (`FOOD` in `match.py`; prima McDonald's e simili avevano zero
   punti). Workflow `osm-places.yml` con l'opzione "Solo prova" (artifact, nessuna PR). Testi dell'app
   ("meno di 1 MB") e informativa aggiornati (IT/EN).
-- Recensioni (01/01/2027, richiesta dell'utente, **solo variante `play`**, non ancora uscita né provata su un
-  telefono): riquadro di Google con stelle e commento dentro l'app (`com.google.android.play:review`, in
-  `src/play/.../review/InAppReview.kt`; in `src/github` non fa niente). Compare **tornando alla lista dopo aver
-  salvato una tessera o chiuso le impostazioni** (`review.ReviewPrompt`), mai all'apertura né tornando da una
-  tessera mostrata in cassa (nemmeno se l'hai appena modificata), mai dopo "Segnala un problema"; dopo almeno 10 giorni e 10 aperture, non più di una
-  volta ogni 7 giorni (scelta dell'utente; `review.ReviewRules`, testato); Google non lo mostra a chi ha già recensito e ha un suo limite, di circa un mese. Google può non mostrarlo e non lo dice all'app. Regole di
-  Google: nessun pulsante che lo apre e nessuna domanda prima ("Ti piace?"); per questo "Lascia una recensione"
-  nelle impostazioni apre la scheda del Play Store (e poi non si chiede più). Informativa aggiornata (IT/EN);
-  **"Sicurezza dei dati" del Play da ricontrollare prima dell'uscita** (`play/README.md`). `androidx.fragment`
-  alzato solo nella `play` (la libreria ne porta uno vecchio che blocca il lint della release). APK `play` 2.657.956
-  byte (+18 KB), `github` invariato.
+- Recensioni (01/01/2027, richiesta dell'utente, **solo variante `play`**, `BuildConfig.REVIEWS`; non ancora uscita né
+  provata su un telefono): messaggio **in fondo alla lista, sotto tutte le tessere** (`ui.list.ReviewInvite`; così non le
+  sposta mai), senza ricerca né filtri, con "Lascia una recensione" (apre la scheda del Play Store), "Già fatto" e la ×.
+  Compare dopo 10 giorni e 10 aperture; la × lo fa tornare dopo 7 giorni, al massimo 3 volte in tutto; "Lascia una
+  recensione" (anche dalle impostazioni) e "Già fatto" lo tolgono per sempre (`review.ReviewRules`, testato;
+  `review.ReviewInvites`, preferenze `review`, fuori da backup e sincronizzazione). Nessuna app può sapere chi ha già
+  recensito. **Scartata dall'utente la finestra di Google** con le stelle dentro l'app (`com.google.android.play:review`):
+  si apre da sola e disturba. Nessuna libreria, permesso o dato nuovo; informativa aggiornata (IT/EN).
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno

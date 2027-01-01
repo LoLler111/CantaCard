@@ -33,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import dev.cantacard.data.CardQuery
 import dev.cantacard.data.SortOrder
 import dev.cantacard.nearby.NearbySource
-import dev.cantacard.review.InAppReview
 import dev.cantacard.ui.CantaCardTheme
 import dev.cantacard.ui.list.ReorderList
 import dev.cantacard.ui.list.SortDialog
@@ -71,14 +70,6 @@ class SettingsActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         locationGranted = app.nearby.locator.hasPermission()
-    }
-
-    /** Vero dopo "Segnala un problema": non è il momento di chiedere una recensione. */
-    private var reported = false
-
-    override fun onPause() {
-        super.onPause()
-        if (isFinishing && !reported) app.reviews.calmMoment()
     }
 
     private fun requestLocation(source: NearbySource? = null) {
@@ -169,13 +160,9 @@ class SettingsActivity : ComponentActivity() {
                         } else {
                             null
                         },
-                        // Solo nella variante "play". Apre la scheda e non il riquadro di Google, che
-                        // dietro un pulsante potrebbe non comparire (le sue regole lo escludono).
-                        onRate = if (InAppReview.AVAILABLE) {
-                            {
-                                app.reviews.markRated()
-                                openLink(Uri.parse(STORE_URL))
-                            }
+                        // Solo nella variante "play" (chi installa da GitHub non può recensire).
+                        onRate = if (BuildConfig.REVIEWS) {
+                            { app.reviews.openStore(this@SettingsActivity) }
                         } else {
                             null
                         },
@@ -244,7 +231,6 @@ class SettingsActivity : ComponentActivity() {
      * di inviare). Nessun invio automatico.
      */
     private fun reportProblem() {
-        reported = true
         val body = getString(
             R.string.report_body,
             BuildConfig.VERSION_NAME,
@@ -266,7 +252,6 @@ class SettingsActivity : ComponentActivity() {
     private companion object {
         const val REPO_URL = "https://github.com/LoLler111/CantaCard"
         const val ISSUES_URL = "$REPO_URL/issues/new"
-        const val STORE_URL = "https://play.google.com/store/apps/details?id=io.github.loller111.cantacard"
         const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
     }
 }

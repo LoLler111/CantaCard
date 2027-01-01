@@ -154,6 +154,11 @@ fun CardListScreen(
     /** Pagina del cestino (voce del menu ⋮, solo se il cestino non è vuoto). */
     onTrash: () -> Unit = {},
     onShareCards: () -> Unit = {},
+    /** Messaggio "Lascia una recensione", sotto tutte le tessere. */
+    reviewInvite: Boolean = false,
+    onReview: () -> Unit = {},
+    onReviewDone: () -> Unit = {},
+    onReviewClose: () -> Unit = {},
 ) {
     val cards by repository.cards.collectAsState()
     val trash by repository.trash.collectAsState()
@@ -315,6 +320,11 @@ fun CardListScreen(
                         onMove = { group, from, to -> repository.setRanks(CardQuery.reorder(group, from, to)) },
                         addAnother = miss,
                         onAddStore = onAddStore,
+                        footer = if (unfiltered && reviewInvite) {
+                            { ReviewInvite(onReview, onReviewDone, onReviewClose) }
+                        } else {
+                            null
+                        },
                     )
                 }
             }
@@ -602,6 +612,8 @@ private fun CardGrid(
     /** Durante una ricerca: sotto le tessere trovate, cosa si può aggiungere. */
     addAnother: SearchMiss?,
     onAddStore: (StoreChoice) -> Unit,
+    /** Sotto tutte le tessere, così comparendo o chiudendosi non le sposta sotto il dito. */
+    footer: (@Composable () -> Unit)? = null,
 ) {
     val favorites = if (grouped) cards.filter { it.favorite } else emptyList()
     val others = if (grouped && favorites.isNotEmpty()) cards.filterNot { it.favorite } else cards
@@ -669,6 +681,7 @@ private fun CardGrid(
         cardItems(drag.others, drag, onOpen)
         // 8 dp tra le righe, come nella scelta del negozio.
         if (addAnother != null) addAnother(addAnother, Modifier.pullUp(rowSpacing - 8.dp), onAddStore)
+        if (footer != null) item(key = "footer", span = { GridItemSpan(maxLineSpan) }) { footer() }
     }
 }
 
