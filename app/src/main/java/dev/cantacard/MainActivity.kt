@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.cantacard.nearby.Nearby
 import dev.cantacard.nearby.NearbySource
+import dev.cantacard.review.InAppReview
 import dev.cantacard.ui.CantaCardTheme
 import dev.cantacard.ui.list.CardListScreen
 import kotlinx.coroutines.Dispatchers
@@ -115,6 +116,12 @@ class MainActivity : ComponentActivity() {
         // Una volta per avvio, in background: se c'è una versione nuova compare una riga nella lista.
         // Solo nella variante "github": nella "play" aggiorna Google Play (e R8 toglie il controllo).
         if (BuildConfig.UPDATE_CHECK) app.updater.checkOnStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Mai all'apertura né tornando da una tessera (si è in cassa): solo dopo un momento tranquillo.
+        if (InAppReview.AVAILABLE) app.reviews.onListShown(this)
     }
 
     override fun onStop() {

@@ -132,6 +132,8 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // Riquadro di Google per stelle e commento (src/play): mai nell'APK di GitHub.
+    "playImplementation"(libs.play.review)
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json)

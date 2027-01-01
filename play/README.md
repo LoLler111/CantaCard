@@ -66,6 +66,13 @@ stessa firma e si passa dall'una all'altro senza perdere le tessere.
   sincronizzazione vanno solo dove l'utente sceglie con il selettore di Android; le richieste di rete
   (icone dai siti dei negozi, catalogo e posizioni dei negozi da GitHub) non contengono dati
   dell'utente. Account: l'app non permette di creare account.
+  **Da ricontrollare prima della prima versione con le recensioni dentro l'app**: la
+  [guida di Google](https://developer.android.com/guide/playcore/in-app-review) dice che quella libreria
+  tratta dati inseriti dall'utente (stelle e testo della recensione, cifrati, pubblici sul Play Store) e che
+  del modulo risponde lo sviluppatore. Decidere nella Console se dichiararli.
+- **Provare il riquadro delle recensioni**: dal canale dei **test interni**, con l'account principale del
+  Play Store e senza una recensione già lasciata (lì non c'è il limite di frequenza). Con un APK
+  installato a mano di solito non compare.
 - **Categoria**: Shopping. **Tag**: a scelta tra quelli proposti (es. tessere fedeltà, portafoglio).
 - **Dettagli di contatto**: email `cantacard.app@gmail.com`, sito https://loller111.github.io/CantaCard/.
 

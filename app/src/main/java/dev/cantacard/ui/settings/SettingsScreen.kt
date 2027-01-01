@@ -108,6 +108,7 @@ fun SettingsScreen(
     onOsmCopyright: () -> Unit,
     onStoreLogosToggle: (Boolean) -> Unit = {},
     onShowWhenLockedToggle: (Boolean) -> Unit = {},
+    onRate: (() -> Unit)? = null,
 ) {
     Column(
         Modifier
@@ -218,6 +219,14 @@ fun SettingsScreen(
 
             FormSection(icon = R.drawable.ic_info, title = R.string.settings_section_info) {
                 Column {
+                    if (onRate != null) {
+                        SettingRow(
+                            icon = R.drawable.ic_star,
+                            title = stringResource(R.string.settings_rate),
+                            subtitle = stringResource(R.string.settings_rate_body),
+                            onClick = onRate,
+                        )
+                    }
                     SettingRow(
                         icon = R.drawable.ic_bug,
                         title = stringResource(R.string.report_menu),
