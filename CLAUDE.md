@@ -587,7 +587,9 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   volta ogni 90 giorni (`review.ReviewRules`, testato). Google può non mostrarlo e non lo dice all'app. Regole di
   Google: nessun pulsante che lo apre e nessuna domanda prima ("Ti piace?"); per questo "Lascia una recensione"
   nelle impostazioni apre la scheda del Play Store (e poi non si chiede più). Informativa aggiornata (IT/EN);
-  **"Sicurezza dei dati" del Play da ricontrollare prima dell'uscita** (`play/README.md`).
+  **"Sicurezza dei dati" del Play da ricontrollare prima dell'uscita** (`play/README.md`). `androidx.fragment`
+  alzato solo nella `play` (la libreria ne porta uno vecchio che blocca il lint della release). APK `play` 2.657.956
+  byte (+18 KB), `github` invariato.
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno
