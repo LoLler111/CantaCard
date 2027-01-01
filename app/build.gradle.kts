@@ -134,6 +134,11 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     // Riquadro di Google per stelle e commento (src/play): mai nell'APK di GitHub.
     "playImplementation"(libs.play.review)
+    // play-review porta androidx.fragment 1.1, incompatibile con registerForActivityResult: il lint
+    // blocca la release. L'app non usa i Fragment.
+    constraints {
+        "playImplementation"(libs.androidx.fragment)
+    }
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
