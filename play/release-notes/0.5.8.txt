@@ -1,0 +1,6 @@
+<it-IT>
+• Nuova voce «Lascia una recensione» nelle impostazioni e, dopo un po' che usi l'app, in fondo alla lista. Nessuna finestra che si apre da sola: con «Già fatto» il messaggio non torna più.
+</it-IT>
+<en-US>
+• New “Leave a review” item in the settings and, after you have used the app for a while, at the bottom of the list. No pop-ups: tap “Already done” and the message never comes back.
+</en-US>

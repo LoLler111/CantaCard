@@ -579,7 +579,7 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   abbinati solo alle catene di ristorazione (`FOOD` in `match.py`; prima McDonald's e simili avevano zero
   punti). Workflow `osm-places.yml` con l'opzione "Solo prova" (artifact, nessuna PR). Testi dell'app
   ("meno di 1 MB") e informativa aggiornati (IT/EN).
-- Recensioni (01/01/2027, richiesta dell'utente, **solo variante `play`**, `BuildConfig.REVIEWS`; non ancora uscita né
+- Recensioni (01/01/2027, richiesta dell'utente, **solo variante `play`**, `BuildConfig.REVIEWS`; nella **0.5.8**, mai
   provata su un telefono): messaggio **in fondo alla lista, sotto tutte le tessere** (`ui.list.ReviewInvite`; così non le
   sposta mai), senza ricerca né filtri, con "Lascia una recensione" (apre la scheda del Play Store), "Già fatto" e la ×.
   Compare dopo 10 giorni e 10 aperture; la × lo fa tornare dopo 7 giorni, al massimo 3 volte in tutto; "Lascia una
@@ -587,6 +587,9 @@ Klarna e che spesso chiede aggiornamenti proprio alla cassa).
   `review.ReviewInvites`, preferenze `review`, fuori da backup e sincronizzazione). Nessuna app può sapere chi ha già
   recensito. **Scartata dall'utente la finestra di Google** con le stelle dentro l'app (`com.google.android.play:review`):
   si apre da sola e disturba. Nessuna libreria, permesso o dato nuovo; informativa aggiornata (IT/EN).
+- Versione **0.5.8** (versionCode 41, 01/01/2027, richiesta dell'utente): messaggio per le recensioni; **solo come AAB per il
+  Play** (senza release su GitHub, dove non cambierebbe niente), artifact `CantaCard-0.5.8-play` da caricare a mano nella
+  Console; voce in `News.entries`, note in `.github/release-notes/v0.5.8.md` e `play/release-notes/0.5.8.txt`.
 - Icona: la tessera con la faccia che urla, inclinata di 8°, su verde acqua (vettoriale): icona
   adattiva + monocromatica + logo dell'intestazione. Le mani del concept "Carta canta" sono state
   tolte su richiesta dell'utente. APK release 2,06 MB. Dal 13/11/2026 bocca a spicchio curvo (disegno

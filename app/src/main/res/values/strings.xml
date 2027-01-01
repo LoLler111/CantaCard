@@ -441,6 +441,9 @@
     <string name="news_version">Versione %1$s</string>
     <string name="news_latest">Nuova</string>
     <string name="badge_new">Nuovo</string>
+    <string-array name="news_0_5_8">
+        <item>Recensioni: nella versione del Play Store trovi «Lascia una recensione» nelle impostazioni e, dopo un po\' che usi l\'app, in fondo alla lista. Con «Già fatto» il messaggio non torna più.</item>
+    </string-array>
     <string-array name="news_0_5_7">
         <item>Loghi più nitidi: 26 negozi hanno un logo nuovo o più grande, tra cui Trony, Despar, Esso, Tamoil, Mondadori Store, Intimissimi e Original Marines. Le tessere già salvate lo prendono da sole quando le apri.</item>
         <item>Nome in grande: le tessere senza logo ora hanno il nome scritto grande al posto della sola iniziale, così le trovi subito. Vale anche per i widget.</item>
